@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "PulsarRM-Plus-0.9.4-ready.zip"
+      - ".github/workflows/import-pulsarrm-plus.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,7 +30,7 @@ jobs:
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Upload PulsarRM-Plus-0.9.4-ready.zip to the repository root to start the import."
+            echo "::notice::No source archive present; this run will only report status."
           fi
 
       - name: Extract source into repository root
@@ -52,7 +53,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          # The GitHub App token cannot commit workflow files. The Android workflow
+          # is added separately through the authenticated GitHub connection.
+          git add -A -- . ':(exclude).github/workflows/android.yml'
           if ! git diff --cached --quiet; then
             git commit -m "Import PulsarRM+ 0.9.4 source"
             git push origin HEAD:main

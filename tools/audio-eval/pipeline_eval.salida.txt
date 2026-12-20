@@ -1,0 +1,42 @@
+1. Identidad, silencio y estabilidad
+  OK    Expansión Speaker desactivada: salida idéntica a la entrada 
+  OK    Intensidad 0 %: diferencia < −80 dB (-240 dB)
+  OK    Silencio: salida exactamente 0 
+  OK    Ráfagas y clics: salida finita 
+  OK    Frecuencia de muestreo 22050 Hz: finita y sin amplificación excesiva (pico 0.42)
+  OK    Frecuencia de muestreo 32000 Hz: finita y sin amplificación excesiva (pico 0.42)
+  OK    Frecuencia de muestreo 48000 Hz: finita y sin amplificación excesiva (pico 0.42)
+  OK    Frecuencia de muestreo 96000 Hz: finita y sin amplificación excesiva (pico 0.42)
+2. Sonoridad y balance (ruido rosa, la señal de referencia más neutra)
+  OK    Ruido rosa 30 %: sonoridad por encima de 150 Hz entre −0,5 y +0,6 dB (+0.05 dB)
+  OK    Ruido rosa 60 %: sonoridad por encima de 150 Hz entre −0,5 y +0,6 dB (+0.11 dB)
+  OK    Ruido rosa 60 %: ninguna banda de 250 Hz–8 kHz cambia más de 0,5 dB (máx 0.18 dB)
+  OK    Ruido rosa 100 %: sonoridad por encima de 150 Hz entre −0,5 y +0,6 dB (+0.19 dB)
+3. Bajo para altavoz pequeño
+  OK    Bajo 80 Hz: la fundamental no baja más de 1,5 dB (-0.8 dB)
+  OK    Bajo 80 Hz: 2.º y 3.er armónico entre −30 y −10 dBc (presentes, sin saturar) (2.º -18.5, 3.º -20.4 dBc)
+4. Mezclas sintéticas (centro: voz/bajo/bombo; lados: instrumentos y ambiente)
+  OK    1 voz principal + coros suaves: sonoridad +0.09 dB, banda más cambiada 0.18 dB 
+  OK    2 armonías vocales en estéreo: sonoridad +0.08 dB, banda más cambiada 0.21 dB 
+  OK    3 varias voces simultáneas: sonoridad +0.07 dB, banda más cambiada 0.57 dB 
+  OK    4 coros mezclados en el centro: sonoridad +0.08 dB, banda más cambiada 0.20 dB 
+  OK    5 muchos instrumentos laterales, poca voz: sonoridad +0.12 dB, banda más cambiada 0.18 dB 
+  OK    6 mezcla muy densa: sonoridad +0.11 dB, banda más cambiada 0.14 dB 
+  OK    7 panorama muy marcado: sonoridad +0.12 dB, banda más cambiada 0.16 dB 
+  OK    8a grabación mono: sonoridad +0.10 dB, banda más cambiada 0.12 dB 
+  OK    8b poca información lateral: sonoridad +0.09 dB, banda más cambiada 0.09 dB 
+  OK    Mezcla densa 100 %: ganancia entre ventanas de 100 ms sin saltos > 4 dB (máx 3.07 dB)
+  OK    Activación gradual: el escalón al encender no supera al del régimen normal (al encender 0.00134, normal 0.00142)
+  OK    Activación gradual: sin efecto antes de activar 
+5. Mezclador: picos, señal original intacta y compatibilidad mono
+  OK    Cerca de 0 dBFS con ambos efectos al 100 %: ninguna muestra pasa de max(|original|, 0,98) (pico 0.9800)
+  OK    Muestras que ya superan el techo: los efectos nunca las hacen mayores (0 muestras)
+  OK    Solo expansión estéreo: L+R idéntico a la entrada (compatible con mono) (2.2e-16)
+  OK    Solo Expansión Speaker: L−R idéntico a la entrada (no depende del lado) (1.1e-16)
+  OK    Ambos efectos: el centro es el de Speaker solo y los lados los de la expansión sola (no se pisan) (Δcentro 6.3e-09, Δlados 9.5e-08; 99 % de muestras sin recorte)
+  OK    Grabación mono (L=R): la expansión estéreo no añade nada; Speaker mantiene L=R 
+  OK    Ambos efectos: el volumen del mono (L+R) no baja y no sube más de 1 dB (+0.02 dB)
+6. Escalones de nivel (fuerte → casi silencio → fuerte)
+  OK    Escalones de nivel (sin la ventana del propio corte): ganancia entre −4 y +4 dB (-2.2 … +3.9 dB)
+
+34/34 comprobaciones superadas

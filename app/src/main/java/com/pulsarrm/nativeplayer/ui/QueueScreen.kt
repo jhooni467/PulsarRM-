@@ -1,0 +1,154 @@
+package com.pulsarrm.nativeplayer.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.media3.common.Player
+import com.pulsarrm.nativeplayer.PlayerViewModel
+
+@Composable
+fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val queue = vm.queue
+    val current = vm.currentIndex
+
+    val upcoming = vm.upcomingQueueIndices()
+    val history = vm.previousQueueIndices()
+    val currentRemainingMs = ((queue.getOrNull(current)?.duration ?: 0L) - vm.positionMs).coerceAtLeast(0L)
+    val remainingMin = (currentRemainingMs + upcoming.sumOf { queue.getOrNull(it)?.duration ?: 0L }) / 60_000
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(scheme.background)
+            .screenInsetsPadding()
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = scheme.onBackground)
+            }
+            Column {
+                Text("Cola", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = scheme.onBackground)
+                Text(
+                    "${queue.size} canciones · $remainingMin min restantes",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant
+                )
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PillChip("Aleatorio", vm.shuffle, vm::toggleShuffle, Icons.Default.Shuffle)
+            PillChip(
+                when (vm.repeatMode) {
+                    Player.REPEAT_MODE_ONE -> "Repetir una"
+                    Player.REPEAT_MODE_ALL -> "Repetir cola"
+                    else -> "No repetir"
+                },
+                vm.repeatMode != Player.REPEAT_MODE_OFF,
+                vm::cycleRepeat,
+                Icons.Default.Repeat
+            )
+        }
+
+        LazyColumn(
+            Modifier.weight(1f),
+            contentPadding = PaddingValues(start = 20.dp, end = 12.dp, bottom = 24.dp)
+        ) {
+            if (current in queue.indices) {
+                item(key = "head-now") { QueueHeader("REPRODUCIENDO AHORA") }
+                item(key = "now") {
+                    TrackRow(
+                        track = queue[current],
+                        isCurrent = true,
+                        isPlaying = vm.isPlaying,
+                        onClick = { vm.playAt(current) }
+                    )
+                }
+            }
+            item(key = "head-next") { QueueHeader("A CONTINUACIÓN  ${upcoming.size}") }
+            if (upcoming.isEmpty()) {
+                item(key = "empty") {
+                    Text(
+                        if (vm.repeatMode == Player.REPEAT_MODE_ALL) "No hay más canciones pendientes. Al terminar, la cola vuelve a empezar."
+                        else "No hay más canciones pendientes.",
+                        color = scheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 12.dp)
+                    )
+                }
+            } else {
+                items(upcoming, key = { "n$it" }) { queueIndex ->
+                    TrackRow(
+                        track = queue[queueIndex],
+                        isCurrent = false,
+                        isPlaying = false,
+                        onClick = { vm.playAt(queueIndex) },
+                        trailing = {
+                            IconButton(onClick = { vm.removeAt(queueIndex) }) {
+                                Icon(Icons.Default.Close, contentDescription = "Quitar de la cola", tint = scheme.onSurfaceVariant)
+                            }
+                        }
+                    )
+                }
+            }
+            if (history.isNotEmpty()) {
+                item(key = "head-past") { QueueHeader("YA SONARON  ${history.size}") }
+                items(history, key = { "p$it" }) { queueIndex ->
+                    TrackRow(
+                        track = queue[queueIndex],
+                        isCurrent = false,
+                        isPlaying = false,
+                        onClick = { vm.playAt(queueIndex) },
+                        trailing = {
+                            IconButton(onClick = { vm.removeAt(queueIndex) }) {
+                                Icon(Icons.Default.Close, contentDescription = "Quitar de la cola", tint = scheme.onSurfaceVariant)
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QueueHeader(text: String) {
+    Spacer(Modifier.height(14.dp))
+    Text(
+        text,
+        fontSize = 12.sp,
+        letterSpacing = 1.5.sp,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 6.dp)
+    )
+}

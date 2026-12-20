@@ -1,0 +1,26 @@
+Comprobaciones con señales sintéticas — Expansión Speaker, Expansión estéreo y mezclador
+=========================================================================================
+
+Qué es
+  Referencias en C del algoritmo (espejo del código Kotlin) y una batería en Python con señales sintéticas:
+  silencio, ruido rosa, graves puros, mezclas con voz centrada / instrumentos laterales / coros / grabación mono,
+  señales a 0,999 de la escala, ráfagas, escalones de nivel y varias frecuencias de muestreo.
+
+  phone_speaker_ref.c/.h   Referencia en C de PhoneSpeakerProcessor.kt (Expansión Speaker).
+  pipeline_eval.py         Batería: identidad, silencio, estabilidad, sonoridad, graves, mezclas, activación gradual,
+                           techo de picos, señal original intacta, compatibilidad mono y coexistencia de los dos efectos.
+                           Réplica en Python del mezclador de NativeAudioProcessor. Resultado guardado en
+                           pipeline_eval.salida.txt (34/34).
+  port_check_speaker.py    Transcripción literal del Kotlin de PhoneSpeakerProcessor a Python comparada con la referencia en C.
+  ../stereo-expansion-bench   Banco anterior del expansor estéreo (sin cambios): synth.py, expander.c, final_eval.py, ...
+
+Cómo ejecutarlo (necesita gcc, python3, numpy y scipy)
+  cd tools/audio-eval
+  python3 pipeline_eval.py          # termina con código 0 si todo pasa
+  python3 port_check_speaker.py     # debe imprimir diferencia 0.0
+  cd ../stereo-expansion-bench && gcc -O2 -shared -fPIC -o /home/claude/dsp/libexp.so expander.c -lm && python3 kotlin_port_check.py
+
+Qué NO demuestra
+  - No ejecuta el Kotlin real: ese código solo se ha contrastado con transcripciones. Las pruebas JUnit equivalentes están en
+    app/src/test (gradle testDebugUnitTest).
+  - Que pasen no valida la calidad sonora. Eso exige escuchar el efecto en altavoces de teléfonos reales con música real.

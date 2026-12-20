@@ -1,0 +1,8 @@
+Banco de pruebas de la expansión estéreo (no forma parte de la app).
+  gcc -O2 -shared -fPIC -o libexp.so expander.c -lm      (cambiar la ruta de libexp.so en harness.py)
+  python3 evaluate.py 0.5 old,new3     comparación por escenario (old = algoritmo anterior, new3 = el implementado)
+  python3 final_eval.py                reparto por elemento, suavidad, CPU y mono
+  python3 depth_test.py                fuente puntual vs reverberación
+  python3 kotlin_port_check.py         comprueba que la transcripción de StereoExpander.kt da lo mismo que el C
+  stft_proto.py / sweep.py             prototipo espectral por bins (descartado)
+Requiere numpy y scipy. Las señales son sintéticas: no sustituyen a una escucha con música real.

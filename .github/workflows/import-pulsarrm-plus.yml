@@ -1,0 +1,102 @@
+name: Import PulsarRM+ 0.9.4 and build APK
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "PulsarRM-Plus-0.9.4-ready.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pulsarrm-plus-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  import-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for source archive
+        id: archive
+        shell: bash
+        run: |
+          if [[ -f "PulsarRM-Plus-0.9.4-ready.zip" ]]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Upload PulsarRM-Plus-0.9.4-ready.zip to the repository root to start the import."
+          fi
+
+      - name: Extract source into repository root
+        if: steps.archive.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pulsarrm-plus-source"
+          unzip -q "PulsarRM-Plus-0.9.4-ready.zip" -d "$RUNNER_TEMP/pulsarrm-plus-source"
+          cp -a "$RUNNER_TEMP/pulsarrm-plus-source/." .
+          rm -f "PulsarRM-Plus-0.9.4-ready.zip"
+          test -f "settings.gradle.kts"
+          test -f "app/build.gradle.kts"
+          test -f ".github/workflows/android.yml"
+
+      - name: Commit organized source to main
+        if: steps.archive.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Import PulsarRM+ 0.9.4 source"
+            git push origin HEAD:main
+          fi
+
+      - name: Set up JDK 17
+        if: steps.archive.outputs.found == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        if: steps.archive.outputs.found == 'true'
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android platform
+        if: steps.archive.outputs.found == 'true'
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        if: steps.archive.outputs.found == 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        if: steps.archive.outputs.found == 'true'
+        run: gradle assembleDebug
+
+      - name: Verify debug APK
+        if: steps.archive.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+
+      - name: Upload debug APK
+        if: steps.archive.outputs.found == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulsarRM-Plus-0.9.4-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

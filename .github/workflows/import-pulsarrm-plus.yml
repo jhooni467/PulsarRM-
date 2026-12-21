@@ -1,10 +1,10 @@
-name: Import PulsarRM+ 0.9.4 and build APK
+name: Import PulsarRM+ 0.9.5 and build APK
 
 on:
   push:
     branches: ["main"]
     paths:
-      - "PulsarRM-Plus-0.9.4-ready.zip"
+      - "PulsarRM-Plus-0.9.5-ready.zip"
       - ".github/workflows/import-pulsarrm-plus.yml"
   workflow_dispatch:
 
@@ -26,7 +26,7 @@ jobs:
         id: archive
         shell: bash
         run: |
-          if [[ -f "PulsarRM-Plus-0.9.4-ready.zip" ]]; then
+          if [[ -f "PulsarRM-Plus-0.9.5-ready.zip" ]]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
@@ -39,9 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/pulsarrm-plus-source"
-          unzip -q "PulsarRM-Plus-0.9.4-ready.zip" -d "$RUNNER_TEMP/pulsarrm-plus-source"
+          unzip -q "PulsarRM-Plus-0.9.5-ready.zip" -d "$RUNNER_TEMP/pulsarrm-plus-source"
           cp -a "$RUNNER_TEMP/pulsarrm-plus-source/." .
-          rm -f "PulsarRM-Plus-0.9.4-ready.zip"
+          rm -f "PulsarRM-Plus-0.9.5-ready.zip"
           test -f "settings.gradle.kts"
           test -f "app/build.gradle.kts"
           test -f ".github/workflows/android.yml"
@@ -57,7 +57,7 @@ jobs:
           # is added separately through the authenticated GitHub connection.
           git add -A -- . ':(exclude).github/workflows/android.yml'
           if ! git diff --cached --quiet; then
-            git commit -m "Import PulsarRM+ 0.9.4 source"
+            git commit -m "Import PulsarRM+ 0.9.5 source"
             git push origin HEAD:main
           fi
 
@@ -99,7 +99,7 @@ jobs:
         if: steps.archive.outputs.found == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: PulsarRM-Plus-0.9.4-debug
+          name: PulsarRM-Plus-0.9.5-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

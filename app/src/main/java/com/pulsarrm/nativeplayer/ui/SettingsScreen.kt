@@ -221,7 +221,7 @@ private fun SettingsHome(padding: PaddingValues, onOpen: (String) -> Unit) {
             }
         }
         item {
-            Text("Pulsar RM Native · tus ajustes se guardan en este dispositivo.", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 7.dp))
+            Text("PulsarRM+ · tus ajustes se guardan en este dispositivo.", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 7.dp))
         }
     }
 }
@@ -679,11 +679,11 @@ private fun AudioSettings(
         }
         SettingsCard(
             "Expansión Speaker",
-            "Disfruta de una experiencia más envolvente desde el altavoz de tu teléfono."
+            "Más anchura y espacio en toda la música con los altavoces de tu teléfono."
         ) {
             ToggleRow(
                 "Expansión Speaker",
-                "Más cuerpo, claridad y sensación de espacio en el altavoz.",
+                "Abre la mezcla completa —instrumentos, percusión, ambiente y voces— sin subir las voces.",
                 vm.speakerExpansion,
                 vm::changeSpeakerExpansion
             )
@@ -731,7 +731,7 @@ private fun AudioSettings(
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    "Mejora la claridad y la sensación de espacio, pero un altavoz pequeño no puede crear sonido envolvente real.",
+                    "Actúa sobre la diferencia entre izquierda y derecha: con un solo altavoz o con salida mono no se aprecia, y dos altavoces tan juntos nunca darán un sonido envolvente real.",
                     color = scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -1022,7 +1022,7 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
     var releaseNotes by remember { mutableStateOf<String?>(null) }
 
     SettingsPage("Acerca de", "Información de esta compilación y herramientas de diagnóstico.", padding, onBack) {
-        SettingsCard("Pulsar RM Native") {
+        SettingsCard("PulsarRM+") {
             Text("Versión ${version.ifBlank { "desconocida" }}", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
             Text("Tu música permanece en tu dispositivo. El icono de la aplicación se mantiene sin cambios.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             Text(

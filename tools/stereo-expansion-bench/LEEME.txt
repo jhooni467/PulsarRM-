@@ -1,3 +1,4 @@
+(Banco histórico del algoritmo de expansión estéreo 3.0 — ver tools/space-eval para el banco actual, que ejecuta el Kotlin real.)
 Banco de pruebas de la expansión estéreo (no forma parte de la app).
   gcc -O2 -shared -fPIC -o libexp.so expander.c -lm      (cambiar la ruta de libexp.so en harness.py)
   python3 evaluate.py 0.5 old,new3     comparación por escenario (old = algoritmo anterior, new3 = el implementado)

@@ -24,8 +24,8 @@ android {
         applicationId = "com.pulsarrm.nativeplayer"
         minSdk = 24
         targetSdk = 35
-        versionCode = 13
-        versionName = "0.9.3"
+        versionCode = 14
+        versionName = "0.9.5"
     }
 
     signingConfigs {

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "PulsarRM-Native"
+rootProject.name = "PulsarRM-Plus"
 include(":app")

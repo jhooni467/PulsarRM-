@@ -15,7 +15,7 @@ sealed interface CoverEdit {
 }
 
 /**
- * Metadatos personalizados de una canción. Viven solo dentro de PulsarRM Native:
+ * Metadatos personalizados de una canción. Viven solo dentro de PulsarRM+:
  * el archivo de audio original nunca se modifica.
  */
 data class TrackOverride(

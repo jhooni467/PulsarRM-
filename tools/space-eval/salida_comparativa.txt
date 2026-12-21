@@ -1,0 +1,43 @@
+ANTES (0.9.4) — Expansión Estéreo
+escenario                                     int lado dB(med) S/M post(med)       corr sonor.dB        pico       gtrL ILD
+1 voz principal + coros suaves                 50          5.2          -7.7 0.95→0.85     0.24 0.55→0.56    +12.4→+29.0
+1 voz principal + coros suaves                100          8.3          -4.7 0.95→0.71     0.58 0.55→0.56    +12.4→+13.8
+6 mezcla muy densa                             50          2.9          -2.3 0.70→0.49     0.57 0.55→0.55    +16.0→+44.2
+6 mezcla muy densa                            100          3.3          -1.9 0.70→0.43     0.75 0.55→0.55    +16.0→+29.1
+9 voz + reverberación estéreo                  50          5.1          -5.4 0.89→0.68     0.50 0.55→0.56     +9.8→+26.2
+9 voz + reverberación estéreo                 100          7.2          -3.2 0.89→0.53     0.93 0.55→0.57     +9.8→+24.6
+10 instrumental (batería, sintetizadores, ef   50          3.2          -3.0 0.78→0.65     0.35 0.55→0.56              -
+10 instrumental (batería, sintetizadores, ef  100          4.1          -2.1 0.78→0.59     0.50 0.55→0.58              -
+
+AHORA — Expansión Estéreo
+escenario                                     int lado dB(med) S/M post(med)       corr sonor.dB        pico       gtrL ILD
+1 voz principal + coros suaves                 50          7.5          -5.5 0.95→0.76     0.44 0.55→0.56    +12.4→+16.3
+1 voz principal + coros suaves                100         10.6          -2.4 0.95→0.56     0.97 0.55→0.57    +12.4→+10.0
+6 mezcla muy densa                             50          4.0          -1.2 0.70→0.37     0.92 0.55→0.55    +16.0→+22.8
+6 mezcla muy densa                            100          4.6          -0.6 0.70→0.30     1.17 0.55→0.55    +16.0→+19.4
+9 voz + reverberación estéreo                  50          7.2          -3.3 0.89→0.54     0.88 0.55→0.57     +9.8→+24.8
+9 voz + reverberación estéreo                 100          9.0          -1.5 0.89→0.37     1.39 0.55→0.58     +9.8→+16.9
+10 instrumental (batería, sintetizadores, ef   50          4.6          -1.5 0.78→0.55     0.61 0.55→0.58              -
+10 instrumental (batería, sintetizadores, ef  100          5.4          -0.8 0.78→0.49     0.79 0.55→0.60              -
+
+ANTES (0.9.4) — Expansión Speaker
+escenario                                     int lado dB(med) S/M post(med)       corr sonor.dB        pico       gtrL ILD
+1 voz principal + coros suaves                 60          0.0         -13.1 0.95→0.95     0.09 0.55→0.65    +12.4→+12.0
+1 voz principal + coros suaves                100          0.0         -13.1 0.95→0.96     0.25 0.55→0.70    +12.4→+12.3
+6 mezcla muy densa                             60          0.0          -5.3 0.70→0.71     0.15 0.55→0.63    +16.0→+15.3
+6 mezcla muy densa                            100          0.0          -5.3 0.70→0.72     0.34 0.55→0.67    +16.0→+15.5
+9 voz + reverberación estéreo                  60          0.0         -10.5 0.89→0.89     0.09 0.55→0.64      +9.8→+9.9
+9 voz + reverberación estéreo                 100         -0.0         -10.5 0.89→0.90     0.26 0.55→0.69     +9.8→+10.1
+10 instrumental (batería, sintetizadores, ef   60         -0.0          -6.1 0.78→0.79     0.01 0.55→0.59              -
+10 instrumental (batería, sintetizadores, ef  100          0.0          -6.0 0.78→0.79     0.14 0.55→0.62              -
+
+AHORA — Expansión Speaker
+escenario                                     int lado dB(med) S/M post(med)       corr sonor.dB        pico       gtrL ILD
+1 voz principal + coros suaves                 60          8.7          -4.2 0.95→0.71     0.58 0.55→0.56    +12.4→+13.8
+1 voz principal + coros suaves                100         10.8          -2.2 0.95→0.56     0.97 0.55→0.56    +12.4→+10.2
+6 mezcla muy densa                             60          4.3          -0.8 0.70→0.35     0.99 0.55→0.56    +16.0→+21.9
+6 mezcla muy densa                            100          4.6          -0.5 0.70→0.31     1.13 0.55→0.56    +16.0→+20.7
+9 voz + reverberación estéreo                  60          8.2          -2.3 0.89→0.49     1.04 0.55→0.57     +9.8→+20.6
+9 voz + reverberación estéreo                 100          9.3          -1.2 0.89→0.37     1.41 0.55→0.57     +9.8→+16.9
+10 instrumental (batería, sintetizadores, ef   60          5.1          -1.1 0.78→0.53     0.66 0.55→0.59              -
+10 instrumental (batería, sintetizadores, ef  100          5.4          -0.8 0.78→0.50     0.74 0.55→0.60              -

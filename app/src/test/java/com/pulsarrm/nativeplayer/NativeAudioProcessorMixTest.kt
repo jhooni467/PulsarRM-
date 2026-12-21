@@ -16,7 +16,7 @@ import org.junit.Test
 
 /**
  * Mezclador de la Expansión estéreo y la Expansión Speaker (NativeAudioProcessor, float estéreo).
- * Comprueba que lo añadido nunca supera el techo, que el centro y los lados no se pisan y la compatibilidad mono.
+ * Comprueba que lo añadido nunca supera el techo, que los dos efectos solo tocan el lado (la suma mono no cambia) y que la Expansión Speaker abre la imagen.
  */
 @UnstableApi
 class NativeAudioProcessorMixTest {
@@ -85,10 +85,39 @@ class NativeAudioProcessorMixTest {
     }
 
     @Test
-    fun speakerAloneKeepsSideIntact() {
+    fun speakerAloneKeepsMonoSumIntact() {
+        // La Expansión Speaker solo toca el lado: el centro y la suma L+R son idénticos a los originales.
         val (l, r) = mix(4, 0.6f)
         val (oL, oR) = process(l, r, expansion = false, speaker = true)
-        for (i in l.indices) assertEquals(l[i] - r[i], oL[i] - oR[i], 1e-5f)
+        for (i in l.indices) assertEquals(l[i] + r[i], oL[i] + oR[i], 1e-5f)
+    }
+
+    @Test
+    fun bothEffectsTogetherKeepMonoSumIntact() {
+        val (l, r) = mix(4, 0.9f)
+        val (oL, oR) = process(l, r, expansion = true, speaker = true)
+        for (i in l.indices) assertEquals(l[i] + r[i], oL[i] + oR[i], 1e-5f)
+    }
+
+    @Test
+    fun speakerActuallyWidensTheImage() {
+        // Centro con contenido en las mismas bandas que los lados (como en una mezcla real), lados más flojos.
+        val n = 4 * rate
+        val l = FloatArray(n); val r = FloatArray(n)
+        for (i in 0 until n) {
+            val t = i.toDouble() / rate
+            val centre = 0.3 * sin(2 * PI * 220 * t) + 0.12 * sin(2 * PI * 1_400 * t) + 0.12 * sin(2 * PI * 2_300 * t) + 0.08 * sin(2 * PI * 5_000 * t)
+            val sideA = 0.05 * sin(2 * PI * 1_300 * t + 1.0) + 0.04 * sin(2 * PI * 4_800 * t)
+            val sideB = 0.05 * sin(2 * PI * 2_100 * t + 2.0) + 0.04 * sin(2 * PI * 5_300 * t)
+            l[i] = (centre + sideA).toFloat(); r[i] = (centre - sideB).toFloat()
+        }
+        val (oL, oR) = process(l, r, expansion = false, speaker = true)
+        var before = 0.0; var after = 0.0
+        for (i in 2 * rate until l.size) {
+            val s0 = (l[i] - r[i]) / 2.0; val s1 = (oL[i] - oR[i]) / 2.0
+            before += s0 * s0; after += s1 * s1
+        }
+        assertTrue("el lado solo crece ${after / before}×", after > 1.5 * before)
     }
 
     @Test

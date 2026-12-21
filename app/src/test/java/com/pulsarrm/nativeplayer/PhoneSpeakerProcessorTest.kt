@@ -1,19 +1,20 @@
 package com.pulsarrm.nativeplayer
 
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pruebas con señales sintéticas de la Expansión Speaker. Las comprobaciones numéricas equivalentes se han ejecutado en
- * tools/audio-eval contra la referencia en C; estas pruebas JUnit son la misma batería sobre el código Kotlin real.
- * Que pasen NO valida la calidad sonora: solo que el procesador es estable, neutro en volumen y reversible.
+ * Pruebas con señales sintéticas de la Expansión Speaker (anchura + profundidad sobre el lado, centro intacto).
+ * Las comprobaciones sobre el procesador completo (mezclador, PCM16, frecuencias de muestreo, NaN, rampas) están en
+ * tools/space-eval (battery.py) y se han ejecutado con este mismo código Kotlin. Que pasen NO valida la calidad sonora:
+ * solo que el procesador es estable, no toca el centro, abre varias bandas y no sube el volumen de forma descontrolada.
  */
 class PhoneSpeakerProcessorTest {
     private val sampleRate = 44_100
@@ -23,115 +24,124 @@ class PhoneSpeakerProcessorTest {
         it.snapAmount(0.6)
     }
 
-    private fun pinkish(seconds: Int, level: Double, seed: Int): DoubleArray {
-        val random = Random(seed)
-        val out = DoubleArray(seconds * sampleRate)
-        var b0 = 0.0; var b1 = 0.0; var b2 = 0.0
-        for (i in out.indices) {
-            val white = random.nextDouble() * 2.0 - 1.0
-            b0 = 0.99765 * b0 + white * 0.0990460
-            b1 = 0.96300 * b1 + white * 0.2965164
-            b2 = 0.57000 * b2 + white * 1.0526913
-            out[i] = b0 + b1 + b2 + white * 0.1848
+    private fun db(x: Double) = 10.0 * log10(x.coerceAtLeast(1e-18))
+
+    /** Energía media de la proyección de [x] sobre un tono (Goertzel simplificado), a partir de [from]. */
+    private fun toneEnergy(x: DoubleArray, freq: Double, from: Int): Double {
+        var c = 0.0; var s = 0.0
+        for (i in from until x.size) {
+            val w = 2.0 * PI * freq * i / sampleRate
+            c += x[i] * kotlin.math.cos(w); s += x[i] * sin(w)
         }
-        val base = rms(out, 0)
-        for (i in out.indices) out[i] *= level / base
-        return out
+        val n = (x.size - from).toDouble()
+        return (c * c + s * s) / (n * n)
     }
 
-    private fun rms(x: DoubleArray, from: Int): Double {
-        var sum = 0.0
-        for (i in from until x.size) sum += x[i] * x[i]
-        return sqrt(sum / (x.size - from))
+    /** Centro con una voz (tono de 220 Hz y armónicos) y un lado con tonos repartidos por todo el espectro. */
+    private fun mix(seconds: Int): Pair<DoubleArray, DoubleArray> {
+        val n = seconds * sampleRate
+        val mid = DoubleArray(n); val side = DoubleArray(n)
+        val random = Random(7)
+        for (i in 0 until n) {
+            val t = i.toDouble() / sampleRate
+            // Como en una mezcla real, el centro (voz, bajo, bombo) tiene contenido en todas las bandas y los lados (instrumentos,
+            // percusión, sintetizadores, aire) se reparten por todo el espectro, más flojos que el centro.
+            mid[i] = 0.30 * sin(2 * PI * 220 * t) + 0.15 * sin(2 * PI * 880 * t) + 0.03 * (random.nextDouble() - 0.5) +
+                SIDE_TONES.sumOf { f -> 0.12 * sin(2 * PI * (f * 1.07) * t + 0.5) }
+            side[i] = SIDE_TONES.sumOf { f -> 0.04 * sin(2 * PI * f * t + f) }
+        }
+        return mid to side
     }
 
-    private fun db(x: Double) = 20.0 * log10(x.coerceAtLeast(1e-12))
+    private fun run(p: PhoneSpeakerProcessor, mid: DoubleArray, side: DoubleArray, intensity: Double, active: Boolean = true): DoubleArray =
+        DoubleArray(side.size) { p.processSide(mid[it], side[it], intensity, active) }
 
     @Test
-    fun inactiveProcessorReturnsInputUnchanged() {
+    fun inactiveProcessorReturnsSideUnchanged() {
         val p = processor()
-        val x = pinkish(2, 0.1, 1)
-        for (v in x) assertEquals(v, p.process(v, 0.6, false), 0.0)
-        assertTrue(!p.isBusy(false))
+        val (mid, side) = mix(1)
+        for (i in side.indices) assertEquals(side[i], p.processSide(mid[i], side[i], 0.6, false), 0.0)
+        assertFalse(p.isBusy(false))
     }
 
     @Test
     fun silenceStaysSilentAndFinite() {
         val p = processor()
-        repeat(sampleRate) { assertEquals(0.0, p.process(0.0, 0.8, true), 0.0) }
+        repeat(sampleRate) { assertEquals(0.0, p.processSide(0.0, 0.0, 0.8, true), 0.0) }
     }
 
     @Test
-    fun burstsAndClicksStayFinite() {
+    fun aMonoRecordingIsLeftAlone() {
+        // Sin lado no hay nada que ensanchar ni de lo que difundir: la salida es exactamente la entrada (sin pseudo-estéreo).
         val p = processor()
-        val random = Random(7)
-        repeat(6 * sampleRate) { i ->
-            val x = if (i in 44_100..47_099) random.nextDouble() * 2 - 1 else if (i == 132_300) 1.0 else 0.0
-            assertTrue(p.process(x, 1.0, true).isFinite())
+        val (mid, _) = mix(2)
+        for (v in mid) assertEquals(0.0, p.processSide(v, 0.0, 1.0, true), 0.0)
+    }
+
+    @Test
+    fun zeroIntensityChangesNothing() {
+        val p = processor()
+        val (mid, side) = mix(2)
+        val out = run(p, mid, side, 0.0)
+        for (i in side.indices) assertEquals(side[i], out[i], 1e-12)
+    }
+
+    @Test
+    fun widensTheWholeSpectrumNotOnlyTheVoiceBand() {
+        val p = processor()
+        val (mid, side) = mix(6)
+        val out = run(p, mid, side, 1.0)
+        val from = 3 * sampleRate
+        // Cada tono lateral (instrumentos, percusión, sintetizadores, aire) debe subir de forma clara.
+        for (f in SIDE_TONES) {
+            val gain = db(toneEnergy(out, f, from)) - db(toneEnergy(side, f, from))
+            assertTrue("el lado a $f Hz solo cambia ${"%.1f".format(gain)} dB", gain > 1.5)
         }
     }
 
     @Test
-    fun loudnessOnNoiseIsNeutral() {
-        val x = pinkish(6, 0.1, 3)
+    fun theEnergyGrowthStaysBounded() {
         val p = processor()
-        val y = DoubleArray(x.size) { p.process(x[it], 0.6, true) }
-        val change = db(rms(y, sampleRate)) - db(rms(x, sampleRate))
-        assertTrue("el volumen cambió $change dB", change > -0.7 && change < 0.8)
+        val (mid, side) = mix(6)
+        val out = run(p, mid, side, 1.0)
+        val from = 3 * sampleRate
+        fun energy(x: DoubleArray) = (from until x.size).sumOf { x[it] * x[it] }
+        val before = energy(mid) + energy(side)
+        val after = energy(mid) + energy(out)
+        val growthDb = db(after) - db(before)
+        assertTrue("energía total +${"%.2f".format(growthDb)} dB", growthDb < 3.0)
     }
 
     @Test
-    fun bassNoteGetsHarmonicsAndKeepsItsFundamental() {
+    fun fadesInAndOutWithoutJumps() {
         val p = processor()
-        val n = 4 * sampleRate
-        val x = DoubleArray(n) { 0.3 * sin(2.0 * PI * 80.0 * it / sampleRate) }
-        val y = DoubleArray(n) { p.process(x[it], 0.6, true) }
-        fun level(signal: DoubleArray, f: Double): Double {
-            var re = 0.0; var im = 0.0
-            for (i in sampleRate until n) {
-                val phase = 2.0 * PI * f * i / sampleRate
-                re += signal[i] * kotlin.math.cos(phase); im += signal[i] * sin(phase)
-            }
-            return db(sqrt(re * re + im * im) / (n - sampleRate))
-        }
-        assertTrue("fundamental perdida", level(y, 80.0) - level(x, 80.0) > -1.5)
-        val h2 = level(y, 160.0) - level(y, 80.0)
-        val h3 = level(y, 240.0) - level(y, 80.0)
-        assertTrue("2.º armónico fuera de rango: $h2", h2 > -30 && h2 < -10)
-        assertTrue("3.er armónico fuera de rango: $h3", h3 > -30 && h3 < -10)
+        val (mid, side) = mix(3)
+        val out = run(p, mid, side, 1.0)
+        // Al principio (activación gradual) lo añadido es mucho menor que en régimen.
+        fun added(from: Int, to: Int) = sqrt((from until to).sumOf { (out[it] - side[it]).let { d -> d * d } } / (to - from))
+        assertTrue(added(0, 441) < 0.25 * added(2 * sampleRate, 3 * sampleRate))
+        // Al desactivar vuelve a la señal original y deja de estar ocupado.
+        val off = run(p, mid, side, 1.0, active = false)
+        for (i in side.size - 100 until side.size) assertEquals(side[i], off[i], 1e-9)
+        assertFalse(p.isBusy(false))
     }
 
     @Test
-    fun activationIsGradual() {
-        val p = processor()
-        val total = 4 * sampleRate
-        var previousDelta = 0.0
-        var maxStepOnset = 0.0
-        var maxStepSteady = 0.0
-        for (i in 0 until total) {
-            val x = 0.3 * sin(2.0 * PI * 440.0 * i / sampleRate)
-            val active = i >= sampleRate
-            val delta = p.process(x, 0.6, active) - x
-            val step = abs(delta - previousDelta)
-            if (i in sampleRate until sampleRate + sampleRate / 4) maxStepOnset = maxOf(maxStepOnset, step)
-            if (i >= 3 * sampleRate) maxStepSteady = maxOf(maxStepSteady, step)
-            if (i < sampleRate) assertEquals("efecto antes de activarlo", 0.0, delta, 0.0)
-            previousDelta = delta
-        }
-        assertTrue("clic al encender: $maxStepOnset frente a $maxStepSteady", maxStepOnset <= maxStepSteady * 1.05)
-    }
-
-    @Test
-    fun worksAtOtherSampleRates() {
-        for (rate in intArrayOf(22_050, 32_000, 48_000, 96_000)) {
+    fun staysFiniteAtEverySupportedSampleRate() {
+        for (rate in intArrayOf(8_000, 16_000, 22_050, 32_000, 44_100, 48_000, 96_000)) {
             val p = PhoneSpeakerProcessor()
             p.configure(rate)
-            p.snapAmount(0.7)
-            repeat(2 * rate) { i ->
-                val x = 0.3 * sin(2.0 * PI * 440.0 * i / rate) + 0.1 * sin(2.0 * PI * 90.0 * i / rate)
-                val y = p.process(x, 0.7, true)
-                assertTrue(y.isFinite() && abs(y) < 1.0)
+            val random = Random(rate)
+            repeat(rate * 2) {
+                val v = processorInput(random)
+                assertTrue(p.processSide(v, processorInput(random), 1.0, true).isFinite())
             }
         }
+    }
+
+    private fun processorInput(random: Random) = (random.nextDouble() * 2.0 - 1.0) * 0.5
+
+    private companion object {
+        val SIDE_TONES = doubleArrayOf(300.0, 800.0, 2_000.0, 4_500.0, 8_000.0)
     }
 }

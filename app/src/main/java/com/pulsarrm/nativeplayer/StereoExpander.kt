@@ -8,59 +8,112 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Expansión estéreo adaptativa (Mid/Side multibanda).
+ * Expansión adaptativa Mid/Side multibanda. Es el motor de la Expansión Estéreo ([Profile.STEREO]) y de la anchura de la Expansión
+ * Speaker ([Profile.SPEAKER]).
  *
- * El **centro (M) no se toca nunca**: la voz principal, el bajo y el bombo conservan nivel, posición y claridad, y al
- * sumar L+R (altavoz mono, Bluetooth que convierte a mono) el resultado es exactamente el mismo que sin efecto. Solo se
- * modifica el lado (S = (L−R)/2): `S' = S + a · Σ gᵦ · BPFᵦ(S)`. Con gᵦ = 0 la salida es idéntica a la entrada.
+ * El **centro (M) no se toca nunca**: la voz principal, el bajo y el bombo conservan nivel, posición y claridad, y al sumar L+R
+ * (altavoz mono, Bluetooth que convierte a mono) el resultado es exactamente el mismo que sin efecto. Solo se modifica el lado
+ * (S = (L−R)/2): `S' = S + a · Σ gᵦ · BPFᵦ(S)`. Con gᵦ = 0 la salida es idéntica a la entrada.
  *
- * Frente al procesado anterior (un único refuerzo de banda ancha de 150 Hz a 6 kHz con la misma ganancia para todo),
- * cada una de las 5 bandas decide su propio refuerzo a partir de lo que ocurre en esa banda en esa mezcla:
+ * Cada una de las 6 bandas (150 Hz–16 kHz en estéreo, 200 Hz–16 kHz en Speaker) decide su propio refuerzo a partir de lo que ocurre en
+ * esa banda en esa mezcla:
  *
- * 1. **Decorrelación (M/S) por banda.** Lo que en la banda está correlado con el centro (una fuente puntual desplazada)
- *    se refuerza poco, para que conserve su posición; lo decorrelado (dobles, armonías no copiadas, reverberación,
- *    ambiente) se refuerza más. Es el mismo criterio con el que se separa el «ambiente» en un upmixer.
- * 2. **Forma por frecuencia, adaptativa en amplitud.** Pesos por banda: menos en 150–400 Hz (donde ensanchar enturbia),
- *    más en 400 Hz–5 kHz (zona de voces y armonías) y poco por encima de 5 kHz (platillos, aire), y siempre
- *    multiplicados por lo anterior; no es un realce fijo.
- * 3. **Tope respecto al centro, por banda.** El lado de una banda nunca supera ~60 % de la energía del centro en esa
- *    banda: nada lateral compite con la voz principal. Si la banda ya está por encima (mezcla muy ancha) no se refuerza.
- * 4. **Guardián de anchura global**, como antes: si los lados ya dominan, se ensancha menos.
- * 5. **Tope de energía total** (+0,33 dB con intensidad 0 hasta +1,2 dB con 100 %), como antes: la sonoridad se mantiene
- *    sin bajar el centro y sin tocar la ganancia global.
+ * 1. **Decorrelación (M/S) por banda.** Lo decorrelado del centro (dobles, armonías no copiadas, reverberación, ambiente,
+ *    sintetizadores anchos) recibe todo el refuerzo; lo correlado (una fuente desplazada) recibe como mínimo [Profile.diffuseFloor]
+ *    de él, de modo que los instrumentos situados a un lado también se separan más del centro (distribución espacial), y lo que
+ *    está en el centro (S ≈ 0) no cambia.
+ * 2. **Forma por frecuencia** ([Profile.weights]): menos en lo grave (donde ensanchar enturbia) y en el aire, más en 0,4–5 kHz.
+ * 3. **Tope respecto al centro, por banda** ([Profile.capRatio]): el lado de una banda nunca supera esa proporción de la energía
+ *    del centro en esa banda; si la banda ya está por encima (mezcla muy ancha) no se refuerza más.
+ * 4. **Guardián de anchura global:** si los lados ya dominan, se ensancha menos.
+ * 5. **Tope de energía total** ([Profile.growthBase] + [Profile.growthPerAmount]·intensidad): evita que ensanchar se convierta en
+ *    subir el volumen; sin bajar el centro y sin tocar la ganancia global.
  * 6. **Ganancias suavizadas** (ataque 250 ms, relajación 120 ms) y actualizadas cada [CONTROL_PERIOD] muestras.
  *
- * Qué NO hace (a propósito): no identifica voces. Las pruebas con mezclas sintéticas mostraron que ni la cercanía a la
- * zona vocal, ni la modulación silábica, ni la co-modulación de envolventes con el centro distinguen un coro de una
- * guitarra o un sintetizador que ocupan la misma banda (la co-modulación la dispara el ritmo común de toda la mezcla),
- * y que sin separar las fuentes una ganancia por banda no puede favorecer una sobre otra. Por eso no hay un detector
- * vocal que solo añadiría bombeo sin beneficio.
+ * Qué NO hace (a propósito): no identifica voces ni separa fuentes. Las pruebas con mezclas sintéticas mostraron que ni la cercanía
+ * a la zona vocal, ni la modulación silábica, ni la co-modulación de envolventes con el centro distinguen un coro de una guitarra
+ * o un sintetizador que ocupan la misma banda, y que sin separar las fuentes una ganancia por banda no puede favorecer una sobre
+ * otra. Por eso no hay un detector vocal que solo añadiría bombeo sin beneficio.
  *
- * Todo en Double: los filtros de banda tienen polos cerca del círculo unidad y los promedios acumulan incrementos
- * muy pequeños. No hay retardo (latencia cero) ni inversión de fase en el camino del centro.
+ * Todo en Double: los filtros de banda tienen polos cerca del círculo unidad y los promedios acumulan incrementos muy pequeños.
+ * No hay retardo (latencia cero) ni inversión de fase en el camino del centro.
  *
- * Seguridad (0.9.4): este procesador ya no limita la señal; devuelve el lado ensanchado y NativeAudioProcessor suma lo añadido
- * a L y R reduciendo SOLO lo añadido cuando no cabe bajo 0,98 (o bajo el pico que ya tuviera la muestra original). Así la señal
- * original nunca se deforma y el centro y la suma mono L+R quedan intactos.
+ * Seguridad: este procesador no limita la señal; devuelve el lado ensanchado y NativeAudioProcessor suma lo añadido a L y R
+ * reduciendo SOLO lo añadido cuando no cabe bajo 0,98 (o bajo el pico que ya tuviera la muestra original). Así la señal original
+ * nunca se deforma y el centro y la suma mono L+R quedan intactos.
  */
-internal class StereoExpander {
+internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
+    /**
+     * Ajustes de un perfil del expansor. Los dos efectos usan el mismo motor (Mid/Side multibanda adaptativo, centro intacto) con
+     * valores distintos: [STEREO] para la Expansión Estéreo y [SPEAKER] para la Expansión Speaker.
+     *
+     * @param edges bordes de banda en Hz (n + 1 bordes para n bandas; por debajo del primero no se toca nada).
+     * @param weights peso de cada banda (cuánto del refuerzo máximo recibe).
+     * @param maxExtraWidth al 100 % de intensidad el ancho llega a 1 + maxExtraWidth (antes de los topes).
+     * @param diffuseFloor parte del refuerzo que recibe incluso lo muy correlado con el centro (fuentes desplazadas): mayor = también
+     *   se separan más los instrumentos ya situados a un lado, no solo el ambiente.
+     * @param capRatio el lado procesado de una banda no pasa de esta proporción de la energía del centro en esa banda.
+     * @param growthBase / growthPerAmount tope de crecimiento de la energía total (factor): base + por·intensidad.
+     */
+    class Profile(
+        val edges: DoubleArray,
+        val weights: DoubleArray,
+        val maxExtraWidth: Double,
+        val diffuseFloor: Double,
+        val capRatio: Double,
+        val guardStartRatio: Double,
+        val guardFloor: Double,
+        val growthBase: Double,
+        val growthPerAmount: Double
+    ) {
+        val bands: Int get() = weights.size
+
+        companion object {
+            /** Expansión Estéreo: 150 Hz–16 kHz, más refuerzo de lado y también para las fuentes ya desplazadas. */
+            val STEREO = Profile(
+                edges = doubleArrayOf(150.0, 400.0, 1000.0, 2500.0, 5000.0, 10000.0, 16000.0),
+                weights = doubleArrayOf(0.70, 1.00, 1.10, 1.00, 0.80, 0.50),
+                maxExtraWidth = 2.4,
+                diffuseFloor = 0.50,
+                capRatio = 0.75,
+                guardStartRatio = 0.35,
+                guardFloor = 0.30,
+                growthBase = 1.10,
+                growthPerAmount = 0.40
+            )
+
+            /** Expansión Speaker: 200 Hz–16 kHz, más intensa (dos altavoces muy juntos necesitan mucho más lado para abrir la imagen). */
+            val SPEAKER = Profile(
+                edges = doubleArrayOf(200.0, 500.0, 1200.0, 3000.0, 6000.0, 10000.0, 16000.0),
+                weights = doubleArrayOf(0.70, 1.00, 1.20, 1.20, 1.00, 0.70),
+                maxExtraWidth = 2.4,
+                diffuseFloor = 0.55,
+                capRatio = 0.85,
+                guardStartRatio = 0.40,
+                guardFloor = 0.30,
+                growthBase = 1.12,
+                growthPerAmount = 0.45
+            )
+        }
+    }
+
     private var sampleRate = 0
     private var bands = 0
 
     // Filtros paso banda (RBJ, ganancia de pico 0 dB). b1 = 0 y b2 = −b0, así que solo hacen falta b0, a1 y a2.
-    private val fB0 = DoubleArray(BANDS)
-    private val fA1 = DoubleArray(BANDS)
-    private val fA2 = DoubleArray(BANDS)
-    private val sZ1 = DoubleArray(BANDS); private val sZ2 = DoubleArray(BANDS) // estados del lado
-    private val mZ1 = DoubleArray(BANDS); private val mZ2 = DoubleArray(BANDS) // estados del centro
+    private val fB0 = DoubleArray(MAX_BANDS)
+    private val fA1 = DoubleArray(MAX_BANDS)
+    private val fA2 = DoubleArray(MAX_BANDS)
+    private val sZ1 = DoubleArray(MAX_BANDS); private val sZ2 = DoubleArray(MAX_BANDS) // estados del lado
+    private val mZ1 = DoubleArray(MAX_BANDS); private val mZ2 = DoubleArray(MAX_BANDS) // estados del centro
 
     // Estadísticas por banda: E[M²], E[S²], E[M·S]
-    private val eM = DoubleArray(BANDS)
-    private val eS = DoubleArray(BANDS)
-    private val eMS = DoubleArray(BANDS)
+    private val eM = DoubleArray(MAX_BANDS)
+    private val eS = DoubleArray(MAX_BANDS)
+    private val eMS = DoubleArray(MAX_BANDS)
 
-    private val gain = DoubleArray(BANDS)   // ganancia suavizada de cada banda
-    private val target = DoubleArray(BANDS) // ganancia objetivo (se recalcula cada CONTROL_PERIOD muestras)
+    private val gain = DoubleArray(MAX_BANDS)   // ganancia suavizada de cada banda
+    private val target = DoubleArray(MAX_BANDS) // ganancia objetivo (se recalcula cada CONTROL_PERIOD muestras)
 
     // Estadísticas globales para el tope de energía
     private var eMid = 0.0
@@ -87,9 +140,9 @@ internal class StereoExpander {
         sampleRate = rate
         val sr = rate.toDouble()
         bands = 0
-        for (b in 0 until BANDS) {
-            val lo = EDGES[b]
-            val hi = EDGES[b + 1]
+        for (b in 0 until profile.bands) {
+            val lo = profile.edges[b]
+            val hi = profile.edges[b + 1]
             if (hi >= sr * 0.45) break
             val centre = sqrt(lo * hi)
             val q = centre / (hi - lo)
@@ -185,22 +238,22 @@ internal class StereoExpander {
 
     private fun updateTargets(width: Double) {
         val extraWidth = width - 1.0
-        val amount = (extraWidth / MAX_EXTRA_WIDTH).coerceIn(0.0, 1.0)
+        val amount = (extraWidth / profile.maxExtraWidth).coerceIn(0.0, 1.0)
         var sumSide = 0.0
         var sumMid = 0.0
         for (b in 0 until bands) { sumSide += eS[b]; sumMid += eM[b] }
         // Guardián de anchura: si los lados ya dominan, se ensancha menos.
-        val guard = (1.0 - (sumSide / (sumMid + 1e-9) - GUARD_START_RATIO)).coerceIn(GUARD_FLOOR, 1.0)
+        val guard = (1.0 - (sumSide / (sumMid + 1e-9) - profile.guardStartRatio)).coerceIn(profile.guardFloor, 1.0)
         for (b in 0 until bands) {
             val rho2 = ((eMS[b] * eMS[b]) / (eM[b] * eS[b] + 1e-18)).coerceIn(0.0, 1.0)
-            val diffuse = DIFFUSE_FLOOR + (1.0 - DIFFUSE_FLOOR) * (1.0 - rho2)
-            val wanted = extraWidth * WEIGHTS[b] * diffuse * guard
+            val diffuse = profile.diffuseFloor + (1.0 - profile.diffuseFloor) * (1.0 - rho2)
+            val wanted = extraWidth * profile.weights[b] * diffuse * guard
             // Tope respecto al centro de la banda: el lado procesado no pasa de CAP_RATIO de la energía central.
-            val cap = (sqrt(CAP_RATIO * eM[b] / (eS[b] + 1e-18)) - 1.0).coerceAtLeast(0.0)
+            val cap = (sqrt(profile.capRatio * eM[b] / (eS[b] + 1e-18)) - 1.0).coerceAtLeast(0.0)
             target[b] = if (wanted < cap) wanted else cap
         }
         // Tope de energía total: S' = S + a·Y no puede subir la energía total más de lo permitido.
-        val allowedGrowth = ENERGY_GROWTH_BASE + ENERGY_GROWTH_PER_AMOUNT * amount - 1.0
+        val allowedGrowth = profile.growthBase + profile.growthPerAmount * amount - 1.0
         globalScaleTarget = 1.0
         if (eExtra > 1e-12) {
             val total = eMid + eSide
@@ -229,26 +282,16 @@ internal class StereoExpander {
     }
 
     companion object {
-        /** Al 100 % de intensidad el ancho llega a 1 + 1,6 (antes del tope de energía). */
-        const val MAX_EXTRA_WIDTH = 1.6
+        /** Ancho extra de la Expansión Estéreo al 100 % (= [Profile.STEREO].maxExtraWidth); lo usa el procesador para el suavizado del ancho. */
+        const val MAX_EXTRA_WIDTH = 2.4
 
-        private const val BANDS = 5
-        // Bordes de banda (Hz): 150–400, 400–1000, 1000–2500, 2500–5000, 5000–10000. Por debajo de 150 Hz no se toca nada.
-        private val EDGES = doubleArrayOf(150.0, 400.0, 1000.0, 2500.0, 5000.0, 10000.0)
-        // Peso de cada banda: menos en la zona que enturbia, más en la zona de voces y armonías, poco en el aire.
-        private val WEIGHTS = doubleArrayOf(0.55, 1.00, 1.10, 0.90, 0.50)
+        private const val MAX_BANDS = 8
 
         private const val CONTROL_PERIOD = 32
         private const val STAT_TAU_SECONDS = 0.30
         private const val GAIN_ATTACK_SECONDS = 0.25
         private const val GAIN_RELEASE_SECONDS = 0.12
         private const val SCALE_TAU_SECONDS = 0.03
-        private const val DIFFUSE_FLOOR = 0.20   // incluso lo muy correlado recibe un 20 % (así la expansión se nota en todas las mezclas)
-        private const val CAP_RATIO = 0.60       // lado procesado ≤ 60 % de la energía del centro en esa banda
-        private const val GUARD_START_RATIO = 0.35
-        private const val GUARD_FLOOR = 0.25
-        private const val ENERGY_GROWTH_BASE = 1.08       // +0,33 dB con intensidad 0
-        private const val ENERGY_GROWTH_PER_AMOUNT = 0.25 // hasta +1,2 dB con la intensidad al máximo
         private const val SIDE_PRESENT_RATIO = 0.01       // lados ≥ −20 dB respecto al total para contar en la lectura
         private const val TINY = 1e-24
     }

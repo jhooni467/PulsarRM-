@@ -63,7 +63,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Editor de información de la canción en reproducción: portada, nombre, artista y álbum.
- * Los cambios se guardan como metadatos propios de PulsarRM Native; el archivo de audio no se modifica.
+ * Los cambios se guardan como metadatos propios de PulsarRM+; el archivo de audio no se modifica.
  */
 @Composable
 fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> Unit) {
@@ -197,7 +197,7 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
 
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Los cambios se guardan en Pulsar RM Native. El archivo de audio original no se modifica.",
+                    "Los cambios se guardan en PulsarRM+. El archivo de audio original no se modifica.",
                     fontSize = 12.sp,
                     color = scheme.onSurfaceVariant
                 )

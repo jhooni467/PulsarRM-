@@ -34,7 +34,7 @@ object NativeAudioProcessing {
     @Volatile var balance: Float = 0f
         private set
 
-    /** Expansión estéreo: ensancha la imagen aumentando la parte «lateral» (L−R) de la señal. */
+    /** Expansión estéreo: ensancha la imagen aumentando la parte «lateral» (L−R) de la señal, banda a banda. */
     @Volatile var expansionEnabled: Boolean = false
         private set
     @Volatile var expansionAmount: Float = 0.5f
@@ -48,8 +48,9 @@ object NativeAudioProcessing {
         internal set
 
     /**
-     * Expansión Speaker: tratamiento psicoacústico para el altavoz integrado del teléfono (ver PhoneSpeakerProcessor).
-     * Es independiente de la expansión estéreo: una actúa sobre el centro de la mezcla y la otra sobre los lados.
+     * Expansión Speaker: ensanchado y profundidad de toda la mezcla para los altavoces integrados del teléfono (ver
+     * PhoneSpeakerProcessor). Es independiente de la expansión estéreo (perfil y activación propios), pero las dos solo tocan los
+     * lados: el centro y la suma mono no cambian nunca.
      */
     @Volatile var speakerEnabled: Boolean = false
         private set
@@ -164,8 +165,9 @@ class NativeAudioProcessor : BaseAudioProcessor() {
 
     // --- Expansión estéreo (Mid/Side multibanda adaptativo; ver StereoExpander) y Expansión Speaker (ver PhoneSpeakerProcessor) ---
     // Hay una instancia del procesador por deck y cada una tiene sus propios expansor y procesador de altavoz, con el mismo
-    // código y los mismos ajustes compartidos, así que ambos decks se procesan igual. El expansor solo cambia los lados (S) y el
-    // procesador de altavoz solo el centro (M): no se pisan, comparten una única descomposición M/S y una única reconstrucción.
+    // código y los mismos ajustes compartidos, así que ambos decks se procesan igual. Los dos efectos solo cambian los lados (S) y
+    // nunca el centro (M): comparten una única descomposición M/S y una única reconstrucción. Si están los dos activos, el
+    // de altavoz trabaja sobre el lado ya ensanchado por el estéreo.
     private val expander = StereoExpander()
     private var expIdle = true
     private val speaker = PhoneSpeakerProcessor()
@@ -236,10 +238,10 @@ class NativeAudioProcessor : BaseAudioProcessor() {
             expIdle = true
         }
 
-        // Expansión Speaker: funciona con audio mono o estéreo (actúa sobre el centro de la mezcla).
-        val speakerWanted = NativeAudioProcessing.speakerActive && channels in 1..2
+        // Expansión Speaker: necesita dos canales (actúa sobre el lado) y, como la expansión estéreo, cede ante «Audio mono».
+        val speakerWanted = NativeAudioProcessing.speakerActive && !mono && channels == 2
         val speakerAmount = NativeAudioProcessing.speakerAmount.toDouble()
-        val speakerRunning = channels in 1..2 && speaker.isBusy(speakerWanted)
+        val speakerRunning = channels == 2 && !mono && speaker.isBusy(speakerWanted)
         if (speakerRunning) {
             speaker.configure(inputAudioFormat.sampleRate)
             if (speakerIdle) {
@@ -259,11 +261,6 @@ class NativeAudioProcessor : BaseAudioProcessor() {
                 repeat(channels) { sum += readSample(input, pcm16) }
                 var merged = if (sum.isFinite()) sum / channels else 0f
                 if (equalize) merged = applyEqualizer(merged, 0)
-                if (speakerRunning && channels == 2) {
-                    var add = speaker.process(merged.toDouble(), speakerAmount, speakerWanted).toFloat() - merged
-                    if (!add.isFinite()) { add = 0f; speaker.reset() }
-                    merged += add * nextAddedScale(merged, merged, add, add)
-                }
                 // Mono must keep every output channel identical. The stored stereo balance
                 // is retained and resumes when mono is disabled, but cannot split a mono signal.
                 val sample = applyLimiter(merged, limiter)
@@ -280,7 +277,6 @@ class NativeAudioProcessor : BaseAudioProcessor() {
                 // Una única descomposición M/S para los dos efectos.
                 val mid = (left + right) * 0.5f
                 val side = (left - right) * 0.5f
-                var addMid = 0f
                 var addSide = 0f
                 if (widen) {
                     currentWidth += (targetWidth - currentWidth) * WIDTH_SMOOTHING
@@ -293,26 +289,20 @@ class NativeAudioProcessor : BaseAudioProcessor() {
                     widenedFrames++
                 }
                 if (speakerRunning) {
-                    // Expansión Speaker: solo el centro. El lado no se toca, y lo añadido es idéntico en L y R.
-                    addMid = speaker.process(mid.toDouble(), speakerAmount, speakerWanted).toFloat() - mid
-                    if (!addMid.isFinite()) { addMid = 0f; speaker.reset() }
+                    // Expansión Speaker: anchura y profundidad de toda la mezcla, solo en el lado (el centro no se toca).
+                    val sideIn = side + addSide
+                    val extra = speaker.processSide(mid.toDouble(), sideIn.toDouble(), speakerAmount, speakerWanted).toFloat() - sideIn
+                    if (extra.isFinite()) addSide += extra else speaker.reset()
                 }
                 // Lo añadido por los efectos se reduce (solo eso) si no cabe; la señal original nunca se modifica.
-                val addLeft = addMid + addSide
-                val addRight = addMid - addSide
+                // Lo añadido va con signo contrario en L y R: la suma L+R (mono) es idéntica a la original.
+                val addLeft = addSide
+                val addRight = -addSide
                 val scale = nextAddedScale(left, right, addLeft, addRight)
                 val outLeft = left + addLeft * scale
                 val outRight = right + addRight * scale
                 writeSample(output, pcm16, applyLimiter(outLeft * leftGain, limiter))
                 writeSample(output, pcm16, applyLimiter(outRight * rightGain, limiter))
-            } else if (channels == 1 && speakerRunning) {
-                var sample = readSample(input, pcm16)
-                if (!sample.isFinite()) sample = 0f
-                if (equalize) sample = applyEqualizer(sample, 0)
-                var add = speaker.process(sample.toDouble(), speakerAmount, speakerWanted).toFloat() - sample
-                if (!add.isFinite()) { add = 0f; speaker.reset() }
-                sample += add * nextAddedScale(sample, sample, add, add)
-                writeSample(output, pcm16, applyLimiter(sample, limiter))
             } else {
                 for (channel in 0 until channels) {
                     var sample = readSample(input, pcm16)
@@ -339,7 +329,7 @@ class NativeAudioProcessor : BaseAudioProcessor() {
         expander.invalidate()
         expIdle = true
         // El procesador de altavoz conserva su activación (el efecto no «parpadea» al saltar de posición) y solo olvida
-        // los filtros y las ganancias adaptativas.
+        // los filtros, los retardos y las ganancias adaptativas.
         speaker.reset()
         speaker.invalidate()
         speakerIdle = true
@@ -424,7 +414,7 @@ class NativeAudioProcessor : BaseAudioProcessor() {
     private companion object {
         const val LIMITER_THRESHOLD = 0.8912509f // -1 dBFS
         const val EQ_BANDS = 10
-        const val MAX_EXTRA_WIDTH = 1.6f // (= StereoExpander.MAX_EXTRA_WIDTH) al 100 %, los lados (150 Hz–10 kHz) pueden llegar a ×2,6 antes de los límites
+        const val MAX_EXTRA_WIDTH = StereoExpander.MAX_EXTRA_WIDTH.toFloat() // al 100 %, los lados (150 Hz–16 kHz) pueden llegar a ×3,4 antes de los límites
         const val WIDTH_SMOOTHING = 0.0008f
         const val EFFECT_CEILING = 0.98f // techo para lo que añaden los efectos (−0,18 dBFS)
         const val ADDED_SCALE_RELEASE = 0.0026f // ≈ 8 ms a 48 kHz

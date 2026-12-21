@@ -1,0 +1,26 @@
+[ambos a la vez, escenario 5] sonoridad +1.13 dB, corr 0.70→0.31, pico 0.550→0.549
+  OK   centro y suma mono intactos (error centro 2.3e-08, mono -153 dB)
+  OK   sin superar el pico original/0,98 (pico 0.5495)
+  OK   sonoridad total ≤ +2,5 dB con ambos 
+[ambos a la vez, escenario 11] sonoridad +1.13 dB, corr 0.70→0.31, pico 0.985→0.984
+  OK   centro y suma mono intactos (error centro 2.3e-08, mono -153 dB)
+  OK   sin superar el pico original/0,98 (pico 0.9841)
+  OK   sonoridad total ≤ +2,5 dB con ambos 
+  OK   PCM16 sin recortes nuevos al 100 %+100 % (muestras a fondo de escala: original 0, procesado 0; pico 0.9755)
+  OK   22050 Hz: salida finita y acotada (pico 0.554)
+  OK   32000 Hz: salida finita y acotada (pico 0.564)
+  OK   48000 Hz: salida finita y acotada (pico 0.551)
+  OK   96000 Hz: salida finita y acotada (pico 0.565)
+  OK   misma salida con buffers de 4096 y de 333 fotogramas (dif. máx 0.00e+00)
+  OK   entradas NaN/Inf no contaminan la salida 
+  OK   silencio digital → silencio (la cola de difusión decae en <300 ms) (máx 6.4e-09 desde 300 ms)
+  OK   cuadrada a fondo de escala (L=−R): el original no se deforma ni sube de 1,0 (pico 1.0000)
+  OK   stereo: antes de activar no hay cambios 
+  OK   stereo: la señal añadida entra con rampa (primeros 10 ms < 30 % del régimen) (10 ms: 0 % del régimen; 100 ms: 17 %; 500 ms: 72 %)
+  OK   stereo: sin escalones bruscos de nivel añadido entre ventanas de 10 ms (máx 21 % del régimen)
+  OK   speaker: antes de activar no hay cambios 
+  OK   speaker: la señal añadida entra con rampa (primeros 10 ms < 30 % del régimen) (10 ms: 0 % del régimen; 100 ms: 17 %; 500 ms: 72 %)
+  OK   speaker: sin escalones bruscos de nivel añadido entre ventanas de 10 ms (máx 27 % del régimen)
+  OK   grabación mono: idéntica (sin pseudo-estéreo ni coloración) (dif. máx 0.0e+00)
+
+RESULTADO: TODO CORRECTO

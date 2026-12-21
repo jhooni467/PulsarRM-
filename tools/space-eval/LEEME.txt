@@ -1,0 +1,33 @@
+Banco de pruebas de Expansión Estéreo y Expansión Speaker (no forma parte de la app)
+====================================================================================
+
+Qué es
+  Ejecuta el código Kotlin REAL (StereoExpander.kt, PhoneSpeakerProcessor.kt y NativeAudioProcessing.kt, sin modificar) en la JVM de
+  escritorio, con stubs mínimos de Android/Media3 (stubs/), sobre mezclas sintéticas, y mide el resultado con Python (numpy/scipy).
+  Sustituye a tools/audio-eval de 0.9.4 (referencia en C de la Expansión Speaker anterior, que ya no existe).
+
+Cómo ejecutarlo (JDK 17+, kotlinc 2.0.21, python3 con numpy y scipy), desde la raíz del proyecto:
+  cd tools/space-eval
+  P=../../app/src/main/java/com/pulsarrm/nativeplayer
+  kotlinc stubs/*.kt $P/StereoExpander.kt $P/PhoneSpeakerProcessor.kt $P/NativeAudioProcessing.kt Runner.kt -d out
+  export KOTLIN_STDLIB=<ruta>/kotlinc/lib/kotlin-stdlib.jar
+  python3 gen_signals.py                                            # mezclas en sig/ (12 escenarios, 44,1 kHz)
+  python3 analyze.py out:$KOTLIN_STDLIB stereo 0.5 0.6              # estéreo al 50 %: por banda, centro, sonoridad, picos, mono
+  python3 analyze.py out:$KOTLIN_STDLIB speaker 0.5 0.6             # Speaker al 60 %
+  python3 summary.py out:$KOTLIN_STDLIB speaker 0.3,0.6,1.0 0,5,9,10   # tabla por intensidad
+  python3 battery.py                                                # robustez (termina con código 0 si todo pasa)
+
+  Pruebas JUnit del proyecto con el mismo código, sin Gradle (junit-shim/ es un sustituto mínimo de JUnit):
+  kotlinc stubs/*.kt junit-shim/*.kt $P/{StereoExpander,PhoneSpeakerProcessor,NativeAudioProcessing}.kt \
+          ../../app/src/test/java/com/pulsarrm/nativeplayer/*.kt -d out_test
+  java -cp out_test:$KOTLIN_STDLIB RunTestsKt com.pulsarrm.nativeplayer.PhoneSpeakerProcessorTest com.pulsarrm.nativeplayer.NativeAudioProcessorMixTest
+
+Qué mide
+  - Refuerzo del lado y relación lado/centro por banda (150 Hz–16 kHz), antes y después.
+  - Centro M y suma mono L+R (deben quedar idénticos), correlación L/R (más baja = más ancho), sonoridad, picos y muestras sobre 0,98.
+  - Posición efectiva de cada instrumento (guitarras L/R, platillos, sintetizadores...) y de la voz central.
+  - Robustez: PCM16, 22,05–96 kHz, tamaño de buffer, NaN/Inf, silencio, activación gradual, grabación mono.
+
+Qué NO demuestra
+  - Son señales sintéticas y métricas objetivas: no sustituyen a escuchar música real en el altavoz de un teléfono real.
+  - No compila el proyecto Android (no hay Android SDK/Gradle aquí): compila solo los tres ficheros de audio con stubs.

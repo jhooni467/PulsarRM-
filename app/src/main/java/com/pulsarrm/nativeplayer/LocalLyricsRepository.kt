@@ -11,22 +11,6 @@ enum class LyricsSource { USER, EMBEDDED, EXTERNAL }
 
 data class LoadedLyrics(val text: String, val source: LyricsSource)
 
-data class SyncedLyricWord(
-    val text: String,
-    val startMs: Long,
-    val endMs: Long? = null
-)
-
-data class SyncedLyricLine(
-    val startMs: Long,
-    val text: String,
-    val side: LyricSide,
-    val words: List<SyncedLyricWord>,
-    val endMs: Long? = null,
-    val isBackground: Boolean = false,
-    val agent: String? = null
-)
-
 object LocalLyricsRepository {
     private const val PREFS = "pulsar_lyrics"
     private const val MAX_LYRICS_BYTES = 2 * 1024 * 1024

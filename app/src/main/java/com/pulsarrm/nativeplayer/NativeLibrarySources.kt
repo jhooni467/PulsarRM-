@@ -7,7 +7,6 @@ import android.media.MediaMetadataRetriever
 import androidx.documentfile.provider.DocumentFile
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Locale
 
 data class AuthorizedMusicFolder(val uri: String, val name: String)
 
@@ -19,6 +18,8 @@ object NativeLibrarySources {
     private const val KEY_IMPORTED = "imported_uris"
     private const val KEY_IGNORED = "ignored_track_ids"
     private const val KEY_MISSING = "missing_tracks"
+    private const val KEY_FOLDERS_ONLY = "folders_only"
+    private const val KEY_HIDE_SHORT = "hide_short_tracks"
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -32,6 +33,29 @@ object NativeLibrarySources {
                 add(AuthorizedMusicFolder(uri, item.optString("name").ifBlank { "Carpeta musical" }))
             }
         }
+    }
+
+    /**
+     * true: la biblioteca son solo las carpetas elegidas (y los archivos importados). Se recuerda; quitar la última carpeta no
+     * vuelve a incluir toda la música por sí solo. Quien ya tenía carpetas antes de esta versión empieza en true.
+     */
+    fun usesFoldersOnly(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_FOLDERS_ONLY, folders(context).isNotEmpty())
+
+    fun setFoldersOnly(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_FOLDERS_ONLY, enabled).apply()
+    }
+
+    fun hideShortTracks(context: Context): Boolean = prefs(context).getBoolean(KEY_HIDE_SHORT, false)
+
+    fun setHideShortTracks(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_HIDE_SHORT, enabled).apply()
+    }
+
+    fun unignoreTrackIds(context: Context, ids: Collection<Long>) {
+        val remove = ids.map(Long::toString).toSet()
+        val updated = prefs(context).getStringSet(KEY_IGNORED, emptySet()).orEmpty().filterNot { it in remove }.toSet()
+        prefs(context).edit().putStringSet(KEY_IGNORED, updated).apply()
     }
 
     fun addFolder(context: Context, folder: AuthorizedMusicFolder) {
@@ -170,36 +194,6 @@ object NativeLibrarySources {
         clearMissing(context)
     }
 
-    /** Recursively lists supported audio documents in one persisted SAF tree. */
-    fun scanFolder(context: Context, treeUri: String): List<String> {
-        val tree = Uri.parse(treeUri)
-        val root = DocumentFile.fromTreeUri(context, tree)
-            ?: throw IllegalArgumentException("Android no pudo abrir la carpeta seleccionada.")
-        if (!root.canRead()) throw SecurityException("Se perdió el permiso de lectura de la carpeta.")
-        val found = linkedSetOf<String>()
-        val visited = mutableSetOf<String>()
-
-        fun walk(folder: DocumentFile, depth: Int) {
-            if (depth > MAX_DEPTH || found.size >= MAX_FILES) return
-            val key = folder.uri.toString()
-            if (!visited.add(key)) return
-            val children = folder.listFiles()
-            for (child in children) {
-                if (found.size >= MAX_FILES) break
-                val name = child.name.orEmpty()
-                if (name.startsWith(".")) continue
-                if (child.isDirectory) {
-                    walk(child, depth + 1)
-                } else if (child.isFile && isAudioFile(name, child.type)) {
-                    found.add(child.uri.toString())
-                }
-            }
-        }
-
-        walk(root, 0)
-        return found.toList()
-    }
-
     fun readTrack(context: Context, uriString: String): MusicTrack? {
         val uri = runCatching { Uri.parse(uriString) }.getOrNull() ?: return null
         val name = runCatching {
@@ -266,13 +260,4 @@ object NativeLibrarySources {
         return (hash or Long.MIN_VALUE).let { if (it == -1L) Long.MIN_VALUE else it }
     }
 
-    private fun isAudioFile(name: String, mime: String?): Boolean {
-        if (mime?.startsWith("audio/") == true || mime == "application/ogg") return true
-        val extension = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
-        return extension in AUDIO_EXTENSIONS
-    }
-
-    private const val MAX_DEPTH = 16
-    private const val MAX_FILES = 12_000
-    private val AUDIO_EXTENSIONS = setOf("mp3", "m4a", "aac", "flac", "ogg", "oga", "opus", "wav", "wma", "amr", "mka")
 }

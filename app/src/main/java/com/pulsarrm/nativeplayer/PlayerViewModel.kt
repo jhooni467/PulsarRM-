@@ -1068,165 +1068,155 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             .apply()
     }
 
-    fun loadLibrary(forceFolderScan: Boolean = false) {
-        if (libraryLoading) return
+    /** Todo lo que hay en la biblioteca guardada, antes de ocultar canciones quitadas o cortas. */
+    private var libraryEntries: List<CachedTrack> = emptyList()
+    private var libraryCacheRead = false
+    private var refreshAgain = false
+    private var unhideSources: Set<String> = emptySet()
+    private var unhideUris: Set<String> = emptySet()
+
+    /** true cuando ya se revisó MediaStore con permiso (para revisar de nuevo al concederlo). */
+    var scannedWithPermission = false
+        private set
+    var foldersOnly by mutableStateOf(NativeLibrarySources.usesFoldersOnly(app))
+        private set
+    var hideShortTracks by mutableStateOf(NativeLibrarySources.hideShortTracks(app))
+        private set
+    var libraryProblem by mutableStateOf<String?>(null)
+        private set
+
+    /** Publica lo visible a partir de la caché, sin leer ningún archivo. */
+    private fun publishLibrary() {
+        val context = getApplication<Application>()
+        val ignored = NativeLibrarySources.ignoredTrackIds(context)
+        val folderSources = NativeLibrarySources.folders(context).map { LibraryStore.folderSource(it.uri) }.toSet()
+        val usable = libraryEntries.filter { entry ->
+            when {
+                entry.source == LibraryStore.IMPORT -> true
+                foldersOnly -> entry.source in folderSources
+                else -> entry.source == LibraryStore.MEDIA
+            }
+        }
+        val visible = usable.map { it.track }
+            .filterNot { it.id in ignored || (hideShortTracks && LibraryLogic.isShortTrack(it.duration)) }
+            .map { applyOverride(it) }
+        tracks = visible.sortedBy { it.title.lowercase() }
+        tracksById = visible.associateBy { it.id }
+        albumGroups = MusicGroups.buildAlbums(visible)
+        artistGroups = MusicGroups.buildArtists(visible)
+        ignoredTrackCount = ignored.size
+        authorizedFolders = NativeLibrarySources.folders(context)
+        refreshMotionMedia()
+        refreshAnalysisCount()
+        controller?.let { rebuildQueue(it) }
+    }
+
+    /** Muestra la biblioteca guardada y después busca cambios (solo se leen archivos nuevos o modificados). */
+    fun loadLibrary() {
+        if (libraryLoading) {
+            refreshAgain = true
+            return
+        }
         libraryLoading = true
         viewModelScope.launch {
             val context = getApplication<Application>()
-            val previousTracks = tracks
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val folders = NativeLibrarySources.folders(context)
-                    val existingSafUris = (
-                        NativeLibrarySources.folderTrackUris(context) +
-                            NativeLibrarySources.importedUris(context)
-                    ).toSet()
-                    val previousMediaStoreTracks = previousTracks.filterNot {
-                        it.uri.toString() in existingSafUris
+            try {
+                if (!libraryCacheRead) {
+                    libraryEntries = withContext(Dispatchers.IO) { LibraryStore.load(context) }
+                    libraryCacheRead = true
+                    if (libraryEntries.isNotEmpty()) {
+                        publishLibrary()
+                        libraryLoaded = true
                     }
-                    val previousFolderUris = if (forceFolderScan) {
-                        folders.associate { folder ->
-                            folder.uri to NativeLibrarySources.folderTrackUris(context, folder.uri)
-                        }
-                    } else emptyMap()
-                    val folderErrors = mutableListOf<String>()
-                    val inaccessibleFolderUris = linkedSetOf<String>()
-                    val missingSourceUris = linkedSetOf<String>()
+                }
+                do {
+                    refreshAgain = false
+                    val previous = libraryEntries
+                    val withPermission = LibraryStore.hasMediaPermission(context)
+                    val refreshed = withContext(Dispatchers.IO) {
+                        LibraryStore.refresh(context, previous).also { LibraryStore.save(context, it.entries) }
+                    }
+                    libraryEntries = refreshed.entries
+                    if (withPermission) scannedWithPermission = true
 
-                    if (forceFolderScan) {
-                        folders.forEach { folder ->
-                            val scan = runCatching { NativeLibrarySources.scanFolder(context, folder.uri) }
-                            scan.onSuccess { freshUris ->
-                                val previousUris = previousFolderUris[folder.uri].orEmpty().toSet()
-                                val freshSet = freshUris.toSet()
-                                missingSourceUris += previousUris - freshSet
-                                NativeLibrarySources.saveFolderTrackUris(context, folder.uri, freshUris)
-                            }.onFailure {
-                                // Do not mark items missing when Android denied access or a provider failed.
-                                folderErrors += folder.name
-                                inaccessibleFolderUris += previousFolderUris[folder.uri].orEmpty()
-                                Log.w(TAG, "No se pudo revisar la carpeta ${folder.name}", it)
-                            }
-                        }
+                    if (unhideSources.isNotEmpty() || unhideUris.isNotEmpty()) {
+                        // Al volver a elegir una carpeta, sus canciones vuelven a verse aunque antes se hubieran quitado.
+                        NativeLibrarySources.unignoreTrackIds(
+                            context,
+                            refreshed.entries.filter { it.source in unhideSources || it.track.uri.toString() in unhideUris }
+                                .map { it.track.id }
+                        )
+                        unhideSources = emptySet()
+                        unhideUris = emptySet()
                     }
-
-                    val importedUris = NativeLibrarySources.importedUris(context)
-                    val mediaStoreResult = runCatching { MusicRepository.getTracks(context) }
-                    val mediaStoreTracks = mediaStoreResult.getOrElse { error ->
-                        Log.w(TAG, "No se pudo consultar MediaStore; se conservará la biblioteca conocida.", error)
-                        previousMediaStoreTracks
-                    }
-                    val supplementalUris = (
-                        NativeLibrarySources.folderTrackUris(context) + importedUris
-                    ).distinct()
-                    val readableSupplemental = mutableListOf<MusicTrack>()
-                    supplementalUris.forEach { uri ->
-                        val track = runCatching { NativeLibrarySources.readTrack(context, uri) }
-                            .onFailure { Log.w(TAG, "No se pudo leer un archivo autorizado: $uri", it) }
-                            .getOrNull()
-                        if (track != null) {
-                            readableSupplemental += track
-                        } else if (forceFolderScan && uri in importedUris) {
-                            missingSourceUris += uri
-                        }
-                    }
-                    val mediaStoreTracksSafe = mediaStoreTracks
-                    val preservedFromInaccessibleFolders = previousTracks.filter {
-                        it.uri.toString() in inaccessibleFolderUris
-                    }
-                    val combined = (mediaStoreTracksSafe + readableSupplemental + preservedFromInaccessibleFolders)
+                    val present = refreshed.entries.mapTo(HashSet()) { it.track.uri.toString() }
+                    val missing = (missingTracks + refreshed.removed)
+                        .filterNot { it.uri.toString() in present }
                         .distinctBy { it.uri.toString() }
-                    LibraryLoadResult(combined, folderErrors, missingSourceUris)
-                }
-            }
-
-            result.onSuccess { loaded ->
-                val contextNow = getApplication<Application>()
-                val ignored = NativeLibrarySources.ignoredTrackIds(contextNow)
-                val visible = loaded.tracks.filterNot { it.id in ignored }.map { applyOverride(it) }
-                val previousIds = previousTracks.mapTo(mutableSetOf()) { it.id }
-
-                if (forceFolderScan) {
-                    // Only SAF/imported sources are reported missing. A MediaStore query failure,
-                    // permission change or removed folder must not falsely mark every old track missing.
-                    val missingSet = loaded.missingSourceUris
-                    val disappeared = previousTracks.filter { it.uri.toString() in missingSet }
-                    if (disappeared.isNotEmpty()) {
-                        missingTracks = (missingTracks + disappeared).distinctBy { it.uri.toString() }
-                        NativeLibrarySources.saveMissingTracks(contextNow, missingTracks)
+                    if (missing != missingTracks) {
+                        missingTracks = missing
+                        NativeLibrarySources.saveMissingTracks(context, missing)
                     }
-                    val presentUris = visible.mapTo(mutableSetOf()) { it.uri.toString() }
-                    val restored = missingTracks.filter { it.uri.toString() in presentUris }
-                    if (restored.isNotEmpty()) {
-                        missingTracks = missingTracks.filterNot { it.uri.toString() in presentUris }
-                        NativeLibrarySources.saveMissingTracks(contextNow, missingTracks)
-                    }
-                }
+                    libraryProblem = if (refreshed.lostPermission.isNotEmpty()) {
+                        "Se perdió el permiso de: ${refreshed.lostPermission.joinToString()}. Vuelve a elegir la carpeta en " +
+                            "Ajustes › Biblioteca musical. Tu biblioteca se conserva."
+                    } else null
 
-                val addedCount = visible.count { track -> track.id !in previousIds }
-                tracks = visible.sortedBy { it.title.lowercase() }
-                tracksById = visible.associateBy { it.id }
-                refreshMotionMedia()
-                albumGroups = MusicGroups.buildAlbums(visible)
-                artistGroups = MusicGroups.buildArtists(visible)
-                refreshAnalysisCount()
-                maybeAutoStartAnalysis()
-                authorizedFolders = NativeLibrarySources.folders(contextNow)
-                ignoredTrackCount = ignored.size
-                libraryLoaded = true
-                controller?.let { rebuildQueue(it) }
-                if (forceFolderScan) {
+                    val before = previous.mapTo(HashSet()) { it.track.id }
+                    publishLibrary()
+                    libraryLoaded = true
                     lastLibraryUpdateSummary = buildString {
-                        append("$addedCount nuevas · ${loaded.tracks.size} disponibles")
+                        append("${refreshed.entries.count { it.track.id !in before }} nuevas · ${tracks.size} visibles")
                         if (missingTracks.isNotEmpty()) append(" · ${missingTracks.size} no disponibles")
-                        if (loaded.folderErrors.isNotEmpty()) append(" · ${loaded.folderErrors.size} carpetas no revisadas")
+                        if (refreshed.failed.isNotEmpty()) append(" · no se pudo revisar: ${refreshed.failed.joinToString()}")
                     }
-                }
-            }.onFailure { error ->
+                    maybeAutoStartAnalysis()
+                } while (refreshAgain)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
                 Log.e(TAG, "No se pudo actualizar la biblioteca musical", error)
-                lastLibraryUpdateSummary = "No se pudo actualizar: ${error.message ?: "error desconocido"}"
+                lastLibraryUpdateSummary = "No se pudo actualizar la biblioteca. Se conserva la anterior."
+            } finally {
+                libraryLoading = false
             }
-            libraryLoading = false
         }
     }
 
-    private data class LibraryLoadResult(
-        val tracks: List<MusicTrack>,
-        val folderErrors: List<String>,
-        val missingSourceUris: Set<String>
-    )
+    fun updateLibrary() = loadLibrary()
 
-    fun updateLibrary() = loadLibrary(forceFolderScan = true)
+    fun changeHideShortTracks(enabled: Boolean) {
+        hideShortTracks = enabled
+        NativeLibrarySources.setHideShortTracks(getApplication<Application>(), enabled)
+        publishLibrary()
+    }
+
+    fun changeFoldersOnly(enabled: Boolean) {
+        foldersOnly = enabled
+        NativeLibrarySources.setFoldersOnly(getApplication<Application>(), enabled)
+        publishLibrary()
+        loadLibrary()
+    }
 
     fun addAuthorizedFolder(uri: Uri, name: String): Boolean {
         val context = getApplication<Application>()
         val permissionGranted = runCatching {
-            context.contentResolver.takePersistableUriPermission(
-                uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }.isSuccess
         if (!permissionGranted) return false
         NativeLibrarySources.addFolder(context, AuthorizedMusicFolder(uri.toString(), name))
+        NativeLibrarySources.setFoldersOnly(context, true)
+        foldersOnly = true
+        unhideSources = unhideSources + LibraryStore.folderSource(uri.toString())
         authorizedFolders = NativeLibrarySources.folders(context)
         return true
     }
 
     fun removeAuthorizedFolder(uri: String) {
         val context = getApplication<Application>()
-        val removedUris = NativeLibrarySources.folderTrackUris(context, uri).toSet()
-        runCatching {
-            context.contentResolver.releasePersistableUriPermission(
-                Uri.parse(uri),
-                Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
-        }
+        LibraryStore.releasePermission(context, uri)
         NativeLibrarySources.removeFolder(context, uri)
-        if (removedUris.isNotEmpty()) {
-            tracks = tracks.filterNot { it.uri.toString() in removedUris }
-            tracksById = tracks.associateBy { it.id }
-        }
-        authorizedFolders = NativeLibrarySources.folders(context)
+        publishLibrary()
     }
 
     fun importMusicFiles(uris: List<Uri>): Int {
@@ -1234,48 +1224,43 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         val permitted = mutableListOf<String>()
         uris.distinctBy { it.toString() }.forEach { uri ->
             runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 permitted += uri.toString()
             }.onFailure { Log.w(TAG, "No se pudo conservar el permiso de $uri", it) }
         }
         if (permitted.isNotEmpty()) {
             NativeLibrarySources.addImportedUris(context, permitted)
-            loadLibrary(forceFolderScan = false)
+            unhideUris = unhideUris + permitted
+            loadLibrary()
         }
         return permitted.size
     }
 
     fun ignoreTrack(track: MusicTrack) {
-        val context = getApplication<Application>()
-        NativeLibrarySources.ignoreTrackIds(context, listOf(track.id))
-        tracks = tracks.filterNot { it.id == track.id }
-        tracksById = tracks.associateBy { it.id }
-        ignoredTrackCount = NativeLibrarySources.ignoredTrackIds(context).size
+        NativeLibrarySources.ignoreTrackIds(getApplication<Application>(), listOf(track.id))
+        publishLibrary()
     }
 
     fun clearLibrary() {
-        val context = getApplication<Application>()
-        NativeLibrarySources.ignoreTrackIds(context, tracks.map { it.id })
-        tracks = emptyList()
-        tracksById = emptyMap()
-        ignoredTrackCount = NativeLibrarySources.ignoredTrackIds(context).size
+        NativeLibrarySources.ignoreTrackIds(getApplication<Application>(), tracks.map { it.id })
+        publishLibrary()
         controller?.clearMediaItems()
     }
 
     fun restoreIgnoredTracks() {
-        val context = getApplication<Application>()
-        NativeLibrarySources.restoreIgnored(context)
-        ignoredTrackCount = 0
-        loadLibrary(forceFolderScan = false)
+        NativeLibrarySources.restoreIgnored(getApplication<Application>())
+        publishLibrary()
     }
 
     fun pruneMissingTracks() {
         val context = getApplication<Application>()
         NativeLibrarySources.pruneMissingUris(context, missingTracks)
+        val gone = missingTracks.mapTo(HashSet()) { it.uri.toString() }
         missingTracks = emptyList()
+        libraryEntries = libraryEntries.filterNot { it.track.uri.toString() in gone }
+        publishLibrary()
+        val entries = libraryEntries
+        viewModelScope.launch(Dispatchers.IO) { LibraryStore.save(context, entries) }
     }
 
     // ---- Estado del reproductor ----
@@ -1441,6 +1426,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private fun resolve(item: MediaItem): MusicTrack {
         val id = item.mediaId.toLongOrNull()
         if (id != null) tracksById[id]?.let { return it }
+        if (id != null) libraryEntries.firstOrNull { it.track.id == id }?.let { return applyOverride(it.track) }
         return MusicTrack(
             id = id ?: -1L,
             title = item.mediaMetadata.title?.toString() ?: "Título desconocido",

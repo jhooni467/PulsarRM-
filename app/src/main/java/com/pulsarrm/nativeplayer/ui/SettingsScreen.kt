@@ -330,7 +330,7 @@ internal fun SettingsCard(title: String, description: String? = null, content: @
         shape = shape,
         modifier = Modifier.fillMaxWidth().border(BorderStroke(1.dp, scheme.outline.copy(alpha = 0.3f)), shape)
     ) {
-        Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Column(Modifier.fillMaxWidth().themedSheen().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(title, color = scheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             if (description != null) Text(description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             content()
@@ -405,36 +405,13 @@ private fun AppearanceSettings(vm: PlayerViewModel, padding: PaddingValues, onBa
 
         SettingsCard("Modo de la app", "Elige entre claro, oscuro y AMOLED.") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                ModeOption("Light", Color.White, vm.themeMode == ThemeMode.LIGHT, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.LIGHT) }
-                ModeOption("Dark", Color(0xFF0F0F12), vm.themeMode == ThemeMode.DARK, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.DARK) }
+                ModeOption("Claro", Color.White, vm.themeMode == ThemeMode.LIGHT, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.LIGHT) }
+                ModeOption("Oscuro", Color(0xFF0F0F12), vm.themeMode == ThemeMode.DARK, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.DARK) }
                 ModeOption("AMOLED", Color.Black, vm.themeMode == ThemeMode.AMOLED, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.AMOLED) }
             }
         }
-        SettingsCard("Tema de color", "Elige el color principal de la app.") {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                accentThemeOptions.forEach { theme ->
-                    Column(
-                        modifier = Modifier.width(66.dp).clip(RoundedCornerShape(14.dp)).clickable { vm.changeAccentTheme(theme.id) }.padding(vertical = 5.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(43.dp),
-                            shape = CircleShape,
-                            color = theme.accent,
-                            border = if (vm.accentThemeId == theme.id) BorderStroke(3.dp, scheme.onBackground) else null
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                if (vm.accentThemeId == theme.id) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        Text(theme.name, color = if (vm.accentThemeId == theme.id) scheme.primary else scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                    }
-                }
-            }
+        SettingsCard("Tema de color", "Toca una vista previa para aplicarla.") {
+            ThemeSelector(vm)
         }
         SettingsCard("Mini reproductor", "Material You es sobrio; Glassy es translúcido.") {
             ChoiceRow("Estilo", listOf("material" to "Material You", "glassy" to "Glassy"), vm.miniPlayerStyle, vm::changeMiniPlayerStyle)
@@ -453,7 +430,7 @@ private fun AppearanceSettings(vm: PlayerViewModel, padding: PaddingValues, onBa
                 vm::changeCoverIntensity
             )
             Text(
-                "Cuanto más alta, más presencia tiene el color. AMOLED mantiene el fondo negro.",
+                "Cuanto más alta, más presencia tiene el color. AMOLED mantiene el fondo negro. En el reproductor grande, el fondo late con los graves (sin usar el micrófono) si las animaciones están completas.",
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -525,7 +502,18 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
         }?.toString() ?: "0"
     } else "0"
 
+    val context = LocalContext.current
     SettingsPage("Reproducción", "Continuidad entre canciones y apagado automático.", padding, onBack) {
+        SettingsCard("Segundo plano", "La música sigue al cambiar de app o apagar la pantalla. Algunos teléfonos la cierran para ahorrar batería.") {
+            TextButton(onClick = {
+                runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+            }) { Text("Abrir ajustes de optimización de batería") }
+            Text(
+                "Si un juego pide el audio en exclusiva, Android pausa la música; PulsarRM+ respeta esa decisión.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         SettingsCard("Mezcla y transiciones", "Cómo se enlazan las canciones.") {
             ToggleRow("Reproducción continua", "Enlaza las canciones sin pausas ni silencios.", vm.gaplessPlayback, vm::changeGaplessPlayback)
             ToggleRow("Crossfade", "Mezcla el final de una canción con el principio de la siguiente.", vm.crossfadeEnabled, vm::changeCrossfadeEnabled)
@@ -893,7 +881,7 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
             Text(
                 when {
                     vm.libraryLoading -> "Actualizando fuentes musicales…"
-                    !hasPermission -> "Sin permiso para leer la música del teléfono. Las carpetas y archivos que añadiste siguen disponibles."
+                    !hasPermission && !vm.foldersOnly -> "Sin permiso para leer la música del teléfono. Las carpetas y archivos que añadiste siguen disponibles."
                     else -> "${vm.tracks.size} canciones visibles en la biblioteca."
                 },
                 color = scheme.onSurfaceVariant
@@ -942,7 +930,23 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
             )
         }
 
+        SettingsCard("Filtros de la biblioteca", "Nunca borran ni modifican tus archivos.") {
+            ToggleRow(
+                "Ocultar canciones de menos de 1 minuto",
+                "Oculta audios cortos (tonos, notas de voz, efectos).",
+                vm.hideShortTracks,
+                vm::changeHideShortTracks
+            )
+            ToggleRow(
+                "Usar solo las carpetas elegidas",
+                "Si está activado, no se incluye el resto de la música del teléfono.",
+                vm.foldersOnly,
+                vm::changeFoldersOnly
+            )
+        }
+
         SettingsCard("Carpetas autorizadas", "Elige carpetas con el selector de Android. Se recuerdan al volver a abrir la app.") {
+            vm.libraryProblem?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }
             Button(
                 onClick = { folderPicker.launch(null) },
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)

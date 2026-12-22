@@ -414,7 +414,7 @@ class NativeAudioProcessor : BaseAudioProcessor() {
     private companion object {
         const val LIMITER_THRESHOLD = 0.8912509f // -1 dBFS
         const val EQ_BANDS = 10
-        const val MAX_EXTRA_WIDTH = StereoExpander.MAX_EXTRA_WIDTH.toFloat() // al 100 %, los lados (150 Hz–16 kHz) pueden llegar a ×3,4 antes de los límites
+        const val MAX_EXTRA_WIDTH = StereoExpander.MAX_EXTRA_WIDTH.toFloat() // al 100 %, los lados (150 Hz–16 kHz) pueden llegar a ×4,4 antes de los límites
         const val WIDTH_SMOOTHING = 0.0008f
         const val EFFECT_CEILING = 0.98f // techo para lo que añaden los efectos (−0,18 dBFS)
         const val ADDED_SCALE_RELEASE = 0.0026f // ≈ 8 ms a 48 kHz
@@ -423,16 +423,17 @@ class NativeAudioProcessor : BaseAudioProcessor() {
 }
 
 @UnstableApi
-class PulsarRenderersFactory(context: Context) : DefaultRenderersFactory(context) {
+class PulsarRenderersFactory(context: Context, private val analyzeBeat: Boolean = false) : DefaultRenderersFactory(context) {
     override fun buildAudioSink(
         context: Context,
         enableFloatOutput: Boolean,
         enableAudioTrackPlaybackParams: Boolean
     ): AudioSink {
-        return DefaultAudioSink.Builder(context)
+        val sink = DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
             .setAudioProcessors(arrayOf(NativeAudioProcessor()))
             .build()
+        return if (analyzeBeat) BeatSink(sink) else sink
     }
 }

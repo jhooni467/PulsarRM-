@@ -103,12 +103,13 @@ fun PlayerScreen(
     }
 
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(
-            if (LocalVisualEffects.current) Brush.verticalGradient(listOf(topTint, scheme.background))
-            else Brush.verticalGradient(listOf(scheme.background, scheme.background))
+        Modifier.fillMaxSize().themedBackground().background(
+            if (LocalVisualEffects.current) Brush.verticalGradient(listOf(topTint.copy(alpha = 0.6f), Color.Transparent))
+            else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
         )
     ) {
         PlayerBackdrop(vm, track, Modifier.fillMaxSize())
+        CoverBeatLayer(vm, Modifier.fillMaxSize())
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 20.dp)) {
                 BoxWithConstraints(

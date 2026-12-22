@@ -114,11 +114,11 @@ fun LibraryScreen(
             .padding(horizontal = 20.dp)
     ) {
         // Sin cabecera: la biblioteca empieza directamente con su contenido (Inicio conserva la suya).
-        if (!hasPermission && vm.tracks.isEmpty() && vm.authorizedFolders.isEmpty()) {
+        if (!hasPermission && !vm.foldersOnly && vm.tracks.isEmpty() && vm.authorizedFolders.isEmpty()) {
             PermissionCard(onRequestPermission, onOpenSystemSettings)
             return@Column
         }
-        if (!hasPermission) {
+        if (!hasPermission && !vm.foldersOnly) {
             Text(
                 "Sin permiso de biblioteca del sistema. Se muestran las carpetas y archivos que autorizaste manualmente.",
                 color = scheme.onSurfaceVariant,

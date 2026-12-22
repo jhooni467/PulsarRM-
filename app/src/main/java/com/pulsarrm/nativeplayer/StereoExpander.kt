@@ -72,14 +72,14 @@ internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
             /** Expansión Estéreo: 150 Hz–16 kHz, más refuerzo de lado y también para las fuentes ya desplazadas. */
             val STEREO = Profile(
                 edges = doubleArrayOf(150.0, 400.0, 1000.0, 2500.0, 5000.0, 10000.0, 16000.0),
-                weights = doubleArrayOf(0.70, 1.00, 1.10, 1.00, 0.80, 0.50),
-                maxExtraWidth = 2.4,
-                diffuseFloor = 0.50,
-                capRatio = 0.75,
-                guardStartRatio = 0.35,
-                guardFloor = 0.30,
-                growthBase = 1.10,
-                growthPerAmount = 0.40
+                weights = doubleArrayOf(0.70, 1.00, 1.10, 1.00, 0.85, 0.60),
+                maxExtraWidth = 3.4,
+                diffuseFloor = 0.60,
+                capRatio = 0.90,
+                guardStartRatio = 0.45,
+                guardFloor = 0.35,
+                growthBase = 1.15,
+                growthPerAmount = 0.65
             )
 
             /** Expansión Speaker: 200 Hz–16 kHz, más intensa (dos altavoces muy juntos necesitan mucho más lado para abrir la imagen). */
@@ -283,7 +283,7 @@ internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
 
     companion object {
         /** Ancho extra de la Expansión Estéreo al 100 % (= [Profile.STEREO].maxExtraWidth); lo usa el procesador para el suavizado del ancho. */
-        const val MAX_EXTRA_WIDTH = 2.4
+        const val MAX_EXTRA_WIDTH = 3.4
 
         private const val MAX_BANDS = 8
 

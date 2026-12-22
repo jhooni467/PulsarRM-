@@ -57,6 +57,7 @@ class PlaybackService : MediaSessionService() {
     // Recuperación de errores de reproducción: una pista defectuosa no debe dejar la cola detenida.
     private var consecutiveErrors = 0
     private var retriedMediaId: String? = null
+    private var lastPositionSaveAt = 0L
 
     private var sleepTimerMode = "none"
     private var sleepTimerEndAtMs = 0L
@@ -68,8 +69,11 @@ class PlaybackService : MediaSessionService() {
         override fun run() {
             updateCrossfade()
             updateSleepTimer()
-            // Durante el fundido y el traspaso se actualiza más a menudo para que el volumen cambie sin escalones.
-            handler.postDelayed(this, if (crossfadeFading || handoverActive) FAST_TICK_MS else TICK_MS)
+            savePositionPeriodically()
+            // Durante el fundido y el traspaso se actualiza más a menudo para que el volumen cambie sin escalones; en
+            // pausa y sin temporizador, mucho menos (batería).
+            val idle = player?.isPlaying != true && !handoverActive && sleepTimerMode == "none"
+            handler.postDelayed(this, if (crossfadeFading || handoverActive) FAST_TICK_MS else if (idle) IDLE_TICK_MS else TICK_MS)
         }
     }
 
@@ -146,7 +150,7 @@ class PlaybackService : MediaSessionService() {
         val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
         val sessionId = audioManager.generateAudioSessionId()
 
-        val mainPlayer = ExoPlayer.Builder(this, PulsarRenderersFactory(this))
+        val mainPlayer = ExoPlayer.Builder(this, PulsarRenderersFactory(this, analyzeBeat = true))
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
@@ -217,6 +221,25 @@ class PlaybackService : MediaSessionService() {
             mainPlayer.repeatMode = Player.REPEAT_MODE_OFF
             mainPlayer.setPauseAtEndOfMediaItems(true)
         }
+        // Si el sistema cerró el proceso, se recupera la cola (en pausa) antes de registrar los avisos.
+        if (mainPlayer.mediaItemCount == 0) runCatching { QueueStore.restore(this, mainPlayer) }
+            .onFailure { Log.w(TAG, "No se pudo recuperar la cola guardada", it) }
+        mainPlayer.addListener(object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                if (events.contains(Player.EVENT_TIMELINE_CHANGED)) QueueStore.saveItems(this@PlaybackService, player)
+                if (events.containsAny(
+                        Player.EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                        Player.EVENT_POSITION_DISCONTINUITY, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED, Player.EVENT_REPEAT_MODE_CHANGED
+                    )
+                ) QueueStore.savePosition(this@PlaybackService, player)
+            }
+
+            // Interrupción temporal (llamada, asistente): el reproductor principal se pausa solo y vuelve después; el
+            // segundo deck del fundido no gestiona el foco de audio, así que se detiene aquí.
+            override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
+                if (playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) cancelCrossfade()
+            }
+        })
         player = mainPlayer
 
         // A second silent deck is used only during an enabled crossfade. Both decks share
@@ -623,7 +646,17 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
+    private fun savePositionPeriodically() {
+        val active = player ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (active.isPlaying && now - lastPositionSaveAt >= POSITION_SAVE_MS) {
+            lastPositionSaveAt = now
+            QueueStore.savePosition(this, active)
+        }
+    }
+
     override fun onTaskRemoved(rootIntent: Intent?) {
+        player?.let { if (it.mediaItemCount > 0) QueueStore.savePosition(this, it) }
         val activePlayer = player
         if ((activePlayer == null || !activePlayer.playWhenReady || activePlayer.mediaItemCount == 0) &&
             sleepTimerMode == "none"
@@ -631,6 +664,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        player?.let { if (it.mediaItemCount > 0) QueueStore.savePosition(this, it) }
         handler.removeCallbacks(mixTicker)
         cancelCrossfade()
         AudioRouteMonitor.stop()
@@ -645,6 +679,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     companion object {
+        private const val IDLE_TICK_MS = 1_000L
+        private const val POSITION_SAVE_MS = 5_000L
         const val ACTION_UPDATE_PLAYBACK_OPTIONS = "com.pulsarrm.nativeplayer.UPDATE_PLAYBACK_OPTIONS"
         const val ACTION_SET_SLEEP_TIMER = "com.pulsarrm.nativeplayer.SET_SLEEP_TIMER"
         const val ACTION_CANCEL_SLEEP_TIMER = "com.pulsarrm.nativeplayer.CANCEL_SLEEP_TIMER"

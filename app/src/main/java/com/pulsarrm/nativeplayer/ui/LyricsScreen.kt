@@ -89,6 +89,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import com.pulsarrm.nativeplayer.buildLineText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pulsarrm.nativeplayer.AnimationPreference
@@ -324,7 +325,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
     // Las letras sin voces separadas se alinean siempre a la izquierda (ya no es configurable).
     val centerAlign = TextAlign.Start
 
-    Box(Modifier.fillMaxSize().background(scheme.background)) {
+    Box(Modifier.fillMaxSize().themedBackground()) {
         // «Fondo de letras»: del tema (plano) o portada difuminada. «Gradientes y efectos» desactivado = plano.
         val coverBackdrop = vm.lyricsBackgroundMode == "cover" && LocalVisualEffects.current
         if (coverBackdrop && track != null && coverImage != null) {
@@ -582,7 +583,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
     BackHandler(enabled = settingsOpen) { settingsOpen = false }
     if (settingsOpen) {
         // Es la misma pantalla que Ajustes → Letras: un solo sitio para todas las opciones de letras.
-        Box(Modifier.fillMaxSize().background(scheme.background).screenInsetsPadding().captureAllTouches()) {
+        Box(Modifier.fillMaxSize().themedBackground().screenInsetsPadding().captureAllTouches()) {
             LyricsSettingsScreen(vm, PaddingValues(0.dp)) { settingsOpen = false }
         }
     }
@@ -651,25 +652,6 @@ private fun LyricsEditor(
         }
         Spacer(Modifier.height(16.dp))
     }
-}
-
-/** Texto de una línea y rango de caracteres de cada palabra (solo cuando hay tiempos reales por palabra). */
-private fun buildLineText(line: SyncedLyricLine): Pair<String, List<IntRange>> {
-    if (line.words.isEmpty()) return line.text to emptyList()
-    val builder = StringBuilder()
-    val ranges = ArrayList<IntRange>(line.words.size)
-    line.words.forEach { word ->
-        val core = word.text.trim()
-        if (core.isEmpty()) {
-            ranges += IntRange.EMPTY
-        } else {
-            if (builder.isNotEmpty() && !builder.endsWith(" ")) builder.append(' ')
-            val start = builder.length
-            builder.append(core)
-            ranges += start until builder.length
-        }
-    }
-    return builder.toString() to ranges
 }
 
 private fun wordRects(layout: TextLayoutResult, ranges: List<IntRange>): List<Rect?> = ranges.map { range ->

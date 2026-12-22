@@ -9,7 +9,7 @@ Qué es
 Cómo ejecutarlo (JDK 17+, kotlinc 2.0.21, python3 con numpy y scipy), desde la raíz del proyecto:
   cd tools/space-eval
   P=../../app/src/main/java/com/pulsarrm/nativeplayer
-  kotlinc stubs/*.kt $P/StereoExpander.kt $P/PhoneSpeakerProcessor.kt $P/NativeAudioProcessing.kt Runner.kt -d out
+  kotlinc stubs/*.kt $P/{StereoExpander,PhoneSpeakerProcessor,NativeAudioProcessing,BeatSink,BeatDetector}.kt Runner.kt -d out
   export KOTLIN_STDLIB=<ruta>/kotlinc/lib/kotlin-stdlib.jar
   python3 gen_signals.py                                            # mezclas en sig/ (12 escenarios, 44,1 kHz)
   python3 analyze.py out:$KOTLIN_STDLIB stereo 0.5 0.6              # estéreo al 50 %: por banda, centro, sonoridad, picos, mono
@@ -17,10 +17,7 @@ Cómo ejecutarlo (JDK 17+, kotlinc 2.0.21, python3 con numpy y scipy), desde la 
   python3 summary.py out:$KOTLIN_STDLIB speaker 0.3,0.6,1.0 0,5,9,10   # tabla por intensidad
   python3 battery.py                                                # robustez (termina con código 0 si todo pasa)
 
-  Pruebas JUnit del proyecto con el mismo código, sin Gradle (junit-shim/ es un sustituto mínimo de JUnit):
-  kotlinc stubs/*.kt junit-shim/*.kt $P/{StereoExpander,PhoneSpeakerProcessor,NativeAudioProcessing}.kt \
-          ../../app/src/test/java/com/pulsarrm/nativeplayer/*.kt -d out_test
-  java -cp out_test:$KOTLIN_STDLIB RunTestsKt com.pulsarrm.nativeplayer.PhoneSpeakerProcessorTest com.pulsarrm.nativeplayer.NativeAudioProcessorMixTest
+  Pruebas JUnit sin Gradle (audio, letras, biblioteca, graves y temas): ./run_tests.sh  (junit-shim/ sustituye a JUnit)
 
 Qué mide
   - Refuerzo del lado y relación lado/centro por banda (150 Hz–16 kHz), antes y después.

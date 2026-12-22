@@ -16,6 +16,7 @@ import com.pulsarrm.nativeplayer.AnimationPreference
 import com.pulsarrm.nativeplayer.CoverIntensity
 import com.pulsarrm.nativeplayer.CoverSeed
 import com.pulsarrm.nativeplayer.ThemeMode
+import com.pulsarrm.nativeplayer.themeVisual
 
 data class AccentThemeOption(
     val id: String,
@@ -140,7 +141,16 @@ fun PulsarTheme(
             controller.isAppearanceLightNavigationBars = lightBars
         }
     }
-    CompositionLocalProvider(LocalDynamicColors provides (dynamicColors && experienceScheme == null)) {
+    // Degradados y efectos del tema; con una experiencia activa no se aplican.
+    val clock = rememberAmbienceClock(animationPreference == AnimationPreference.FULL && experienceScheme == null && !dynamicColors)
+    val ambience = remember(accentThemeId, mode, dynamicColors, experienceScheme, clock) {
+        if (experienceScheme != null) null
+        else ThemeAmbience(if (dynamicColors) null else themeVisual(accentThemeId), mode, clock)
+    }
+    CompositionLocalProvider(
+        LocalDynamicColors provides (dynamicColors && experienceScheme == null),
+        LocalThemeAmbience provides ambience
+    ) {
         ProvideMotion(animationPreference) {
             MaterialTheme(colorScheme = animatedScheme, content = content)
         }

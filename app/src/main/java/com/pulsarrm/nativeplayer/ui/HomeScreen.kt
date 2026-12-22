@@ -118,7 +118,7 @@ fun HomeScreen(
     ) {
         item { AppHeader(onOpenSettings, onRefresh = vm::loadLibrary) }
 
-        if (!hasPermission) {
+        if (!hasPermission && !vm.foldersOnly && vm.tracks.isEmpty()) {
             item {
                 Spacer(Modifier.height(24.dp))
                 PermissionCard(onRequestPermission, onOpenSystemSettings)
@@ -138,6 +138,10 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = scheme.onBackground)
                         Text("Tu biblioteca local aparecerá aquí. No necesitas una cuenta ni conexión a internet.",
                             color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+                        vm.libraryProblem?.let { Text(it, color = scheme.primary, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall) }
+                        if (vm.ignoredTrackCount > 0) {
+                            Button(onClick = vm::restoreIgnoredTracks) { Text("Restaurar canciones quitadas") }
+                        }
                         Button(onClick = vm::loadLibrary,
                             colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
                             Text("Actualizar biblioteca", fontWeight = FontWeight.Bold)
@@ -155,7 +159,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(23.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        SectionTitle("Top Picks for You")
+                        SectionTitle("Selecciones para ti")
                         Text("Selecciones de tu música local", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                     Text("PULSAR", color = scheme.primary, fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)

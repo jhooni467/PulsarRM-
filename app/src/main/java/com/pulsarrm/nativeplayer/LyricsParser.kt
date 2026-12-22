@@ -100,7 +100,7 @@ object LyricsParser {
             return LyricsDocument(fallback, false, "Texto sin sincronizar", false, false, false)
         }
         val synced = format != "Texto"
-        val finalized = if (synced) finalizeLines(assignSides(parsed)) else parsed
+        val finalized = if (synced) finalizeLines(assignSides(normalizeWordSpacing(parsed))) else parsed
         return LyricsDocument(
             lines = finalized,
             synced = synced,

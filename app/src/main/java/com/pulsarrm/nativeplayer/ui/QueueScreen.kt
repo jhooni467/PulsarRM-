@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -38,15 +39,16 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
     val queue = vm.queue
     val current = vm.currentIndex
 
-    val upcoming = vm.upcomingQueueIndices()
-    val history = vm.previousQueueIndices()
+    // Recorrer la cola cuesta proporcionalmente a su tamaño: solo se recalcula cuando cambia algo, no cada medio segundo.
+    val upcoming = remember(queue, current, vm.shuffle, vm.repeatMode) { vm.upcomingQueueIndices() }
+    val history = remember(queue, current, vm.shuffle, vm.repeatMode) { vm.previousQueueIndices() }
     val currentRemainingMs = ((queue.getOrNull(current)?.duration ?: 0L) - vm.positionMs).coerceAtLeast(0L)
     val remainingMin = (currentRemainingMs + upcoming.sumOf { queue.getOrNull(it)?.duration ?: 0L }) / 60_000
 
     Column(
         Modifier
             .fillMaxSize()
-            .background(scheme.background)
+            .themedBackground()
             .screenInsetsPadding()
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {

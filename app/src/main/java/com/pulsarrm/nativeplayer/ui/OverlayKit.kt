@@ -35,15 +35,16 @@ val MutableTransitionState<Boolean>.isOverlayActive: Boolean
     get() = currentState || targetState
 
 /**
- * Captura los toques que no hayan sido gestionados por los controles de la pantalla superpuesta.
- * Evita que toques en zonas vacías lleguen a la pantalla que queda debajo.
+ * Hace que la capa superpuesta sea la destinataria de los toques, de modo que no lleguen a la pantalla de debajo.
+ *
+ * No consume ningún evento a propósito: consumir aquí los movimientos (antes de superar el umbral de arrastre) hacía que las
+ * listas y columnas desplazables de dentro cancelaran el gesto, y por eso la cola, las letras o el ecualizador no se
+ * desplazaban bien. Basta con estar en el árbol de entrada: las capas hermanas de debajo ya no reciben el toque, y la
+ * pantalla base se bloquea además con [lockInput].
  */
 fun Modifier.captureAllTouches(): Modifier = pointerInput(Unit) {
     awaitPointerEventScope {
-        while (true) {
-            val event = awaitPointerEvent(PointerEventPass.Main)
-            event.changes.forEach { change -> if (!change.isConsumed) change.consume() }
-        }
+        while (true) awaitPointerEvent(PointerEventPass.Main)
     }
 }
 
@@ -83,7 +84,7 @@ fun OverlayLayer(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .themedBackground()
                 .captureAllTouches()
         ) {
             content()

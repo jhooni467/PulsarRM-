@@ -155,13 +155,14 @@ fun AppRoot(
     Box(
         Modifier.fillMaxSize().then(
             if (vinylActive) Modifier.background(Brush.verticalGradient(listOf(vinylPalette.backgroundTop, vinylPalette.backgroundBottom)))
-            else Modifier
+            else Modifier.themedBackground(frozen = baseCovered)
         )
     ) {
         CompositionLocalProvider(LocalBaseCovered provides baseCovered) {
         Scaffold(
             modifier = Modifier.lockInput(baseCovered),
-            containerColor = if (vinylActive) Color.Transparent else scheme.background,
+            containerColor = Color.Transparent,
+            contentColor = scheme.onBackground,
             bottomBar = {
                 Column(
                     modifier = Modifier
@@ -263,7 +264,7 @@ fun AppRoot(
                 }
             ) {
                 val content = if (routeToShow.isNotEmpty()) rememberCollectionContent(vm, routeToShow) else null
-                Box(Modifier.fillMaxSize().background(scheme.background)) {
+                Box(Modifier.fillMaxSize().themedBackground()) {
                     if (content != null) {
                         CollectionScreen(vm, content, padding, onBack = { closeCollection() },
                             onOpenCollection = { kind, key -> openCollection(kind, key) })
@@ -398,7 +399,7 @@ private fun FloatingNavigationBar(
             border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.45f))
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 7.dp, vertical = 6.dp),
+                modifier = Modifier.fillMaxSize().themedSheen().padding(horizontal = 7.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {

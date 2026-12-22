@@ -77,7 +77,10 @@ class MainActivity : ComponentActivity() {
 
     private fun refreshPermission() {
         hasAudioPermission = isAudioGranted()
-        if (hasAudioPermission && !viewModel.libraryLoaded) viewModel.loadLibrary()
+        // Con carpetas elegidas no hace falta el permiso de música: la biblioteca se carga igualmente.
+        if (!viewModel.libraryLoaded || (hasAudioPermission && !viewModel.scannedWithPermission && !viewModel.foldersOnly)) {
+            viewModel.loadLibrary()
+        }
     }
 
     private fun requestPermissions() {

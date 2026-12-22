@@ -102,8 +102,9 @@ fun OriginalPlayerScreen(
     val canvasFile = track?.let { vm.activeCanvasFor(it.id) }
     val canvasStage = rememberCanvasStage(canvasFile != null)
     FullscreenWhileVisible(vm.hideStatusBar)
-    BoxWithConstraints(Modifier.fillMaxSize().background(scheme.background)) {
+    BoxWithConstraints(Modifier.fillMaxSize().themedBackground()) {
         PlayerBackdrop(vm, track, Modifier.fillMaxSize())
+        CoverBeatLayer(vm, Modifier.fillMaxSize())
         val screenWidth = maxWidth
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize().systemBarsPadding()) {

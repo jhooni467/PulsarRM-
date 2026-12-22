@@ -34,7 +34,7 @@ fun ArtworkBackdrop(track: MusicTrack?, modifier: Modifier = Modifier) {
         Box(modifier.fillMaxSize().background(scheme.background))
         return
     }
-    Box(modifier.fillMaxSize().background(scheme.background)) {
+    Box(modifier.fillMaxSize().themedBackground()) {
         AnimatedContent(
             targetState = art,
             transitionSpec = {
@@ -55,9 +55,9 @@ fun ArtworkBackdrop(track: MusicTrack?, modifier: Modifier = Modifier) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    0f to scheme.background.copy(alpha = 0.72f),
-                    0.42f to scheme.background.copy(alpha = 0.78f),
-                    1f to scheme.background.copy(alpha = 0.94f)
+                    0f to scheme.background.copy(alpha = 0.50f),
+                    0.42f to scheme.background.copy(alpha = 0.66f),
+                    1f to scheme.background.copy(alpha = 0.90f)
                 )
             )
         )

@@ -4,6 +4,10 @@ PulsarRM+ (antes PulsarRM Native) es la reinterpretación nativa de Pulsar RM pa
 
 La aplicación conserva la filosofía del reproductor original: música local, estética oscura, acentos lila, portadas dinámicas, personalización y controles directos. La experiencia está organizada en Inicio, Biblioteca y Ajustes; no hay pestaña de Explorar en la barra inferior.
 
+## Versión 0.9.6 — Reproducción, biblioteca, letras, desplazamiento y temas
+
+Ver `CAMBIOS-0.9.6.md`.
+
 ## Versión 0.9.5 — Expansión Estéreo y Expansión Speaker
 
 Ver `CAMBIOS-0.9.5.md`: la Expansión Estéreo refuerza más los lados (150 Hz–16 kHz) y la Expansión Speaker se rehízo para ensanchar toda la mezcla (anchura + profundidad, sin tocar el centro ni subir las voces). Banco de pruebas en `tools/space-eval/`.

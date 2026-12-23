@@ -117,8 +117,10 @@ fun PlayerScreen(
                     Modifier.weight(1f).fillMaxHeight().padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 36.dp)
-                    else Box(Modifier.livingCover(vm)) { NativeCover(vm, track, minOf(maxWidth, maxHeight), accent) }
+                    val availableWidth = maxWidth
+                    val availableHeight = maxHeight
+                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, availableWidth, availableHeight, corner = 36.dp)
+                    else Box(Modifier.livingCover(vm)) { NativeCover(vm, track, minOf(availableWidth, availableHeight), accent) }
                 }
                 Spacer(Modifier.size(20.dp))
                 Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -141,8 +143,10 @@ fun PlayerScreen(
                     Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 36.dp)
-                    else Box(Modifier.livingCover(vm)) { NativeCover(vm, track, minOf(maxWidth, maxHeight), accent) }
+                    val availableWidth = maxWidth
+                    val availableHeight = maxHeight
+                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, availableWidth, availableHeight, corner = 36.dp)
+                    else Box(Modifier.livingCover(vm)) { NativeCover(vm, track, minOf(availableWidth, availableHeight), accent) }
                 }
                 NativeInfo(vm, track, accent, onOpenCollection)
                 Spacer(Modifier.height(6.dp))

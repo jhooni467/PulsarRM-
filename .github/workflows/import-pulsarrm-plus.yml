@@ -1,10 +1,10 @@
-name: Import PulsarRM+ 0.9.6 and build APK
+name: Import PulsarRM+ 0.10.0 and build Android APK
 
 on:
   push:
     branches: ["main"]
     paths:
-      - "PulsarRM-Plus-0.9.6-ready.zip"
+      - "PulsarRM-Plus-0.10.0-ready.zip"
       - ".github/workflows/import-pulsarrm-plus.yml"
   workflow_dispatch:
 
@@ -18,6 +18,12 @@ concurrency:
 jobs:
   import-and-build:
     runs-on: ubuntu-latest
+    env:
+      PULSARRM_KEYSTORE_BASE64: ${{ secrets.PULSARRM_KEYSTORE_BASE64 }}
+      PULSARRM_KEYSTORE_PASSWORD: ${{ secrets.PULSARRM_KEYSTORE_PASSWORD }}
+      PULSARRM_KEY_ALIAS: ${{ secrets.PULSARRM_KEY_ALIAS }}
+      PULSARRM_KEY_PASSWORD: ${{ secrets.PULSARRM_KEY_PASSWORD }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,11 +32,11 @@ jobs:
         id: archive
         shell: bash
         run: |
-          if [[ -f "PulsarRM-Plus-0.9.6-ready.zip" ]]; then
+          if [[ -f "PulsarRM-Plus-0.10.0-ready.zip" ]]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No source archive present; this run will only report status."
+            echo "::notice::No 0.10.0 source archive present; nothing to import."
           fi
 
       - name: Extract source into repository root
@@ -39,12 +45,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/pulsarrm-plus-source"
-          unzip -q "PulsarRM-Plus-0.9.6-ready.zip" -d "$RUNNER_TEMP/pulsarrm-plus-source"
+          unzip -q "PulsarRM-Plus-0.10.0-ready.zip" -d "$RUNNER_TEMP/pulsarrm-plus-source"
+          test -f "$RUNNER_TEMP/pulsarrm-plus-source/settings.gradle.kts"
+          test -f "$RUNNER_TEMP/pulsarrm-plus-source/app/build.gradle.kts"
           cp -a "$RUNNER_TEMP/pulsarrm-plus-source/." .
-          rm -f "PulsarRM-Plus-0.9.6-ready.zip"
-          test -f "settings.gradle.kts"
-          test -f "app/build.gradle.kts"
+          rm -f "PulsarRM-Plus-0.10.0-ready.zip"
           test -f ".github/workflows/android.yml"
+          grep -q 'versionName = "0.10.0"' app/build.gradle.kts
+          grep -q 'applicationId = "com.pulsarrm.nativeplayer"' app/build.gradle.kts
 
       - name: Commit organized source to main
         if: steps.archive.outputs.found == 'true'
@@ -53,13 +61,37 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # The GitHub App token cannot commit workflow files. The Android workflow
-          # is added separately through the authenticated GitHub connection.
-          git add -A -- . ':(exclude).github/workflows/android.yml'
+          git add -A -- . ':(exclude).github/workflows/android.yml' ':(exclude).github/workflows/import-pulsarrm-plus.yml'
           if ! git diff --cached --quiet; then
-            git commit -m "Import PulsarRM+ 0.9.6 source"
+            git commit -m "Import PulsarRM+ 0.10.0 source"
             git push origin HEAD:main
           fi
+
+      - name: Prepare persistent signing key
+        if: steps.archive.outputs.found == 'true'
+        id: signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          present=0
+          for name in PULSARRM_KEYSTORE_BASE64 PULSARRM_KEYSTORE_PASSWORD PULSARRM_KEY_ALIAS PULSARRM_KEY_PASSWORD; do
+            if [[ -n "${!name:-}" ]]; then present=$((present + 1)); fi
+          done
+          if [[ "$present" -eq 0 ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Persistent signing secrets are not configured. Android will compile, but the resulting release APK will be unsigned and must NOT be installed."
+            exit 0
+          fi
+          if [[ "$present" -ne 4 ]]; then
+            echo "::error::Signing secrets are incomplete. Configure all four PULSARRM_* secrets before building a signed APK."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/pulsarrm-release.jks"
+          printf '%s' "$PULSARRM_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$PULSARRM_KEYSTORE_PASSWORD" -alias "$PULSARRM_KEY_ALIAS" >/dev/null
+          echo "PULSARRM_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "configured=true" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
         if: steps.archive.outputs.found == 'true'
@@ -82,24 +114,60 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
+      - name: Run Android unit tests and compile release APK
         if: steps.archive.outputs.found == 'true'
-        run: gradle assembleDebug
+        run: gradle testDebugUnitTest assembleRelease --stacktrace
 
-      - name: Verify debug APK
+      - name: Verify release APK
         if: steps.archive.outputs.found == 'true'
+        id: apk
         shell: bash
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          SIGNED="app/build/outputs/apk/release/app-release.apk"
+          UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [[ -s "$SIGNED" ]]; then
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$SIGNED"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "path=$SIGNED" >> "$GITHUB_OUTPUT"
+          elif [[ -s "$UNSIGNED" ]]; then
+            if [[ "${{ steps.signing.outputs.configured }}" == "true" ]]; then
+              echo "::error::Signing secrets are configured, but Gradle did not produce a signed release APK."
+              exit 1
+            fi
+            echo "::warning::The release APK is unsigned. This artifact is only for compile verification."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "path=$UNSIGNED" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::No release APK was generated."
+            exit 1
+          fi
 
-      - name: Upload debug APK
-        if: steps.archive.outputs.found == 'true'
+      - name: Upload signed release APK
+        if: steps.archive.outputs.found == 'true' && steps.apk.outputs.signed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: PulsarRM-Plus-0.9.6-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: PulsarRM-Plus-0.10.0-release-signed
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload unsigned compile-only APK
+        if: steps.archive.outputs.found == 'true' && steps.apk.outputs.signed == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulsarRM-Plus-0.10.0-release-unsigned-COMPILE-ONLY
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Android test reports
+        if: always() && steps.archive.outputs.found == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulsarRM-Plus-0.10.0-test-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 14

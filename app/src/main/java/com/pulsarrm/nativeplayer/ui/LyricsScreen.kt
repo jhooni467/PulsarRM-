@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import android.graphics.Typeface
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,14 +34,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FileOpen
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -106,7 +107,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.State
@@ -203,21 +204,21 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                     val imported = LocalLyricsRepository.parseDocument(source)
                     when {
                         imported.lines.isEmpty() -> feedback = "No se encontraron letras reconocibles. No se reemplazó el contenido actual."
-                        !LocalLyricsRepository.save(context, track.id, source) -> feedback = "El archivo de letras supera el límite de 2 MB."
+                        !LocalLyricsRepository.save(context, track.id, source) -> feedback = tr("El archivo de letras supera el límite de 2 MB.")
                         else -> {
                             rawLyrics = source
                             lyricsSource = LyricsSource.USER
                             editing = false
-                            feedback = "Letras importadas (${imported.format}) y guardadas."
+                            feedback = tr("Letras importadas ({0}) y guardadas.", imported.format)
                         }
                     }
                 }
                 .onFailure { error ->
                     Log.w("PulsarLyrics", "No se pudo importar el archivo de letras", error)
                     feedback = if (error is IllegalStateException || error is IllegalArgumentException) {
-                        error.message ?: "No se pudo importar el archivo de letras."
+                        error.message ?: tr("No se pudo importar el archivo de letras.")
                     } else {
-                        "No se pudo leer el archivo de letras. Revisa que sea un archivo de texto o de letras compatible."
+                        tr("No se pudo leer el archivo de letras. Revisa que sea un archivo de texto o de letras compatible.")
                     }
                 }
         }
@@ -233,7 +234,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
         }.onFailure {
             if (it is kotlinx.coroutines.CancellationException) throw it
             Log.w("PulsarLyrics", "No se pudieron cargar las letras", it)
-            feedback = "No se pudieron cargar las letras de esta canción."
+            feedback = tr("No se pudieron cargar las letras de esta canción.")
         }.getOrNull()
         val loaded = result?.text.orEmpty()
         lyricsSource = result?.source
@@ -249,13 +250,13 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
     val document: LyricsDocument = documentResult.getOrElse { LyricsDocument.EMPTY }
     val lines = document.lines
     LaunchedEffect(documentResult.exceptionOrNull()) {
-        if (documentResult.isFailure) feedback = "El archivo de letras contiene datos que no se pudieron interpretar."
+        if (documentResult.isFailure) feedback = tr("El archivo de letras contiene datos que no se pudieron interpretar.")
     }
     val syncActive = vm.lyricsViewMode == "sync" && document.synced
     val clustersResult = remember(document) { runCatching { clusterLyrics(lines) } }
     val clusters = clustersResult.getOrElse { emptyList() }
     LaunchedEffect(clustersResult.exceptionOrNull()) {
-        if (clustersResult.isFailure) feedback = "No se pudieron organizar las líneas de letras."
+        if (clustersResult.isFailure) feedback = tr("No se pudieron organizar las líneas de letras.")
     }
     val clock = rememberLyricClock(vm.positionMs, offsetMs, vm.isPlaying, vm.animationPreference != AnimationPreference.OFF)
     val motionMs = when (vm.animationPreference) {
@@ -355,13 +356,13 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = scheme.onBackground)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
             }
             Cover(track, Modifier.size(48.dp), 12.dp)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    track?.title ?: "Letras",
+                    track?.title ?: tr("Letras"),
                     color = scheme.onBackground,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -389,11 +390,11 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "Más opciones de letras", tint = scheme.onBackground)
+                    Icon(Icons.Rounded.MoreVert, contentDescription = tr("Más opciones de letras"), tint = scheme.onBackground)
                 }
                 PulsarMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    PulsarMenuItem("Importar letras", Icons.Default.FileOpen, { menuOpen = false; picker.launch(arrayOf("*/*")) })
-                    PulsarMenuItem("Configurar letras", Icons.Default.Tune, { menuOpen = false; settingsOpen = true })
+                    PulsarMenuItem(tr("Importar letras"), Icons.Rounded.FileOpen, { menuOpen = false; picker.launch(arrayOf("*/*")) })
+                    PulsarMenuItem(tr("Configurar letras"), Icons.Rounded.Tune, { menuOpen = false; settingsOpen = true })
                 }
             }
         }
@@ -410,7 +411,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
         when {
             track == null -> {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("Reproduce una canción para ver sus letras.", color = scheme.onSurfaceVariant)
+                    Text(tr("Reproduce una canción para ver sus letras."), color = scheme.onSurfaceVariant)
                 }
             }
             editing -> {
@@ -418,23 +419,23 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                     text = draftLyrics,
                     onTextChange = { draftLyrics = it },
                     sourceLabel = when (lyricsSource) {
-                        LyricsSource.USER -> "Letras importadas o editadas por ti"
-                        LyricsSource.EMBEDDED -> "Letras incrustadas en el archivo de audio"
-                        LyricsSource.EXTERNAL -> "Archivo de letras junto a la canción"
-                        null -> "Sin letras todavía"
+                        LyricsSource.USER -> tr("Letras importadas o editadas por ti")
+                        LyricsSource.EMBEDDED -> tr("Letras incrustadas en el archivo de audio")
+                        LyricsSource.EXTERNAL -> tr("Archivo de letras junto a la canción")
+                        null -> tr("Sin letras todavía")
                     },
                     canRestore = lyricsSource == LyricsSource.USER || LocalLyricsRepository.hasManual(context, track.id),
                     onRestore = { confirmRestore = true },
                     onSave = {
                         if (!LocalLyricsRepository.save(context, track.id, draftLyrics)) {
-                            feedback = "Las letras superan el límite de 2 MB; reduce el texto antes de guardar."
+                            feedback = tr("Las letras superan el límite de 2 MB; reduce el texto antes de guardar.")
                         } else {
                             rawLyrics = draftLyrics
                             lyricsSource = LyricsSource.USER
                             editing = false
                             keyboard?.hide()
                             focusManager.clearFocus()
-                            feedback = "Letras guardadas para esta canción."
+                            feedback = tr("Letras guardadas para esta canción.")
                         }
                     },
                     onCancel = {
@@ -472,10 +473,10 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                 ) {
                     PulsarStar(Modifier.size(40.dp), scheme.primary.copy(alpha = 0.7f))
                     Spacer(Modifier.height(14.dp))
-                    Text("Todavía no hay letras para esta canción", color = scheme.onBackground, fontWeight = FontWeight.Bold)
+                    Text(tr("Todavía no hay letras para esta canción"), color = scheme.onBackground, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(5.dp))
                     Text(
-                        "Abre ⋮ para importar un archivo .lrc o .srt, o escribirlas manualmente.",
+                        tr("Abre ⋮ para importar un archivo .lrc o .srt, o escribirlas manualmente."),
                         color = scheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodySmall
@@ -550,8 +551,8 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
     if (confirmRestore && track != null) {
         AlertDialog(
             onDismissRequest = { confirmRestore = false },
-            title = { Text("Restaurar letras originales") },
-            text = { Text("Se descartarán las letras importadas o editadas de esta canción y volverán las incrustadas en el archivo o el archivo de letras asociado, si existen.") },
+            title = { Text(tr("Restaurar letras originales")) },
+            text = { Text(tr("Se descartarán las letras importadas o editadas de esta canción y volverán las incrustadas en el archivo o el archivo de letras asociado, si existen.")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmRestore = false
@@ -563,14 +564,14 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                         draftLyrics = rawLyrics
                         editing = false
                         feedback = when {
-                            !cleared -> "No se pudieron restaurar las letras."
-                            original == null -> "Se quitaron tus cambios; esta canción no tiene letras originales."
-                            else -> "Letras originales restauradas."
+                            !cleared -> tr("No se pudieron restaurar las letras.")
+                            original == null -> tr("Se quitaron tus cambios; esta canción no tiene letras originales.")
+                            else -> tr("Letras originales restauradas.")
                         }
                     }
-                }) { Text("Restaurar") }
+                }) { Text(tr("Restaurar")) }
             },
-            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text(tr("Cancelar")) } }
         )
     }
 
@@ -594,12 +595,12 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
 private fun LyricsEditIcon(tint: Color) {
     val scheme = MaterialTheme.colorScheme
     Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-        Icon(Icons.Default.TextFields, contentDescription = "Editar letras", tint = tint, modifier = Modifier.size(24.dp))
+        Icon(Icons.Rounded.TextFields, contentDescription = tr("Editar letras"), tint = tint, modifier = Modifier.size(24.dp))
         Box(
             Modifier.align(Alignment.BottomEnd).size(14.dp).clip(CircleShape).background(scheme.primary),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.Edit, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(9.dp))
+            Icon(Icons.Rounded.Edit, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(9.dp))
         }
     }
 }
@@ -622,9 +623,9 @@ private fun LyricsEditor(
     ) {
         Text(sourceLabel, color = scheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            "Los tiempos [mm:ss.xx] mantienen la sincronización: no los borres si quieres conservarla. " +
-                "Para dos voces usa {L} y {R}. Los cambios solo afectan a esta canción. " +
-                "El aspecto (tipografía, tamaño, espaciado…) se cambia en ⋮ → Configurar letras.",
+            tr("Los tiempos [mm:ss.xx] mantienen la sincronización: no los borres si quieres conservarla. ") +
+                tr("Para dos voces usa {L} y {R}. Los cambios solo afectan a esta canción. ") +
+                tr("El aspecto (tipografía, tamaño, espaciado…) se cambia en ⋮ → Configurar letras."),
             color = scheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall
         )
@@ -632,7 +633,7 @@ private fun LyricsEditor(
             value = text,
             onValueChange = onTextChange,
             modifier = Modifier.fillMaxWidth().height(320.dp),
-            placeholder = { Text("[00:12.00] Tu letra aquí") },
+            placeholder = { Text(tr("[00:12.00] Tu letra aquí")) },
             textStyle = TextStyle(color = scheme.onBackground, fontFamily = FontFamily.Monospace, fontSize = 13.sp),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = scheme.surface,
@@ -643,12 +644,12 @@ private fun LyricsEditor(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(onClick = onSave, colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
-                Text("Guardar")
+                Text(tr("Guardar"))
             }
-            OutlinedButton(onClick = onCancel) { Text("Cancelar") }
+            OutlinedButton(onClick = onCancel) { Text(tr("Cancelar")) }
         }
         if (canRestore) {
-            TextButton(onClick = onRestore) { Text("Restaurar letras originales") }
+            TextButton(onClick = onRestore) { Text(tr("Restaurar letras originales")) }
         }
         Spacer(Modifier.height(16.dp))
     }

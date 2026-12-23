@@ -12,6 +12,7 @@ import android.provider.OpenableColumns
 import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -155,6 +156,45 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     fun changeStereoExpansion(enabled: Boolean) {
         stereoExpansion = enabled
         applyStereoExpansion()
+    }
+
+    private fun savedDb(key: String) =
+        prefs.getInt(key, (LateralGain.DEFAULT_DB * 10).toInt()) / 10f
+    var lateralLeftDb by mutableFloatStateOf(savedDb(NativeAudioProcessing.KEY_LATERAL_LEFT))
+        private set
+    var lateralRightDb by mutableFloatStateOf(savedDb(NativeAudioProcessing.KEY_LATERAL_RIGHT))
+        private set
+    var lateralLinked by mutableStateOf(prefs.getBoolean(NativeAudioProcessing.KEY_LATERAL_LINKED, true))
+        private set
+
+    fun changeLateralGain(leftChannel: Boolean, db: Float) {
+        // Pasos de 0,5 dB; vinculados, los dos canales se mueven a la vez.
+        val value = (kotlin.math.round(db * 2f) / 2f).coerceIn(0f, LateralGain.MAX_DB)
+        if (lateralLinked || leftChannel) lateralLeftDb = value
+        if (lateralLinked || !leftChannel) lateralRightDb = value
+        saveLateral()
+    }
+
+    fun changeLateralLinked(linked: Boolean) {
+        lateralLinked = linked
+        if (linked) lateralRightDb = lateralLeftDb
+        saveLateral()
+    }
+
+    fun resetLateralGain() {
+        lateralLinked = true
+        lateralLeftDb = LateralGain.DEFAULT_DB
+        lateralRightDb = LateralGain.DEFAULT_DB
+        saveLateral()
+    }
+
+    private fun saveLateral() {
+        NativeAudioProcessing.updateLateral(lateralLeftDb, lateralRightDb)
+        prefs.edit()
+            .putInt(NativeAudioProcessing.KEY_LATERAL_LEFT, (lateralLeftDb * 10).toInt())
+            .putInt(NativeAudioProcessing.KEY_LATERAL_RIGHT, (lateralRightDb * 10).toInt())
+            .putBoolean(NativeAudioProcessing.KEY_LATERAL_LINKED, lateralLinked)
+            .apply()
     }
 
     fun changeStereoExpansionAmount(value: Int) {
@@ -354,15 +394,15 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                     } ?: uri.lastPathSegment.orEmpty()
                     val extension = displayName.substringAfterLast('.', "").lowercase()
                     require(extension == "ttf" || extension == "otf") {
-                        "Formato no compatible. Usa una fuente .ttf o .otf."
+                        tr("Formato no compatible. Usa una fuente .ttf o .otf.")
                     }
                     val directory = File(context.filesDir, "lyrics-fonts")
-                    check(directory.exists() || directory.mkdirs()) { "No se pudo crear la carpeta de fuentes." }
+                    check(directory.exists() || directory.mkdirs()) { tr("No se pudo crear la carpeta de fuentes.") }
                     val destination = File(directory, "lyrics-" + System.currentTimeMillis() + "." + extension)
                     var total = 0L
                     try {
                         val input = context.contentResolver.openInputStream(uri)
-                            ?: error("No se pudo abrir el archivo seleccionado.")
+                            ?: error(tr("No se pudo abrir el archivo seleccionado."))
                         input.use { source ->
                             FileOutputStream(destination).use { output ->
                                 val buffer = ByteArray(8192)
@@ -370,12 +410,12 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                                     val count = source.read(buffer)
                                     if (count < 0) break
                                     total += count
-                                    require(total <= MAX_CUSTOM_FONT_BYTES) { "La fuente supera el límite de 10 MB." }
+                                    require(total <= MAX_CUSTOM_FONT_BYTES) { tr("La fuente supera el límite de 10 MB.") }
                                     output.write(buffer, 0, count)
                                 }
                             }
                         }
-                        require(total > 0L) { "El archivo de fuente está vacío." }
+                        require(total > 0L) { tr("El archivo de fuente está vacío.") }
                         Typeface.createFromFile(destination.absolutePath)
                         destination to displayName
                     } catch (error: Throwable) {
@@ -395,9 +435,9 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                     .putString(KEY_LYRIC_FONT, "custom")
                     .apply()
                 if (previous != null && previous != file.absolutePath) File(previous).delete()
-                onResult("Fuente importada: " + displayName)
+                onResult(tr("Fuente importada: ") + displayName)
             }.onFailure { error ->
-                onResult(error.message ?: "No se pudo importar la fuente.")
+                onResult(error.message ?: tr("No se pudo importar la fuente."))
             }
         }
     }
@@ -521,13 +561,13 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     fun selectPlayerBackground(kind: PlayerBackgroundKind, uri: Uri, onResult: (String) -> Unit) {
         val context = getApplication<Application>()
         if (visualsLocked) {
-            onResult("Los fondos personalizados están suspendidos mientras una experiencia está activa.")
+            onResult(tr("Los fondos personalizados están suspendidos mientras una experiencia está activa."))
             return
         }
         if (kind == PlayerBackgroundKind.NONE) return
         PlayerBackgroundStore.mimeProblem(context, kind, uri)?.let { onResult(it); return }
         if (!PlayerBackgroundStore.takeAccess(context, uri)) {
-            onResult("Pulsar RM no pudo conservar el acceso a ese archivo. Elige otro desde el almacenamiento del dispositivo.")
+            onResult(tr("Pulsar RM no pudo conservar el acceso a ese archivo. Elige otro desde el almacenamiento del dispositivo."))
             return
         }
         val previous = playerBackgroundUri
@@ -542,7 +582,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             .putString(KEY_PLAYER_BG_URI, uri.toString())
             .putString(KEY_PLAYER_BG_NAME, name)
             .apply()
-        onResult(if (kind == PlayerBackgroundKind.VIDEO) "Fondo de vídeo aplicado." else "Fondo de imagen aplicado.")
+        onResult(if (kind == PlayerBackgroundKind.VIDEO) tr("Fondo de vídeo aplicado.") else tr("Fondo de imagen aplicado."))
     }
 
     /** La opacidad se guarda en cada cambio: no hay botón de «guardar». */
@@ -692,12 +732,12 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                 if (kind == MotionMediaKind.CANVAS) setCanvasHidden(trackId, false)
                 retryMotionMedia()
                 motionMediaRevision += 1
-                onResult("${kind.label} guardado para esta canción.")
+                onResult(tr("{0} guardado para esta canción.", kind.label))
             }.onFailure { error ->
                 Log.w(TAG, "No se pudo importar ${kind.label}", error)
                 onResult(
                     if (error is IllegalArgumentException || error is IllegalStateException) error.message.orEmpty()
-                    else "No se pudo importar el vídeo."
+                    else tr("No se pudo importar el vídeo.")
                 )
             }
         }
@@ -823,11 +863,11 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         val context = getApplication<Application>()
         val cleanTitle = title.trim().replace(Regex("\\s+"), " ")
         if (cleanTitle.isEmpty()) {
-            onResult(false, "El nombre de la canción no puede estar vacío.")
+            onResult(false, tr("El nombre de la canción no puede estar vacío."))
             return
         }
-        val cleanArtist = artist.trim().replace(Regex("\\s+"), " ").ifEmpty { MusicGroups.UNKNOWN_ARTIST }
-        val cleanAlbum = album.trim().replace(Regex("\\s+"), " ").ifEmpty { MusicGroups.UNKNOWN_ALBUM }
+        val cleanArtist = artist.trim().replace(Regex("\\s+"), " ").ifEmpty { "Artista desconocido" }
+        val cleanAlbum = album.trim().replace(Regex("\\s+"), " ").ifEmpty { "Álbum desconocido" }
         viewModelScope.launch {
             val failure = withContext(Dispatchers.IO) {
                 runCatching {
@@ -857,7 +897,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                 val message = if (failure is IllegalStateException || failure is IllegalArgumentException) {
                     failure.message
                 } else null
-                onResult(false, message ?: "No se pudieron guardar los cambios.")
+                onResult(false, message ?: tr("No se pudieron guardar los cambios."))
                 return@launch
             }
             metadataOverrides = TrackMetadataStore.all(context)
@@ -887,10 +927,83 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun autoPlaylistTracks(id: String): List<MusicTrack> = when (id) {
         "recent" -> recentlyPlayedIds.mapNotNull { tracksById[it] }
-        "most" -> playCounts.entries.sortedByDescending { it.value }.mapNotNull { tracksById[it.key] }
+        "most" -> mostPlayed(playCounts, tracksById)
         "liked" -> tracks.filter { it.id in favoriteIds }.sortedBy { it.title.lowercase() }
         "added" -> tracks.sortedByDescending { it.dateAdded }
         else -> emptyList()
+    }
+
+    // ---- Listas propias, recomendaciones y copia de seguridad ----
+    // Las escuchas las anota el servicio (también en segundo plano); aquí solo se vuelven a leer.
+    private val countsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == KEY_PLAY_COUNTS) playCounts = readPlayCounts()
+    }.also { prefs.registerOnSharedPreferenceChangeListener(it) }
+
+    var playlists by mutableStateOf(PlaylistStore.load(app))
+        private set
+
+    fun playlistTracks(id: String): List<MusicTrack> =
+        playlists.firstOrNull { it.id == id }?.trackIds?.mapNotNull { tracksById[it] }.orEmpty()
+
+    private fun storePlaylists(updated: List<UserPlaylist>): Boolean =
+        runCatching { PlaylistStore.save(getApplication<Application>(), updated) }
+            .onSuccess { playlists = updated }
+            .onFailure { Log.e(TAG, "No se pudieron guardar las listas", it) }.isSuccess
+
+    fun createPlaylist(name: String): String? {
+        val list = UserPlaylist(PlaylistStore.newId(), name.trim())
+        return if (list.name.isNotEmpty() && storePlaylists(playlists + list)) list.id else null
+    }
+
+    fun updatePlaylist(id: String, change: (UserPlaylist) -> UserPlaylist) {
+        storePlaylists(playlists.map { if (it.id == id) change(it) else it })
+    }
+
+    fun setPlaylistCover(id: String, cover: String?) {
+        val old = playlists.firstOrNull { it.id == id }?.cover
+        updatePlaylist(id) { it.copy(cover = cover) }
+        if (old != cover) PlaylistStore.deleteCover(getApplication<Application>(), old)
+    }
+
+    fun deletePlaylist(id: String) {
+        val cover = playlists.firstOrNull { it.id == id }?.cover
+        if (storePlaylists(playlists.filterNot { it.id == id })) PlaylistStore.deleteCover(getApplication<Application>(), cover)
+    }
+
+    fun recommendations(): List<Pick> {
+        // Los grupos «desconocidos» no se recomiendan como artista o álbum.
+        val albumOf = HashMap<Long, String>()
+        albumGroups.filter { it.title != MusicGroups.UNKNOWN_ALBUM }.forEach { g -> g.tracks.forEach { albumOf[it.id] = g.key } }
+        val artistOf = HashMap<Long, String>()
+        artistGroups.filter { it.name != MusicGroups.UNKNOWN_ARTIST }.forEach { g -> g.tracks.forEach { artistOf[it.id] = g.key } }
+        return Recommender.recommend(
+            tracks.map { SongInfo(it.id, artistOf[it.id].orEmpty(), albumOf[it.id].orEmpty(), it.dateAdded) },
+            playCounts, recentlyPlayedIds, favoriteIds, playlists, System.currentTimeMillis() / 86_400_000L
+        )
+    }
+
+    var backupMessage by mutableStateOf<String?>(null)
+        private set
+    /** true tras importar: hay que cerrar la app para que todo se vuelva a leer. */
+    var restartNeeded by mutableStateOf(false)
+        private set
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            val done = withContext(Dispatchers.IO) { runCatching { BackupManager.export(getApplication<Application>(), uri) } }
+            backupMessage = if (done.isSuccess) tr("Copia de seguridad guardada.") else tr("No se pudo guardar la copia.")
+        }
+    }
+
+    fun importBackup(uri: Uri) {
+        controller?.pause()
+        viewModelScope.launch {
+            val done = withContext(Dispatchers.IO) { runCatching { BackupManager.import(getApplication<Application>(), uri) } }
+            done.onFailure { Log.e(TAG, "No se pudo importar la copia", it) }
+            restartNeeded = done.isSuccess
+            backupMessage = if (done.isSuccess) tr("Copia importada. Cierra la app y vuelve a abrirla.")
+            else tr("El archivo no es una copia de seguridad válida.")
+        }
     }
 
     // ---- Análisis musical local: BPM, energía, espectro y rango dinámico ----
@@ -1055,16 +1168,11 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun recordCurrentTrack() {
         val track = currentTrack ?: return
-        val updatedCounts = playCounts.toMutableMap()
-        updatedCounts[track.id] = (updatedCounts[track.id] ?: 0) + 1
-        playCounts = updatedCounts
-
         val updatedRecent = (listOf(track.id) + recentlyPlayedIds.filterNot { it == track.id }).take(50)
         recentlyPlayedIds = updatedRecent
 
         prefs.edit()
             .putString(KEY_PLAY_HISTORY, updatedRecent.joinToString(","))
-            .putStringSet(KEY_PLAY_COUNTS, updatedCounts.map { "${it.key}:${it.value}" }.toSet())
             .apply()
     }
 
@@ -1099,7 +1207,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         }
         val visible = usable.map { it.track }
             .filterNot { it.id in ignored || (hideShortTracks && LibraryLogic.isShortTrack(it.duration)) }
-            .map { applyOverride(it) }
+            .map { localized(applyOverride(it)) }
         tracks = visible.sortedBy { it.title.lowercase() }
         tracksById = visible.associateBy { it.id }
         albumGroups = MusicGroups.buildAlbums(visible)
@@ -1109,6 +1217,19 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         refreshMotionMedia()
         refreshAnalysisCount()
         controller?.let { rebuildQueue(it) }
+    }
+
+    /** La biblioteca guarda los nombres desconocidos en español; aquí se muestran en el idioma elegido. */
+    private fun localized(track: MusicTrack): MusicTrack = track.copy(
+        title = if (track.title == "Título desconocido") tr("Título desconocido") else track.title,
+        artist = if (track.artist == "Artista desconocido") MusicGroups.UNKNOWN_ARTIST else track.artist,
+        album = if (track.album == "Álbum desconocido") MusicGroups.UNKNOWN_ALBUM else track.album
+    )
+
+    fun changeLanguage(language: AppLanguage) {
+        L10nLoader.select(getApplication<Application>(), language)
+        publishLibrary()
+        lastLibraryUpdateSummary = null
     }
 
     /** Muestra la biblioteca guardada y después busca cambios (solo se leen archivos nuevos o modificados). */
@@ -1158,17 +1279,17 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                         NativeLibrarySources.saveMissingTracks(context, missing)
                     }
                     libraryProblem = if (refreshed.lostPermission.isNotEmpty()) {
-                        "Se perdió el permiso de: ${refreshed.lostPermission.joinToString()}. Vuelve a elegir la carpeta en " +
-                            "Ajustes › Biblioteca musical. Tu biblioteca se conserva."
+                        tr("Se perdió el permiso de: {0}. Vuelve a elegir la carpeta en ", refreshed.lostPermission.joinToString()) +
+                            tr("Ajustes › Biblioteca musical. Tu biblioteca se conserva.")
                     } else null
 
                     val before = previous.mapTo(HashSet()) { it.track.id }
                     publishLibrary()
                     libraryLoaded = true
                     lastLibraryUpdateSummary = buildString {
-                        append("${refreshed.entries.count { it.track.id !in before }} nuevas · ${tracks.size} visibles")
-                        if (missingTracks.isNotEmpty()) append(" · ${missingTracks.size} no disponibles")
-                        if (refreshed.failed.isNotEmpty()) append(" · no se pudo revisar: ${refreshed.failed.joinToString()}")
+                        append(tr("{0} nuevas · {1} visibles", refreshed.entries.count { it.track.id !in before }, tracks.size))
+                        if (missingTracks.isNotEmpty()) append(tr(" · {0} no disponibles", missingTracks.size))
+                        if (refreshed.failed.isNotEmpty()) append(tr(" · no se pudo revisar: {0}", refreshed.failed.joinToString()))
                     }
                     maybeAutoStartAnalysis()
                 } while (refreshAgain)
@@ -1176,7 +1297,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                 throw error
             } catch (error: Exception) {
                 Log.e(TAG, "No se pudo actualizar la biblioteca musical", error)
-                lastLibraryUpdateSummary = "No se pudo actualizar la biblioteca. Se conserva la anterior."
+                lastLibraryUpdateSummary = tr("No se pudo actualizar la biblioteca. Se conserva la anterior.")
             } finally {
                 libraryLoading = false
             }
@@ -1429,9 +1550,9 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         if (id != null) libraryEntries.firstOrNull { it.track.id == id }?.let { return applyOverride(it.track) }
         return MusicTrack(
             id = id ?: -1L,
-            title = item.mediaMetadata.title?.toString() ?: "Título desconocido",
-            artist = item.mediaMetadata.artist?.toString() ?: "Artista desconocido",
-            album = item.mediaMetadata.albumTitle?.toString() ?: "Álbum desconocido",
+            title = item.mediaMetadata.title?.toString() ?: tr("Título desconocido"),
+            artist = item.mediaMetadata.artist?.toString() ?: tr("Artista desconocido"),
+            album = item.mediaMetadata.albumTitle?.toString() ?: tr("Álbum desconocido"),
             albumId = 0L,
             duration = 0L,
             uri = item.localConfiguration?.uri ?: Uri.EMPTY,

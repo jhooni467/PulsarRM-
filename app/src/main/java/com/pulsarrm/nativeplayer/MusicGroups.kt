@@ -9,9 +9,9 @@ data class ArtistGroup(val key: String, val name: String, val tracks: List<Music
 }
 
 object MusicGroups {
-    const val UNKNOWN_ALBUM = "Álbum desconocido"
-    const val UNKNOWN_ARTIST = "Artista desconocido"
-    const val VARIOUS_ARTISTS = "Varios artistas"
+    val UNKNOWN_ALBUM: String get() = tr("Álbum desconocido")
+    val UNKNOWN_ARTIST: String get() = tr("Artista desconocido")
+    val VARIOUS_ARTISTS: String get() = tr("Varios artistas")
 
     fun albumKey(track: MusicTrack): String =
         if (track.albumId > 0L && !track.albumEdited) "id:${track.albumId}" else "name:${track.album.lowercase()}|${track.artist.lowercase()}"

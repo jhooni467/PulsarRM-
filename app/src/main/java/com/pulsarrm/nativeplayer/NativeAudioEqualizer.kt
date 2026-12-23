@@ -17,8 +17,8 @@ data class NativeEqBand(
     val label: String
         get() = if (frequencyHz >= 1000) {
             val khz = frequencyHz / 1000f
-            if (khz % 1f == 0f) "${khz.toInt()} kHz" else "%.1f kHz".format(khz)
-        } else "${frequencyHz} Hz"
+            if (khz % 1f == 0f) tr("{0} kHz", khz.toInt()) else "%.1f kHz".format(khz)
+        } else tr("{0} Hz", frequencyHz)
 }
 
 object NativeAudioEqualizer {
@@ -58,7 +58,7 @@ object NativeAudioEqualizer {
         lastContext = context.applicationContext
         lastSessionId = audioSessionId
         if (audioSessionId <= 0) {
-            enableSoftwareFallback(context.applicationContext, "Android no proporcionó una sesión de audio válida.")
+            enableSoftwareFallback(context.applicationContext, tr("Android no proporcionó una sesión de audio válida."))
             return
         }
 
@@ -99,7 +99,7 @@ object NativeAudioEqualizer {
             bands = actualBands
             enabled = equalizer.enabled
             available = actualBands.isNotEmpty()
-            unavailableReason = if (available) null else "El dispositivo no ofrece bandas de ecualización."
+            unavailableReason = if (available) null else tr("El dispositivo no ofrece bandas de ecualización.")
             softwareMode = false
             systemNote = null
             // El efecto del sistema está activo: el procesador integrado no debe aplicar un segundo ecualizador.
@@ -110,7 +110,7 @@ object NativeAudioEqualizer {
             // Error típico «Cannot initialize effect engine … -3»: el dispositivo no puede crear el efecto del sistema.
             enableSoftwareFallback(
                 context.applicationContext,
-                error.message ?: "El ecualizador del sistema no está disponible en este dispositivo."
+                error.message ?: tr("El ecualizador del sistema no está disponible en este dispositivo.")
             )
         }
     }
@@ -177,7 +177,7 @@ object NativeAudioEqualizer {
         }.onFailure {
             enabled = false
             available = false
-            unavailableReason = it.message ?: "No se pudo activar el ecualizador."
+            unavailableReason = it.message ?: tr("No se pudo activar el ecualizador.")
         }
     }
 
@@ -204,7 +204,7 @@ object NativeAudioEqualizer {
             }
             persistLevels()
         }.onFailure {
-            unavailableReason = it.message ?: "No se pudo modificar esta banda."
+            unavailableReason = it.message ?: tr("No se pudo modificar esta banda.")
         }
     }
 

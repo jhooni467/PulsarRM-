@@ -6,10 +6,12 @@ import android.net.Uri
 import android.provider.OpenableColumns
 
 /** Tipo de fondo personalizado del reproductor grande. */
-enum class PlayerBackgroundKind(val key: String, val label: String) {
+enum class PlayerBackgroundKind(val key: String, private val labelKey: String) {
     NONE("none", "Predeterminado"),
     IMAGE("image", "Imagen"),
     VIDEO("video", "Vídeo");
+
+    val label: String get() = tr(labelKey)
 
     companion object {
         fun fromKey(key: String?): PlayerBackgroundKind = entries.firstOrNull { it.key == key } ?: NONE
@@ -59,8 +61,8 @@ object PlayerBackgroundStore {
         val mime = runCatching { context.contentResolver.getType(uri) }.getOrNull().orEmpty().lowercase()
         if (mime.isEmpty() || mime == "application/octet-stream") return null
         return when (kind) {
-            PlayerBackgroundKind.IMAGE -> if (mime.startsWith("image/")) null else "El archivo elegido no es una imagen."
-            PlayerBackgroundKind.VIDEO -> if (mime.startsWith("video/")) null else "El archivo elegido no es un vídeo."
+            PlayerBackgroundKind.IMAGE -> if (mime.startsWith("image/")) null else tr("El archivo elegido no es una imagen.")
+            PlayerBackgroundKind.VIDEO -> if (mime.startsWith("video/")) null else tr("El archivo elegido no es un vídeo.")
             PlayerBackgroundKind.NONE -> null
         }
     }

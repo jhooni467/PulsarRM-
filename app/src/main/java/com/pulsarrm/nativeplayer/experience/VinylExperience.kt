@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.experience
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -10,12 +11,12 @@ import androidx.compose.ui.graphics.lerp
 object VinylExperience {
     const val ID = "vinyl"
 
-    val definition = ExperienceDefinition(
+    val definition get() = ExperienceDefinition(
         id = ID,
-        name = "Vinyl",
-        tagline = "Tu música, en un tocadiscos",
-        description = "Un disco de vinilo que gira con tu música, aguja que sigue la canción y una identidad visual " +
-            "completa para toda la app, con reproductor vertical y horizontal."
+        name = tr("Vinyl"),
+        tagline = tr("Tu música, en un tocadiscos"),
+        description = tr("Un disco de vinilo que gira con tu música, aguja que sigue la canción y una identidad visual ") +
+            tr("completa para toda la app, con reproductor vertical y horizontal.")
     )
 
     // Claves de ajustes (cada una se guarda por separado bajo exp.vinyl.<clave>).
@@ -41,13 +42,17 @@ object VinylExperience {
  * Perfiles de velocidad VISUAL del disco. Solo controlan la animación de giro: nunca la velocidad, el tono ni la
  * reproducción real de la canción (el motor de audio no se entera).
  */
-enum class VinylSpeed(val id: String, val label: String, val rpm: Float, val caption: String) {
+enum class VinylSpeed(val id: String, private val labelKey: String, val rpm: Float, private val captionKey: String) {
     VERY_SLOW("very_slow", "Muy lenta", 6f, "6 rpm"),
     SLOW("slow", "Lenta", 50f / 3f, "16⅔ rpm"),
     NORMAL("normal", "Normal", 100f / 3f, "33⅓ rpm"),
     FAST("fast", "Rápida", 45f, "45 rpm"),
     SHELLAC("shellac", "78", 78f, "78 rpm"),
     CUSTOM("custom", "Libre", 0f, "ajustable");
+
+    val label: String get() = tr(labelKey)
+
+    val caption: String get() = tr(captionKey)
 
     companion object {
         /** Acepta también los valores antiguos de versiones anteriores («33» y «45»). */
@@ -62,7 +67,7 @@ enum class VinylSpeed(val id: String, val label: String, val rpm: Float, val cap
 /** Paletas de Vinyl (inspiradas en el color del propio disco y de la funda). */
 enum class VinylPalette(
     val id: String,
-    val label: String,
+    private val labelKey: String,
     val light: Boolean,
     val backgroundTop: Color,
     val backgroundBottom: Color,
@@ -96,6 +101,8 @@ enum class VinylPalette(
         Color(0xFF2A2E35), Color(0xFF4A5059), Color(0xFF343A43), Color(0xFFEEF2F7), Color(0xFFB9C8E2), Color(0xFFA3ABB8),
         Color(0xFF5F6D82), Color(0xFF1F2E4A), Color(0xFFE8EEF8)
     );
+
+    val label: String get() = tr(labelKey)
 
     companion object {
         fun fromId(id: String?): VinylPalette = values().firstOrNull { it.id == id } ?: MIDNIGHT

@@ -78,7 +78,7 @@ object LocalLyricsRepository {
 
     fun readUri(context: Context, uri: Uri): String {
         val input = context.contentResolver.openInputStream(uri)
-            ?: throw IllegalStateException("No se pudo leer el archivo de letras.")
+            ?: throw IllegalStateException(tr("No se pudo leer el archivo de letras."))
         val output = ByteArrayOutputStream()
         input.use { stream ->
             val buffer = ByteArray(8192)
@@ -88,7 +88,7 @@ object LocalLyricsRepository {
                 if (count < 0) break
                 total += count
                 require(total <= MAX_LYRICS_BYTES) {
-                    "El archivo de letras supera el límite de 2 MB."
+                    tr("El archivo de letras supera el límite de 2 MB.")
                 }
                 output.write(buffer, 0, count)
             }

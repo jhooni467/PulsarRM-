@@ -23,6 +23,7 @@ fun main(args: Array<String>) {
     p.configure(AudioProcessor.AudioFormat(sr, 2, if (pcm16) C.ENCODING_PCM_16BIT else C.ENCODING_PCM_FLOAT))
     p.flush()
     val toggleAt = (System.getenv("TOGGLE_SEC") ?: "0").toDouble()   // los efectos se encienden a los N segundos
+    System.getenv("LATERAL_DB")?.toFloat()?.let { NativeAudioProcessing.updateLateral(it, it) }
     fun apply(on: Boolean) {
         NativeAudioProcessing.updateExpansion(on && (mode == "stereo" || mode == "both"), aStereo)
         NativeAudioProcessing.updateSpeaker(on && (mode == "speaker" || mode == "both"), aSpeaker, SpeakerMode.ALWAYS)

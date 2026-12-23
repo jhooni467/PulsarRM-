@@ -1,0 +1,6 @@
+
+# Firma: nunca en el repositorio
+*.jks
+*.keystore
+keystore.properties
+*.b64

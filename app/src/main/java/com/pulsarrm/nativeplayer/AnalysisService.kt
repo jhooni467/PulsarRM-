@@ -134,7 +134,7 @@ class AnalysisService : Service() {
                 for ((index, track) in pending.withIndex()) {
                     if (!isActive) break
                     if (isPowerSaveOn()) {
-                        AnalysisCenter.stopReason = "Análisis pausado por el ahorro de batería."
+                        AnalysisCenter.stopReason = tr("Análisis pausado por el ahorro de batería.")
                         break
                     }
                     updateNotification(alreadyDone + index, total, track.title)
@@ -199,8 +199,8 @@ class AnalysisService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Análisis musical", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Progreso del análisis local de tu música."
+                NotificationChannel(CHANNEL_ID, tr("Análisis musical"), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = tr("Progreso del análisis local de tu música.")
                     setShowBadge(false)
                 }
             )
@@ -229,10 +229,10 @@ class AnalysisService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setContentTitle("Analizando tu música")
+            .setContentTitle(tr("Analizando tu música"))
             .setContentText(
-                if (total > 0) done.toString() + " de " + total + " canciones" + (title?.let { " · " + it } ?: "")
-                else "Preparando…"
+                if (total > 0) done.toString() + tr(" de ") + total + tr(" canciones") + (title?.let { " · " + it } ?: "")
+                else tr("Preparando…")
             )
             .setProgress(total, done.coerceAtMost(total), total == 0)
             .setOngoing(true)
@@ -242,7 +242,7 @@ class AnalysisService : Service() {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openApp)
-            .addAction(0, "Pausar", stop)
+            .addAction(0, tr("Pausar"), stop)
             .build()
     }
 

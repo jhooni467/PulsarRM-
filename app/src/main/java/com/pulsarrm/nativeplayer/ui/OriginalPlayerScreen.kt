@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
@@ -32,11 +33,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -113,7 +114,7 @@ fun OriginalPlayerScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 24.dp)
-                    else OriginalCover(vm, track, minOf(maxWidth, maxHeight))
+                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(maxWidth, maxHeight)) }
                 }
                 Column(Modifier.weight(1.1f).fillMaxHeight()) {
                     OriginalHeader(vm, track, onClose, onOpenCollection)
@@ -136,7 +137,7 @@ fun OriginalPlayerScreen(
                     contentAlignment = BiasAlignment(0f, -0.14f)
                 ) {
                     if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, screenWidth * 0.794f, maxHeight, corner = 24.dp)
-                    else OriginalCover(vm, track, minOf(screenWidth * 0.794f, maxHeight))
+                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(screenWidth * 0.794f, maxHeight)) }
                 }
                 OriginalInfo(track)
                 Spacer(Modifier.height(20.dp))
@@ -173,34 +174,34 @@ private fun OriginalHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onClose) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Cerrar reproductor", tint = scheme.onSurfaceVariant)
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = tr("Cerrar reproductor"), tint = scheme.onSurfaceVariant)
         }
         Box {
             IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Rounded.MoreVert, contentDescription = "Más opciones", tint = scheme.onSurfaceVariant)
+                Icon(Icons.Rounded.MoreVert, contentDescription = tr("Más opciones"), tint = scheme.onSurfaceVariant)
             }
             PulsarMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 if (track != null) {
                     val favorite = vm.isFavorite(track.id)
                     PulsarMenuItem(
-                        if (favorite) "Quitar de Me gusta" else "Añadir a Me gusta",
-                        if (favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        if (favorite) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
+                        if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         { menuOpen = false; vm.toggleFavorite(track.id) },
                         selected = favorite
                     )
                     PulsarMenuItem(
-                        "Editar información, Canvas y portada",
-                        Icons.Default.Edit,
+                        tr("Editar información, Canvas y portada"),
+                        Icons.Rounded.Edit,
                         { menuOpen = false; editingTrackId = track.id },
                         maxLines = 2
                     )
                     val albumKey = MusicGroups.albumKey(track)
                     if (vm.albumGroup(albumKey) != null) {
-                        PulsarMenuItem("Ir al álbum", Icons.Default.Album, { menuOpen = false; onOpenCollection(KIND_ALBUM, albumKey) })
+                        PulsarMenuItem(tr("Ir al álbum"), Icons.Rounded.Album, { menuOpen = false; onOpenCollection(KIND_ALBUM, albumKey) })
                     }
                     val artistKey = MusicGroups.artistKey(track.artist)
                     if (vm.artistGroup(artistKey) != null) {
-                        PulsarMenuItem("Ir al artista", Icons.Default.Person, { menuOpen = false; onOpenCollection(KIND_ARTIST, artistKey) })
+                        PulsarMenuItem(tr("Ir al artista"), Icons.Rounded.Person, { menuOpen = false; onOpenCollection(KIND_ARTIST, artistKey) })
                     }
                 }
             }
@@ -299,17 +300,17 @@ private fun OriginalControls(vm: PlayerViewModel, accent: Color, onAccent: Color
         IconButton(onClick = vm::toggleShuffle) {
             Icon(
                 Icons.Rounded.Shuffle,
-                contentDescription = if (vm.shuffle) "Aleatorio activado" else "Aleatorio desactivado",
+                contentDescription = if (vm.shuffle) tr("Aleatorio activado") else tr("Aleatorio desactivado"),
                 tint = if (vm.shuffle) accent else scheme.onSurfaceVariant,
                 modifier = Modifier.size(30.dp)
             )
         }
         IconButton(onClick = vm::previous, modifier = Modifier.size(56.dp)) {
-            OriginalSkipGlyph(forward = false, color = scheme.onBackground, description = "Anterior")
+            OriginalSkipGlyph(forward = false, color = scheme.onBackground, description = tr("Anterior"))
         }
         Box(
             Modifier.size(68.dp).clip(CircleShape).background(accent)
-                .semantics { contentDescription = if (vm.isPlaying) "Pausar" else "Reproducir" }
+                .semantics { contentDescription = if (vm.isPlaying) tr("Pausar") else tr("Reproducir") }
                 .clickable(onClick = vm::togglePlayPause),
             contentAlignment = Alignment.Center
         ) {
@@ -320,16 +321,16 @@ private fun OriginalControls(vm: PlayerViewModel, accent: Color, onAccent: Color
             }
         }
         IconButton(onClick = vm::next, modifier = Modifier.size(56.dp)) {
-            OriginalSkipGlyph(forward = true, color = scheme.onBackground, description = "Siguiente")
+            OriginalSkipGlyph(forward = true, color = scheme.onBackground, description = tr("Siguiente"))
         }
         Box(Modifier.size(48.dp)) {
             IconButton(onClick = vm::cycleRepeat) {
                 Icon(
                     if (vm.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                     contentDescription = when (vm.repeatMode) {
-                        Player.REPEAT_MODE_ONE -> "Repetir canción"
-                        Player.REPEAT_MODE_ALL -> "Repetir colección"
-                        else -> "Repetición desactivada"
+                        Player.REPEAT_MODE_ONE -> tr("Repetir canción")
+                        Player.REPEAT_MODE_ALL -> tr("Repetir colección")
+                        else -> tr("Repetición desactivada")
                     },
                     tint = if (vm.repeatMode == Player.REPEAT_MODE_OFF) scheme.onSurfaceVariant else accent,
                     modifier = Modifier.size(30.dp)
@@ -349,9 +350,9 @@ private fun OriginalControls(vm: PlayerViewModel, accent: Color, onAccent: Color
 private fun OriginalTools(onLyrics: () -> Unit, onQueue: () -> Unit, onEqualizer: () -> Unit) {
     val tint = MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.5.dp)) {
-        OriginalToolButton("Letra", onLyrics, Modifier.weight(1f)) { OriginalLyricsGlyph(tint) }
-        OriginalToolButton("Cola", onQueue, Modifier.weight(1f)) { OriginalQueueGlyph(tint) }
-        OriginalToolButton("Ecualizador", onEqualizer, Modifier.weight(1f)) { OriginalEqualizerGlyph(tint) }
+        OriginalToolButton(tr("Letra"), onLyrics, Modifier.weight(1f)) { OriginalLyricsGlyph(tint) }
+        OriginalToolButton(tr("Cola"), onQueue, Modifier.weight(1f)) { OriginalQueueGlyph(tint) }
+        OriginalToolButton(tr("Ecualizador"), onEqualizer, Modifier.weight(1f)) { OriginalEqualizerGlyph(tint) }
     }
 }
 

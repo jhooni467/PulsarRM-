@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -22,11 +23,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -58,18 +59,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.sp
 import com.pulsarrm.nativeplayer.MusicGroups
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.ui.graphics.Brush
 
 data class CollectionContent(
@@ -91,11 +92,11 @@ const val KIND_MOOD = "mood"
 
 data class AutoPlaylistInfo(val id: String, val title: String, val tagline: String, val description: String, val art: CoverArt)
 
-val autoPlaylists = listOf(
-    AutoPlaylistInfo("recent", "Reproducidas", "Tu escucha reciente", "Tus canciones escuchadas más recientemente.", CoverArt.RECENT),
-    AutoPlaylistInfo("most", "Más escuchadas", "Tus canciones frecuentes", "Ordenadas por tus reproducciones locales.", CoverArt.MOST),
-    AutoPlaylistInfo("liked", "Me gusta", "Canciones guardadas", "Las canciones que marcaste como favoritas.", CoverArt.LIKED),
-    AutoPlaylistInfo("added", "Añadidas", "Lo último en tu biblioteca", "Tu música añadida más recientemente.", CoverArt.ADDED)
+val autoPlaylists get() = listOf(
+    AutoPlaylistInfo("recent", tr("Reproducidas"), tr("Tu escucha reciente"), tr("Tus canciones escuchadas más recientemente."), CoverArt.RECENT),
+    AutoPlaylistInfo("most", tr("Más escuchadas"), tr("Tus canciones frecuentes"), tr("Ordenadas por tus reproducciones locales."), CoverArt.MOST),
+    AutoPlaylistInfo("liked", tr("Me gusta"), tr("Canciones guardadas"), tr("Las canciones que marcaste como favoritas."), CoverArt.LIKED),
+    AutoPlaylistInfo("added", tr("Añadidas"), tr("Lo último en tu biblioteca"), tr("Tu música añadida más recientemente."), CoverArt.ADDED)
 )
 
 fun moodArt(moodId: String): CoverArt = when (moodId) {
@@ -120,23 +121,23 @@ fun rememberCollectionContent(vm: PlayerViewModel, route: String): CollectionCon
             }
             KIND_ARTIST -> vm.artistGroup(key)?.let { artist ->
                 CollectionContent(KIND_ARTIST, key, artist.name,
-                    songsLabel(artist.tracks.size) + " · " + artist.albums.size + if (artist.albums.size == 1) " álbum" else " álbumes",
-                    "Solo se muestra la música local de este artista. " + totalDurationLabel(artist.durationMs) + " en total.",
+                    songsLabel(artist.tracks.size) + " · " + artist.albums.size + if (artist.albums.size == 1) tr(" álbum") else tr(" álbumes"),
+                    tr("Solo se muestra la música local de este artista. ") + totalDurationLabel(artist.durationMs) + tr(" en total."),
                     artist.tracks, artist.albums)
             }
             KIND_PLAYLIST -> autoPlaylists.firstOrNull { it.id == key }?.let { playlist ->
                 val list = vm.autoPlaylistTracks(playlist.id)
                 CollectionContent(KIND_PLAYLIST, key, playlist.title, playlist.tagline,
-                    if (list.isEmpty()) "Todavía no hay canciones en esta colección." else playlist.description,
+                    if (list.isEmpty()) tr("Todavía no hay canciones en esta colección.") else playlist.description,
                     list, art = playlist.art)
             }
             KIND_MOOD -> localMoods.firstOrNull { it.id == key }?.let { mood ->
                 val result = MoodEngine.find(mood.id, mood.keywords, vm.tracks, vm.analysisSnapshot())
                 val description = when {
-                    result.analyzedCount == 0 -> "Aún no se ha analizado tu música. Inicia el análisis local en Ajustes > Biblioteca musical."
-                    !result.enough -> "Solo " + result.matches.size + " de " + result.analyzedCount +
-                        " canciones analizadas cumplen este mood. Analizar más música puede ampliar la colección."
-                    else -> mood.subtitle + ". Seleccionadas por tempo e intensidad estimados a partir de tu música local."
+                    result.analyzedCount == 0 -> tr("Aún no se ha analizado tu música. Inicia el análisis local en Ajustes > Biblioteca musical.")
+                    !result.enough -> tr("Solo ") + result.matches.size + tr(" de ") + result.analyzedCount +
+                        tr(" canciones analizadas cumplen este mood. Analizar más música puede ampliar la colección.")
+                    else -> mood.subtitle + tr(". Seleccionadas por tempo e intensidad estimados a partir de tu música local.")
                 }
                 CollectionContent(KIND_MOOD, key, mood.title, mood.subtitle, description,
                     result.matches.map { it.track }, art = moodArt(mood.id), showAnalysis = true)
@@ -193,8 +194,8 @@ fun CollectionScreen(
             Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
                 when {
                     selectionMode -> Icon(
-                        if (chosen) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                        contentDescription = if (chosen) "Seleccionada" else "No seleccionada",
+                        if (chosen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                        contentDescription = if (chosen) tr("Seleccionada") else tr("No seleccionada"),
                         tint = if (chosen) accentInk else subInk, modifier = Modifier.size(22.dp)
                     )
                     isCurrent -> NowPlayingIndicator(vm.isPlaying, color = accentInk)
@@ -228,21 +229,21 @@ fun CollectionScreen(
                 }
             }
             if (vm.isFavorite(track.id)) {
-                Icon(Icons.Default.Favorite, contentDescription = "Me gusta", tint = accentInk,
+                Icon(Icons.Rounded.Favorite, contentDescription = tr("Me gusta"), tint = accentInk,
                     modifier = Modifier.padding(horizontal = 4.dp).size(15.dp))
             }
             Text(formatDuration(track.duration), color = subInk, style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(start = 6.dp))
             Box {
                 IconButton(onClick = { menuFor = menuId }, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "Más opciones", tint = subInk, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.MoreVert, contentDescription = tr("Más opciones"), tint = subInk, modifier = Modifier.size(20.dp))
                 }
                 PulsarMenu(expanded = menuFor == menuId, onDismissRequest = { menuFor = null }) {
-                    PulsarMenuItem("Reproducir a continuación", Icons.AutoMirrored.Filled.PlaylistPlay, { menuFor = null; vm.playNext(track) })
-                    PulsarMenuItem("Añadir a la cola", Icons.AutoMirrored.Filled.QueueMusic, { menuFor = null; vm.addToQueue(track) })
+                    PulsarMenuItem(tr("Reproducir a continuación"), Icons.AutoMirrored.Rounded.PlaylistPlay, { menuFor = null; vm.playNext(track) })
+                    PulsarMenuItem(tr("Añadir a la cola"), Icons.AutoMirrored.Rounded.QueueMusic, { menuFor = null; vm.addToQueue(track) })
                     PulsarMenuItem(
-                        if (vm.isFavorite(track.id)) "Quitar de Me gusta" else "Añadir a Me gusta",
-                        if (vm.isFavorite(track.id)) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        if (vm.isFavorite(track.id)) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
+                        if (vm.isFavorite(track.id)) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         { menuFor = null; vm.toggleFavorite(track.id) },
                         selected = vm.isFavorite(track.id)
                     )
@@ -250,7 +251,7 @@ fun CollectionScreen(
                     if (!primaryArtist.isNullOrBlank() && track.artist != MusicGroups.UNKNOWN_ARTIST &&
                         MusicGroups.artistKey(primaryArtist) != content.key
                     ) {
-                        PulsarMenuItem("Ir al artista", Icons.Default.Person, {
+                        PulsarMenuItem(tr("Ir al artista"), Icons.Rounded.Person, {
                             menuFor = null
                             onOpenCollection(KIND_ARTIST, MusicGroups.artistKey(primaryArtist))
                         })
@@ -288,10 +289,10 @@ fun CollectionScreen(
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { if (selectionMode) selected = emptySet() else onBack() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = scheme.onBackground)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
                         }
                         Text(
-                            if (selectionMode) (if (selected.size == 1) "1 seleccionada" else selected.size.toString() + " seleccionadas")
+                            if (selectionMode) (if (selected.size == 1) tr("1 seleccionada") else selected.size.toString() + tr(" seleccionadas"))
                             else content.kind.replaceFirstChar { it.uppercase() },
                             color = if (selectionMode) scheme.onBackground else scheme.onSurfaceVariant,
                             fontWeight = if (selectionMode) FontWeight.SemiBold else FontWeight.Normal,
@@ -302,8 +303,8 @@ fun CollectionScreen(
                             val allSelected = selected.size == content.tracks.size
                             TextButton(onClick = {
                                 selected = if (allSelected) emptySet() else content.tracks.map { it.id }.toSet()
-                            }) { Text(if (allSelected) "Ninguna" else "Todas") }
-                            TextButton(onClick = { selected = emptySet() }) { Text("Cancelar") }
+                            }) { Text(if (allSelected) tr("Ninguna") else tr("Todas")) }
+                            TextButton(onClick = { selected = emptySet() }) { Text(tr("Cancelar")) }
                         }
                     }
                 }
@@ -333,14 +334,14 @@ fun CollectionScreen(
                             Button(onClick = { vm.playCollection(content.tracks) }, enabled = content.tracks.isNotEmpty(),
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
-                                Icon(Icons.Default.PlayArrow, contentDescription = null)
-                                Spacer(Modifier.width(5.dp)); Text("Reproducir")
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                                Spacer(Modifier.width(5.dp)); Text(tr("Reproducir"))
                             }
                             Button(onClick = { vm.playCollection(content.tracks, shuffle = true) }, enabled = content.tracks.isNotEmpty(),
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(containerColor = scheme.surfaceContainerHigh, contentColor = scheme.onSurface)) {
-                                Icon(Icons.Default.Shuffle, contentDescription = null)
-                                Spacer(Modifier.width(5.dp)); Text("Aleatorio")
+                                Icon(Icons.Rounded.Shuffle, contentDescription = null)
+                                Spacer(Modifier.width(5.dp)); Text(tr("Aleatorio"))
                             }
                         }
                     }
@@ -349,7 +350,7 @@ fun CollectionScreen(
 
             if (content.kind == KIND_ARTIST) {
                 if (featured.isNotEmpty()) {
-                    item { Box(Modifier.padding(horizontal = rowPad)) { SectionTitle("Canciones destacadas") } }
+                    item { Box(Modifier.padding(horizontal = rowPad)) { SectionTitle(tr("Canciones destacadas")) } }
                     itemsIndexed(featured, key = { _, track -> "featured-" + track.id }) { index, track ->
                         trackLine(index, track, featured, "top")
                     }
@@ -358,7 +359,7 @@ fun CollectionScreen(
                     item {
                         Column {
                             Spacer(Modifier.height(14.dp))
-                            Box(Modifier.padding(horizontal = rowPad)) { SectionTitle("Álbumes") }
+                            Box(Modifier.padding(horizontal = rowPad)) { SectionTitle(tr("Álbumes")) }
                             Spacer(Modifier.height(10.dp))
                             LazyRow(
                                 contentPadding = PaddingValues(horizontal = 20.dp),
@@ -371,12 +372,12 @@ fun CollectionScreen(
                         }
                     }
                 }
-                item { Spacer(Modifier.height(14.dp)); Box(Modifier.padding(horizontal = rowPad)) { SectionTitle("Todas las canciones") } }
+                item { Spacer(Modifier.height(14.dp)); Box(Modifier.padding(horizontal = rowPad)) { SectionTitle(tr("Todas las canciones")) } }
             }
             if (content.tracks.isEmpty()) {
                 item {
-                    Text(if (content.kind == KIND_MOOD) "Todavía no hay suficientes análisis para construir esta colección."
-                        else "Esta colección no tiene canciones disponibles.",
+                    Text(if (content.kind == KIND_MOOD) tr("Todavía no hay suficientes análisis para construir esta colección.")
+                        else tr("Esta colección no tiene canciones disponibles."),
                         color = subInk, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 20.dp),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
@@ -403,14 +404,14 @@ fun CollectionScreen(
             ) {
                 Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (selected.size == 1) "1 seleccionada" else selected.size.toString() + " seleccionadas",
+                        if (selected.size == 1) tr("1 seleccionada") else selected.size.toString() + tr(" seleccionadas"),
                         color = scheme.onSurface, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f)
                     )
                     val allSelected = selected.size == content.tracks.size
                     TextButton(onClick = {
                         selected = if (allSelected) emptySet() else content.tracks.map { it.id }.toSet()
-                    }) { Text(if (allSelected) "Ninguna" else "Todas") }
-                    TextButton(onClick = { selected = emptySet() }) { Text("Cancelar") }
+                    }) { Text(if (allSelected) tr("Ninguna") else tr("Todas")) }
+                    TextButton(onClick = { selected = emptySet() }) { Text(tr("Cancelar")) }
                 }
             }
         }
@@ -437,19 +438,19 @@ fun CollectionScreen(
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SelectionAction("Reproducir", Icons.Default.PlayArrow, Modifier.weight(1f)) {
+                    SelectionAction(tr("Reproducir"), Icons.Rounded.PlayArrow, Modifier.weight(1f)) {
                         vm.playCollection(chosenTracks); selected = emptySet()
                     }
-                    SelectionAction("Siguiente", Icons.AutoMirrored.Filled.PlaylistPlay, Modifier.weight(1f)) {
+                    SelectionAction(tr("Siguiente"), Icons.AutoMirrored.Rounded.PlaylistPlay, Modifier.weight(1f)) {
                         chosenTracks.asReversed().forEach(vm::playNext); selected = emptySet()
                     }
-                    SelectionAction("Cola", Icons.AutoMirrored.Filled.QueueMusic, Modifier.weight(1f)) {
+                    SelectionAction(tr("Cola"), Icons.AutoMirrored.Rounded.QueueMusic, Modifier.weight(1f)) {
                         chosenTracks.forEach(vm::addToQueue); selected = emptySet()
                     }
                     val allFavorite = chosenTracks.isNotEmpty() && chosenTracks.all { vm.isFavorite(it.id) }
                     SelectionAction(
-                        if (allFavorite) "Quitar" else "Me gusta",
-                        if (allFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        if (allFavorite) tr("Quitar") else tr("Me gusta"),
+                        if (allFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         Modifier.weight(1f)
                     ) {
                         chosenTracks.forEach { if (vm.isFavorite(it.id) == allFavorite) vm.toggleFavorite(it.id) }

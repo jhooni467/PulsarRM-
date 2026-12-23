@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
@@ -27,20 +28,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -117,7 +118,7 @@ fun PlayerScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 36.dp)
-                    else NativeCover(vm, track, minOf(maxWidth, maxHeight), accent)
+                    else Box(Modifier.livingCover(vm)) { NativeCover(vm, track, minOf(maxWidth, maxHeight), accent) }
                 }
                 Spacer(Modifier.size(20.dp))
                 Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -141,7 +142,7 @@ fun PlayerScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 36.dp)
-                    else NativeCover(vm, track, minOf(maxWidth, maxHeight), accent)
+                    else Box(Modifier.livingCover(vm)) { NativeCover(vm, track, minOf(maxWidth, maxHeight), accent) }
                 }
                 NativeInfo(vm, track, accent, onOpenCollection)
                 Spacer(Modifier.height(6.dp))
@@ -162,7 +163,7 @@ private fun NativeHeader(track: MusicTrack?, onClose: () -> Unit, onEdit: () -> 
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) {
-            Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Cerrar reproductor", tint = scheme.onBackground, modifier = Modifier.size(32.dp))
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = tr("Cerrar reproductor"), tint = scheme.onBackground, modifier = Modifier.size(32.dp))
         }
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text("REPRODUCIENDO", fontSize = 11.sp, letterSpacing = 2.sp, color = scheme.onSurfaceVariant, maxLines = 1)
@@ -176,7 +177,7 @@ private fun NativeHeader(track: MusicTrack?, onClose: () -> Unit, onEdit: () -> 
             )
         }
         IconButton(onClick = onEdit, enabled = track != null) {
-            Icon(Icons.Default.Edit, contentDescription = "Editar información de la canción", tint = scheme.onBackground)
+            Icon(Icons.Rounded.Edit, contentDescription = tr("Editar información de la canción"), tint = scheme.onBackground)
         }
     }
 }
@@ -255,8 +256,8 @@ private fun NativeInfo(
         }
         IconButton(onClick = { track?.let { vm.toggleFavorite(it.id) } }) {
             Icon(
-                if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                contentDescription = if (liked) "Quitar de Me gusta" else "Añadir a Me gusta",
+                if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription = if (liked) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
                 tint = if (liked) accent else scheme.onSurfaceVariant
             )
         }
@@ -301,32 +302,32 @@ private fun NativeControls(vm: PlayerViewModel, accent: Color, onAccent: Color) 
         ) {
             IconButton(onClick = vm::toggleShuffle) {
                 Icon(
-                    Icons.Default.Shuffle,
-                    contentDescription = if (vm.shuffle) "Aleatorio activado" else "Aleatorio desactivado",
+                    Icons.Rounded.Shuffle,
+                    contentDescription = if (vm.shuffle) tr("Aleatorio activado") else tr("Aleatorio desactivado"),
                     tint = if (vm.shuffle) accent else scheme.onSurfaceVariant
                 )
             }
             IconButton(onClick = vm::previous, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Default.SkipPrevious, contentDescription = "Anterior", tint = scheme.onBackground, modifier = Modifier.size(32.dp))
+                Icon(Icons.Rounded.SkipPrevious, contentDescription = tr("Anterior"), tint = scheme.onBackground, modifier = Modifier.size(32.dp))
             }
             Box(
                 Modifier.size(72.dp).clip(RoundedCornerShape(26.dp)).background(accent).clickable(onClick = vm::togglePlayPause),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    if (vm.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (vm.isPlaying) "Pausar" else "Reproducir",
+                    if (vm.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = if (vm.isPlaying) tr("Pausar") else tr("Reproducir"),
                     tint = onAccent,
                     modifier = Modifier.size(40.dp)
                 )
             }
             IconButton(onClick = vm::next, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Default.SkipNext, contentDescription = "Siguiente", tint = scheme.onBackground, modifier = Modifier.size(32.dp))
+                Icon(Icons.Rounded.SkipNext, contentDescription = tr("Siguiente"), tint = scheme.onBackground, modifier = Modifier.size(32.dp))
             }
             IconButton(onClick = vm::cycleRepeat) {
                 Icon(
-                    if (vm.repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
-                    contentDescription = "Repetir",
+                    if (vm.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    contentDescription = tr("Repetir"),
                     tint = if (vm.repeatMode == Player.REPEAT_MODE_OFF) scheme.onSurfaceVariant else accent
                 )
             }
@@ -337,9 +338,9 @@ private fun NativeControls(vm: PlayerViewModel, accent: Color, onAccent: Color) 
 @Composable
 private fun NativeTools(onLyrics: () -> Unit, onQueue: () -> Unit, onEqualizer: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        NativeToolTile("Letra", Icons.Default.TextFields, onLyrics, Modifier.weight(1f))
-        NativeToolTile("Cola", Icons.AutoMirrored.Filled.QueueMusic, onQueue, Modifier.weight(1f))
-        NativeToolTile("Ecualizador", Icons.Default.Tune, onEqualizer, Modifier.weight(1f))
+        NativeToolTile(tr("Letra"), Icons.Rounded.TextFields, onLyrics, Modifier.weight(1f))
+        NativeToolTile(tr("Cola"), Icons.AutoMirrored.Rounded.QueueMusic, onQueue, Modifier.weight(1f))
+        NativeToolTile(tr("Ecualizador"), Icons.Rounded.Tune, onEqualizer, Modifier.weight(1f))
     }
 }
 

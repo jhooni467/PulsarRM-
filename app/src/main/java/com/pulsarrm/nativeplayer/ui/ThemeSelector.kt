@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,7 +62,7 @@ fun ThemeSelector(vm: PlayerViewModel) {
                 }
             }
         }
-        ThemeCard("Portada", vm.albumColorExtraction, CoverSample, onClick = { vm.changeAlbumColorExtraction(true) }) {
+        ThemeCard(tr("Portada"), vm.albumColorExtraction, CoverSample, onClick = { vm.changeAlbumColorExtraction(true) }) {
             Canvas(Modifier.fillMaxSize()) {
                 drawRect(Brush.linearGradient(listOf(Color(0xFF2B1D55), Color(0xFF123B45), Color(0xFF3A1C24))))
                 drawCircle(Brush.sweepGradient(CoverSample), size.width * 0.27f, Offset(size.width / 2f, size.height * 0.36f))
@@ -71,7 +72,7 @@ fun ThemeSelector(vm: PlayerViewModel) {
         }
     }
     Text(
-        "«Portada» toma los colores de la carátula que suena; en el reproductor grande el fondo late con los graves.",
+        tr("«Portada» toma los colores de la carátula que suena; en el reproductor grande el fondo late con los graves."),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodySmall
     )
@@ -101,7 +102,7 @@ private fun ThemeCard(
         Modifier.width(92.dp).clip(shape)
             .background(if (selected) scheme.primary.copy(alpha = 0.16f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .semantics { contentDescription = "Tema $name"; this.selected = selected }
+            .semantics { contentDescription = tr("Tema {0}", name); this.selected = selected }
             .padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp)

@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -20,10 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -111,7 +112,7 @@ internal fun SeasonDiscoveryDialog(onClose: () -> Unit, onExploreSettings: () ->
                     PulsarStar(Modifier.size(18.dp), color = AuroraCyan)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "SECRETO DE TEMPORADA",
+                        tr("SECRETO DE TEMPORADA"),
                         letterSpacing = 2.sp,
                         color = AuroraIce,
                         style = MaterialTheme.typography.labelSmall,
@@ -119,28 +120,28 @@ internal fun SeasonDiscoveryDialog(onClose: () -> Unit, onExploreSettings: () ->
                     )
                 }
                 Text(
-                    "Novedades de temporada",
+                    tr("Novedades de temporada"),
                     color = IceText,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "Encontraste el secreto del gorrito.",
+                    tr("Encontraste el secreto del gorrito."),
                     color = lerp(AuroraViolet, IceText, 0.4f),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "Pulsar RM se viste de invierno y trae novedades de personalización. " +
-                        "Abre Ajustes para ver las opciones disponibles y hacer la app más tuya.",
+                    tr("Pulsar RM se viste de invierno y trae novedades de personalización. ") +
+                        tr("Abre Ajustes para ver las opciones disponibles y hacer la app más tuya."),
                     color = IceText.copy(alpha = 0.88f),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SeasonFeatureRow(Icons.Default.Image, "Fondo del reproductor", "Una imagen o un vídeo tuyos detrás de la música.")
-                    SeasonFeatureRow(Icons.Default.Palette, "Colores a tu estilo", "Siete temas de color con Light, Dark y AMOLED.")
-                    SeasonFeatureRow(Icons.Default.Tune, "Movimiento a tu medida", "Ajusta animaciones y efectos visuales.")
+                    SeasonFeatureRow(Icons.Rounded.Image, tr("Fondo del reproductor"), tr("Una imagen o un vídeo tuyos detrás de la música."))
+                    SeasonFeatureRow(Icons.Rounded.Palette, tr("Colores a tu estilo"), tr("Siete temas de color con Light, Dark y AMOLED."))
+                    SeasonFeatureRow(Icons.Rounded.Tune, tr("Movimiento a tu medida"), tr("Ajusta animaciones y efectos visuales."))
                 }
                 Spacer(Modifier.size(2.dp))
                 Button(
@@ -148,12 +149,12 @@ internal fun SeasonDiscoveryDialog(onClose: () -> Unit, onExploreSettings: () ->
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = AuroraIce, contentColor = NightTop)
                 ) {
-                    Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Explorar en Ajustes", fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(tr("Explorar en Ajustes"), fontWeight = FontWeight.Bold, maxLines = 1)
                 }
                 TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
-                    Text("Cerrar", color = IceText)
+                    Text(tr("Cerrar"), color = IceText)
                 }
             }
         }

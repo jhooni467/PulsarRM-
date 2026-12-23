@@ -32,7 +32,7 @@ object MusicRepository {
             selection,
             null,
             "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
-        ) ?: throw IllegalStateException("No se pudo leer la música del teléfono.")
+        ) ?: throw IllegalStateException(tr("No se pudo leer la música del teléfono."))
         cursor.use {
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)

@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -211,15 +212,10 @@ fun DrawScope.drawThemeEffect(visual: ThemeVisual, t: Float, k: Float) {
     }
 }
 
-/**
- * «Colores por portada» en el reproductor grande: luces con los colores de la carátula que laten con los graves de lo que
- * suena (análisis de la propia salida, sin micrófono). Sin animaciones completas o en pausa, quedan quietas.
- */
+/** Pulso (0–1) de los graves que suenan ahora; quieto en pausa o sin animaciones completas. */
 @Composable
-fun CoverBeatLayer(vm: PlayerViewModel, modifier: Modifier = Modifier) {
-    if (!vm.albumColorExtraction || vm.experiences.active != null || !LocalVisualEffects.current) return
-    val scheme = androidx.compose.material3.MaterialTheme.colorScheme
-    val animate = vm.isPlaying && vm.animationPreference == AnimationPreference.FULL
+fun rememberBeat(vm: PlayerViewModel): State<Float> {
+    val animate = vm.isPlaying && vm.animationPreference == AnimationPreference.FULL && LocalVisualEffects.current
     val level = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(animate) {
         level.floatValue = 0f
@@ -231,11 +227,47 @@ fun CoverBeatLayer(vm: PlayerViewModel, modifier: Modifier = Modifier) {
             }
         }
     }
+    return level
+}
+
+/**
+ * Atmósfera del reproductor grande: el efecto del tema (o las luces con los colores de la carátula) más un halo que late con
+ * los graves de la salida. Sin micrófono.
+ */
+@Composable
+fun CoverBeatLayer(vm: PlayerViewModel, modifier: Modifier = Modifier) {
+    if (vm.experiences.active != null || !LocalVisualEffects.current) return
+    val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+    val visual = LocalThemeAmbience.current?.visual
+    val clock = rememberAmbienceClock(vm.isPlaying && vm.animationPreference == AnimationPreference.FULL)
+    val level = rememberBeat(vm)
     val primary = scheme.primary
     Canvas(modifier) {
-        val l = level.floatValue // se lee solo al dibujar: no recompone la pantalla
-        drawRect(Brush.verticalGradient(listOf(primary.copy(alpha = 0.20f + 0.10f * l), Color.Transparent, primary.copy(alpha = 0.08f + 0.14f * l))))
-        glow(primary, Offset(size.width / 2f, size.height * 0.36f), size.width * (0.82f + 0.22f * l), 0.10f + 0.26f * l)
-        glow(primary, Offset(size.width / 2f, size.height * 1.02f), size.width * (0.7f + 0.2f * l), 0.30f * l)
+        val l = level.value // se lee solo al dibujar: no recompone la pantalla
+        if (visual != null) drawThemeEffect(visual, clock.value, 0.55f + 0.35f * l)
+        drawRect(Brush.verticalGradient(listOf(primary.copy(alpha = 0.14f + 0.10f * l), Color.Transparent, primary.copy(alpha = 0.06f + 0.14f * l))))
+        glow(primary, Offset(size.width / 2f, size.height * 0.36f), size.width * (0.82f + 0.22f * l), 0.08f + 0.24f * l)
+        glow(primary, Offset(size.width / 2f, size.height * 1.02f), size.width * (0.7f + 0.2f * l), 0.28f * l)
+    }
+}
+
+/** Carátula viva: late suavemente con el bombo, flota un poco y tiene un halo del color del tema. Nunca gira. */
+@Composable
+fun Modifier.livingCover(vm: PlayerViewModel): Modifier {
+    if (!LocalVisualEffects.current || vm.animationPreference == AnimationPreference.OFF || vm.experiences.active != null) return this
+    val full = vm.animationPreference == AnimationPreference.FULL
+    val clock = rememberAmbienceClock(vm.isPlaying && full)
+    val level = rememberBeat(vm)
+    val primary = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    return drawBehind {
+        glow(primary, center, size.maxDimension * (0.72f + 0.14f * level.value), 0.22f + 0.25f * level.value)
+    }.graphicsLayer {
+        val t = clock.value
+        val scale = 1f + 0.035f * level.value
+        scaleX = scale; scaleY = scale
+        translationY = if (full) sin(t * 0.9f) * 3.dp.toPx() else 0f
+        rotationX = if (full) sin(t * 0.47f) * 1.6f else 0f
+        rotationY = if (full) sin(t * 0.61f) * 2.2f else 0f
+        cameraDistance = 14f * density
     }
 }

@@ -80,7 +80,7 @@ object TrackMetadataStore {
         // commit() y no apply(): el cambio debe quedar guardado aunque el sistema cierre la app justo después.
         val saved = prefs(context).edit().putString(KEY_OVERRIDES, json.toString()).commit()
         cached = null
-        if (!saved) throw IllegalStateException("No se pudieron guardar los cambios.")
+        if (!saved) throw IllegalStateException(tr("No se pudieron guardar los cambios."))
     }
 
     /** Portada propia de la canción, si la persona eligió una y el archivo sigue existiendo. */
@@ -97,11 +97,11 @@ object TrackMetadataStore {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         val boundsStream = resolver.openInputStream(source)
-            ?: throw IllegalStateException("No se pudo abrir la imagen seleccionada.")
+            ?: throw IllegalStateException(tr("No se pudo abrir la imagen seleccionada."))
         // Con inJustDecodeBounds decodeStream devuelve null a propósito: solo se leen las dimensiones.
         boundsStream.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-            throw IllegalArgumentException("El archivo seleccionado no es una imagen compatible.")
+            throw IllegalArgumentException(tr("El archivo seleccionado no es una imagen compatible."))
         }
         var sample = 1
         while (bounds.outWidth / (sample * 2) >= MAX_COVER_SIDE && bounds.outHeight / (sample * 2) >= MAX_COVER_SIDE) {
@@ -109,7 +109,7 @@ object TrackMetadataStore {
         }
         val decoded = resolver.openInputStream(source)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
-        } ?: throw IllegalArgumentException("No se pudo leer la imagen seleccionada.")
+        } ?: throw IllegalArgumentException(tr("No se pudo leer la imagen seleccionada."))
 
         val scale = minOf(1f, MAX_COVER_SIDE.toFloat() / maxOf(decoded.width, decoded.height))
         val finalBitmap = if (scale < 1f) {
@@ -128,7 +128,7 @@ object TrackMetadataStore {
         try {
             temporary.outputStream().use { finalBitmap.compress(Bitmap.CompressFormat.JPEG, 92, it) }
             if (temporary.length() <= 0L || !temporary.renameTo(target)) {
-                throw IllegalStateException("No se pudo guardar la portada.")
+                throw IllegalStateException(tr("No se pudo guardar la portada."))
             }
         } finally {
             if (temporary.exists()) temporary.delete()

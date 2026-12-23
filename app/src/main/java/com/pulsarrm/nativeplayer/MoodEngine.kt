@@ -17,12 +17,12 @@ object MoodEngine {
     private const val KEYWORD_BONUS = 0.08f
 
     fun criteria(moodId: String): String = when (moodId) {
-        "energy" -> "energía alta y tempo rápido (desde unos 100 BPM)"
-        "relax" -> "energía baja y tempo lento o moderado"
-        "focus" -> "energía baja-media, timbre suave y dinámica estable"
-        "blue" -> "energía baja, timbre oscuro y tempo lento (orientativo)"
-        "night" -> "tempo medio (≈ 90-125 BPM) con energía media-alta"
-        else -> "características musicales compatibles"
+        "energy" -> tr("energía alta y tempo rápido (desde unos 100 BPM)")
+        "relax" -> tr("energía baja y tempo lento o moderado")
+        "focus" -> tr("energía baja-media, timbre suave y dinámica estable")
+        "blue" -> tr("energía baja, timbre oscuro y tempo lento (orientativo)")
+        "night" -> tr("tempo medio (≈ 90-125 BPM) con energía media-alta")
+        else -> tr("características musicales compatibles")
     }
 
     fun score(moodId: String, a: TrackAnalysis): Float {

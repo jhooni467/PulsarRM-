@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,10 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -108,11 +109,11 @@ private fun extensionOf(track: MusicTrack): String? {
 fun audioFormatLabel(tracks: List<MusicTrack>): String? {
     val labels = tracks.mapNotNull { extensionOf(it) }.map {
         when (it) {
-            "flac" -> "FLAC · sin pérdida"
+            "flac" -> tr("FLAC · sin pérdida")
             "mp3" -> "MP3"
-            "m4a", "aac", "mp4" -> "AAC / M4A"
+            "m4a", "aac", "mp4" -> tr("AAC / M4A")
             "ogg", "oga" -> "OGG"
-            "opus" -> "Opus"
+            "opus" -> tr("Opus")
             "wav" -> "WAV"
             "aif", "aiff" -> "AIFF"
             else -> it.uppercase()
@@ -121,7 +122,7 @@ fun audioFormatLabel(tracks: List<MusicTrack>): String? {
     return when {
         labels.isEmpty() -> null
         labels.size == 1 -> labels.first()
-        else -> "Varios formatos"
+        else -> tr("Varios formatos")
     }
 }
 
@@ -132,10 +133,10 @@ fun ProfileBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .size(40.dp)
             .clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.30f))
-            .clickable(role = Role.Button, onClickLabel = "Volver", onClick = onBack),
+            .clickable(role = Role.Button, onClickLabel = tr("Volver"), onClick = onBack),
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White, modifier = Modifier.size(22.dp))
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = Color.White, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -152,11 +153,11 @@ private fun ProfileActions(
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(50.dp).clip(CircleShape).background(secondaryContainer)
-                .clickable(enabled = tracks.isNotEmpty(), role = Role.Button, onClickLabel = "Reproducir en aleatorio") {
+                .clickable(enabled = tracks.isNotEmpty(), role = Role.Button, onClickLabel = tr("Reproducir en aleatorio")) {
                     vm.playCollection(tracks, shuffle = true)
                 },
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Default.Shuffle, contentDescription = "Aleatorio", tint = secondaryContent) }
+        ) { Icon(Icons.Rounded.Shuffle, contentDescription = tr("Aleatorio"), tint = secondaryContent) }
         Button(
             onClick = { vm.playCollection(tracks) },
             enabled = tracks.isNotEmpty(),
@@ -164,16 +165,16 @@ private fun ProfileActions(
             shape = RoundedCornerShape(26.dp),
             colors = ButtonDefaults.buttonColors(containerColor = playContainer, contentColor = playContent)
         ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null)
-            Text("Reproducir", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+            Text(tr("Reproducir"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
         }
         Box(
             Modifier.size(50.dp).clip(CircleShape).background(secondaryContainer)
-                .clickable(enabled = tracks.isNotEmpty(), role = Role.Button, onClickLabel = "Añadir a la cola") {
+                .clickable(enabled = tracks.isNotEmpty(), role = Role.Button, onClickLabel = tr("Añadir a la cola")) {
                     tracks.forEach(vm::addToQueue)
                 },
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Default.Add, contentDescription = "Añadir a la cola", tint = secondaryContent) }
+        ) { Icon(Icons.Rounded.Add, contentDescription = tr("Añadir a la cola"), tint = secondaryContent) }
     }
 }
 

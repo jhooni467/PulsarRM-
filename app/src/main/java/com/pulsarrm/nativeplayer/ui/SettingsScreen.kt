@@ -1,5 +1,8 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.L10n
+import com.pulsarrm.nativeplayer.AppLanguage
+import com.pulsarrm.nativeplayer.tr
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,15 +41,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -110,14 +113,14 @@ private data class SettingsDestination(
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 )
 
-private val settingsDestinations = listOf(
-    SettingsDestination("personalization", "Personalización", "Apariencia y letras", Icons.Default.Palette),
-    SettingsDestination("player", "Reproductor", "Elige el diseño del reproductor completo", Icons.Default.GraphicEq),
-    SettingsDestination("reproduction", "Reproducción", "Entre canciones y temporizador", Icons.Default.GraphicEq),
-    SettingsDestination("performance", "Rendimiento y pantalla", "Transiciones, animaciones y efectos", Icons.Default.Tune),
-    SettingsDestination("audio", "Audio", "Ecualizador y sonido", Icons.Default.GraphicEq),
-    SettingsDestination("library", "Biblioteca musical", "Tu música y actualización de biblioteca", Icons.Default.LibraryMusic),
-    SettingsDestination("about", "Acerca de", "Versión e información de Pulsar RM", Icons.Default.Info)
+private val settingsDestinations get() = listOf(
+    SettingsDestination("personalization", tr("Personalización"), tr("Apariencia y letras"), Icons.Rounded.Palette),
+    SettingsDestination("player", tr("Reproductor"), tr("Elige el diseño del reproductor completo"), Icons.Rounded.GraphicEq),
+    SettingsDestination("reproduction", tr("Reproducción"), tr("Entre canciones y temporizador"), Icons.Rounded.GraphicEq),
+    SettingsDestination("performance", tr("Rendimiento y pantalla"), tr("Transiciones, animaciones y efectos"), Icons.Rounded.Tune),
+    SettingsDestination("audio", tr("Audio"), tr("Ecualizador y sonido"), Icons.Rounded.GraphicEq),
+    SettingsDestination("library", tr("Biblioteca musical"), tr("Tu música y actualización de biblioteca"), Icons.Rounded.LibraryMusic),
+    SettingsDestination("about", tr("Acerca de"), tr("Versión e información de Pulsar RM"), Icons.Rounded.Info)
 )
 
 @Composable
@@ -191,8 +194,8 @@ private fun SettingsHome(padding: PaddingValues, onOpen: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         item {
-            Text("Ajustes", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = scheme.onBackground)
-            Text("Cada grupo tiene sus propias opciones.", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(tr("Ajustes"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = scheme.onBackground)
+            Text(tr("Cada grupo tiene sus propias opciones."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(5.dp))
         }
         items(settingsDestinations) { destination ->
@@ -216,12 +219,12 @@ private fun SettingsHome(padding: PaddingValues, onOpen: (String) -> Unit) {
                         Text(destination.title, color = scheme.onBackground, fontWeight = FontWeight.Bold)
                         Text(destination.description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
-                    Icon(Icons.Default.ChevronRight, contentDescription = "Abrir ${destination.title}", tint = scheme.onSurfaceVariant)
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Abrir {0}", destination.title), tint = scheme.onSurfaceVariant)
                 }
             }
         }
         item {
-            Text("PulsarRM+ · tus ajustes se guardan en este dispositivo.", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 7.dp))
+            Text(tr("PulsarRM+ · tus ajustes se guardan en este dispositivo."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 7.dp))
         }
     }
 }
@@ -232,23 +235,23 @@ private fun PersonalizationSettings(
     onOpen: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    SettingsPage("Personalización", "Apariencia, letras y experiencias de Pulsar RM.", padding, onBack) {
+    SettingsPage(tr("Personalización"), tr("Apariencia, letras y experiencias de Pulsar RM."), padding, onBack) {
         PersonalizationDestinationRow(
-            title = "Apariencia",
-            description = "Modo de la app, siete temas de color y estilo del mini reproductor.",
-            icon = Icons.Default.Palette,
+            title = tr("Apariencia"),
+            description = tr("Modo de la app, siete temas de color y estilo del mini reproductor."),
+            icon = Icons.Rounded.Palette,
             onClick = { onOpen("appearance") }
         )
         PersonalizationDestinationRow(
-            title = "Letras",
-            description = "Fuentes, tamaño, sincronización, duetos y visualización.",
-            icon = Icons.Default.TextFields,
+            title = tr("Letras"),
+            description = tr("Fuentes, tamaño, sincronización, duetos y visualización."),
+            icon = Icons.Rounded.TextFields,
             onClick = { onOpen("lyrics") }
         )
         PersonalizationDestinationRow(
-            title = "Experiencia",
-            description = "Transforma por completo la identidad visual de la app. Disponible: Vinyl.",
-            icon = Icons.Default.AutoAwesome,
+            title = tr("Experiencia"),
+            description = tr("Transforma por completo la identidad visual de la app. Disponible: Vinyl."),
+            icon = Icons.Rounded.AutoAwesome,
             onClick = { onOpen("experiences") }
         )
     }
@@ -282,7 +285,7 @@ private fun PersonalizationDestinationRow(
                 Text(title, color = scheme.onBackground, fontWeight = FontWeight.Bold)
                 Text(description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            Icon(Icons.Default.ChevronRight, contentDescription = "Abrir " + title, tint = scheme.onSurfaceVariant)
+            Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Abrir ") + title, tint = scheme.onSurfaceVariant)
         }
     }
 }
@@ -307,7 +310,7 @@ internal fun SettingsPage(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = scheme.onBackground)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
             }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = scheme.onBackground)
@@ -398,39 +401,57 @@ internal fun ToggleRow(title: String, description: String, checked: Boolean, onC
 @Composable
 private fun AppearanceSettings(vm: PlayerViewModel, padding: PaddingValues, onBack: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    SettingsPage("Apariencia", "Personaliza el modo y el color de Pulsar RM.", padding, onBack) {
+    val activity = LocalContext.current as? android.app.Activity
+    SettingsPage(tr("Apariencia"), tr("Personaliza el modo y el color de Pulsar RM."), padding, onBack) {
+        SettingsCard(tr("Idioma"), tr("Se aplica al momento y no interrumpe la música.")) {
+            AppLanguage.entries.forEach { language ->
+                Row(
+                    Modifier.fillMaxWidth().clickable {
+                        if (language != L10n.language) {
+                            vm.changeLanguage(language)
+                            activity?.recreate()
+                        }
+                    }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    androidx.compose.material3.RadioButton(selected = language == L10n.language, onClick = null)
+                    Text(language.displayName, color = scheme.onBackground)
+                }
+            }
+        }
         LockedByExperienceNotice(vm)
         VisualSettingsLock(vm) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-        SettingsCard("Modo de la app", "Elige entre claro, oscuro y AMOLED.") {
+        SettingsCard(tr("Modo de la app"), tr("Elige entre claro, oscuro y AMOLED.")) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                ModeOption("Claro", Color.White, vm.themeMode == ThemeMode.LIGHT, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.LIGHT) }
-                ModeOption("Oscuro", Color(0xFF0F0F12), vm.themeMode == ThemeMode.DARK, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.DARK) }
+                ModeOption(tr("Claro"), Color.White, vm.themeMode == ThemeMode.LIGHT, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.LIGHT) }
+                ModeOption(tr("Oscuro"), Color(0xFF0F0F12), vm.themeMode == ThemeMode.DARK, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.DARK) }
                 ModeOption("AMOLED", Color.Black, vm.themeMode == ThemeMode.AMOLED, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.AMOLED) }
             }
         }
-        SettingsCard("Tema de color", "Toca una vista previa para aplicarla.") {
+        SettingsCard(tr("Tema de color"), tr("Toca una vista previa para aplicarla.")) {
             ThemeSelector(vm)
         }
-        SettingsCard("Mini reproductor", "Material You es sobrio; Glassy es translúcido.") {
-            ChoiceRow("Estilo", listOf("material" to "Material You", "glassy" to "Glassy"), vm.miniPlayerStyle, vm::changeMiniPlayerStyle)
+        SettingsCard(tr("Mini reproductor"), tr("Material You es sobrio; Glassy es translúcido.")) {
+            ChoiceRow(tr("Estilo"), listOf("material" to tr("Material You"), "glassy" to tr("Glassy")), vm.miniPlayerStyle, vm::changeMiniPlayerStyle)
         }
-        SettingsCard("Colores de portada", "Usa los colores de la portada de la canción que suena.") {
+        SettingsCard(tr("Colores de portada"), tr("Usa los colores de la portada de la canción que suena.")) {
             ToggleRow(
-                "Colores dinámicos de portada",
-                "Aplica el color de la portada en toda la app.",
+                tr("Colores dinámicos de portada"),
+                tr("Aplica el color de la portada en toda la app."),
                 vm.albumColorExtraction,
                 vm::changeAlbumColorExtraction
             )
             ChoiceRow(
-                "Intensidad",
-                listOf("low" to "Baja", "medium" to "Media", "high" to "Fuerte"),
+                tr("Intensidad"),
+                listOf("low" to tr("Baja"), "medium" to tr("Media"), "high" to tr("Fuerte")),
                 vm.coverIntensity.key,
                 vm::changeCoverIntensity
             )
             Text(
-                "Cuanto más alta, más presencia tiene el color. AMOLED mantiene el fondo negro. En el reproductor grande, el fondo late con los graves (sin usar el micrófono) si las animaciones están completas.",
+                tr("Cuanto más alta, más presencia tiene el color. AMOLED mantiene el fondo negro. En el reproductor grande, el fondo late con los graves (sin usar el micrófono) si las animaciones están completas."),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -443,15 +464,15 @@ private fun AppearanceSettings(vm: PlayerViewModel, padding: PaddingValues, onBa
 
 @Composable
 private fun PlayerSettings(vm: PlayerViewModel, padding: PaddingValues, onBack: () -> Unit) {
-    SettingsPage("Reproductor", "Elige el diseño y el fondo del reproductor. Canvas y portadas animadas se editan desde el reproductor.", padding, onBack) {
+    SettingsPage(tr("Reproductor"), tr("Elige el diseño y el fondo del reproductor. Canvas y portadas animadas se editan desde el reproductor."), padding, onBack) {
         LockedByExperienceNotice(vm)
         VisualSettingsLock(vm) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-        SettingsCard("Estilo del reproductor completo", "Se aplica al instante.") {
+        SettingsCard(tr("Estilo del reproductor completo"), tr("Se aplica al instante.")) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StyleOption("Native", "Moderno, con controles en mosaico.", vm.playerStyle == "native", Modifier.weight(1f), false) { vm.changePlayerStyle("native") }
-                StyleOption("Original", "El diseño clásico de Pulsar RM.", vm.playerStyle == "original", Modifier.weight(1f), true) { vm.changePlayerStyle("original") }
+                StyleOption(tr("Native"), tr("Moderno, con controles en mosaico."), vm.playerStyle == "native", Modifier.weight(1f), false) { vm.changePlayerStyle("native") }
+                StyleOption(tr("Original"), tr("El diseño clásico de Pulsar RM."), vm.playerStyle == "original", Modifier.weight(1f), true) { vm.changePlayerStyle("original") }
             }
         }
         PlayerBackgroundCard(vm)
@@ -477,7 +498,7 @@ private fun StyleOption(label: String, description: String, selected: Boolean, m
         PlayerStylePreview(original = original, modifier = Modifier.clip(RoundedCornerShape(12.dp)))
         Text(label, color = scheme.onBackground, fontWeight = FontWeight.Bold)
         Text(description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Text(if (selected) "En uso" else "Usar", color = if (selected) scheme.primary else scheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        Text(if (selected) tr("En uso") else tr("Usar"), color = if (selected) scheme.primary else scheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -487,14 +508,14 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
     val customMinutes = customMinutesText.toIntOrNull()
     val remaining = vm.sleepTimerRemainingMs
     val timerChoices = listOf(
-        "0" to "Desactivado",
-        "5" to "5 min",
-        "10" to "10 min",
-        "15" to "15 min",
-        "30" to "30 min",
-        "45" to "45 min",
-        "60" to "1 hora",
-        "90" to "90 min"
+        "0" to tr("Desactivado"),
+        "5" to tr("5 min"),
+        "10" to tr("10 min"),
+        "15" to tr("15 min"),
+        "30" to tr("30 min"),
+        "45" to tr("45 min"),
+        "60" to tr("1 hora"),
+        "90" to tr("90 min")
     )
     val selectedTimer = if (vm.sleepTimerEndAtMs > 0L) {
         listOf(5, 10, 15, 30, 45, 60, 90).minByOrNull { minutes ->
@@ -503,43 +524,43 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
     } else "0"
 
     val context = LocalContext.current
-    SettingsPage("Reproducción", "Continuidad entre canciones y apagado automático.", padding, onBack) {
-        SettingsCard("Segundo plano", "La música sigue al cambiar de app o apagar la pantalla. Algunos teléfonos la cierran para ahorrar batería.") {
+    SettingsPage(tr("Reproducción"), tr("Continuidad entre canciones y apagado automático."), padding, onBack) {
+        SettingsCard(tr("Segundo plano"), tr("La música sigue al cambiar de app o apagar la pantalla. Algunos teléfonos la cierran para ahorrar batería.")) {
             TextButton(onClick = {
                 runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-            }) { Text("Abrir ajustes de optimización de batería") }
+            }) { Text(tr("Abrir ajustes de optimización de batería")) }
             Text(
-                "Si un juego pide el audio en exclusiva, Android pausa la música; PulsarRM+ respeta esa decisión.",
+                tr("Si un juego pide el audio en exclusiva, Android pausa la música; PulsarRM+ respeta esa decisión."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        SettingsCard("Mezcla y transiciones", "Cómo se enlazan las canciones.") {
-            ToggleRow("Reproducción continua", "Enlaza las canciones sin pausas ni silencios.", vm.gaplessPlayback, vm::changeGaplessPlayback)
-            ToggleRow("Crossfade", "Mezcla el final de una canción con el principio de la siguiente.", vm.crossfadeEnabled, vm::changeCrossfadeEnabled)
+        SettingsCard(tr("Mezcla y transiciones"), tr("Cómo se enlazan las canciones.")) {
+            ToggleRow(tr("Reproducción continua"), tr("Enlaza las canciones sin pausas ni silencios."), vm.gaplessPlayback, vm::changeGaplessPlayback)
+            ToggleRow(tr("Crossfade"), tr("Mezcla el final de una canción con el principio de la siguiente."), vm.crossfadeEnabled, vm::changeCrossfadeEnabled)
             if (vm.crossfadeEnabled) {
                 ChoiceRow(
-                    "Duración del crossfade",
+                    tr("Duración del crossfade"),
                     listOf("1" to "1 s", "2" to "2 s", "3" to "3 s", "4" to "4 s", "5" to "5 s", "6" to "6 s", "8" to "8 s", "10" to "10 s", "12" to "12 s"),
                     vm.crossfadeSeconds.toString()
                 ) { vm.changeCrossfadeSeconds(it.toIntOrNull() ?: 4) }
             }
         }
-        SettingsCard("Temporizador", "Baja el volumen poco a poco y detiene la música al terminar.") {
+        SettingsCard(tr("Temporizador"), tr("Baja el volumen poco a poco y detiene la música al terminar.")) {
             when (vm.sleepTimerMode) {
                 "time" -> Text(
-                    "Activo · quedan " + formatDuration(remaining),
+                    tr("Activo · quedan ") + formatDuration(remaining),
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
                 "track" -> Text(
-                    "Activo · se detendrá al terminar esta canción.",
+                    tr("Activo · se detendrá al terminar esta canción."),
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
-                else -> Text("Sin temporizador activo.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                else -> Text(tr("Sin temporizador activo."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            ChoiceRow("Detener después de", timerChoices, selectedTimer) { value ->
+            ChoiceRow(tr("Detener después de"), timerChoices, selectedTimer) { value ->
                 val minutes = value.toIntOrNull() ?: 0
                 if (minutes == 0) vm.cancelSleepTimer() else vm.startSleepTimer(minutes)
             }
@@ -550,7 +571,7 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("Minutos personalizados (1–480)") },
+                label = { Text(tr("Minutos personalizados (1–480)")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
             Button(
@@ -560,17 +581,17 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
-            ) { Text("Iniciar temporizador") }
+            ) { Text(tr("Iniciar temporizador")) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = vm::startSleepTimerAtTrackEnd) {
-                    Text("Al terminar la canción")
+                    Text(tr("Al terminar la canción"))
                 }
                 TextButton(onClick = { vm.addSleepTimerMinutes(5) }) {
-                    Text(if (vm.sleepTimerMode == "time") "+5 minutos" else "5 minutos")
+                    Text(if (vm.sleepTimerMode == "time") tr("+5 minutos") else tr("5 minutos"))
                 }
             }
             if (vm.sleepTimerMode != "none") {
-                TextButton(onClick = vm::cancelSleepTimer) { Text("Cancelar temporizador") }
+                TextButton(onClick = vm::cancelSleepTimer) { Text(tr("Cancelar temporizador")) }
             }
         }
     }
@@ -586,12 +607,12 @@ private fun PerformanceSettings(vm: PlayerViewModel, padding: PaddingValues, onB
     }
     val activity = remember(context) { findActivity(context) }
     val supportedRates = remember(activity) { activity?.let(NativeDisplaySettings::supportedRefreshRates).orEmpty() }
-    val refreshOptions = listOf("0" to "Automático") + supportedRates.map { it.toString() to "$it Hz" }
+    val refreshOptions = listOf("0" to tr("Automático")) + supportedRates.map { it.toString() to tr("{0} Hz", it) }
 
-    SettingsPage("Rendimiento y pantalla", "Ajusta la fluidez, la pantalla y los efectos visuales.", padding, onBack) {
-        SettingsCard("Frecuencia de pantalla", "Elige la fluidez de la pantalla. Automático deja que el sistema decida.") {
+    SettingsPage(tr("Rendimiento y pantalla"), tr("Ajusta la fluidez, la pantalla y los efectos visuales."), padding, onBack) {
+        SettingsCard(tr("Frecuencia de pantalla"), tr("Elige la fluidez de la pantalla. Automático deja que el sistema decida.")) {
             ChoiceRow(
-                "Tasa de refresco",
+                tr("Tasa de refresco"),
                 refreshOptions,
                 vm.refreshRateHz.toString()
             ) { value ->
@@ -602,38 +623,38 @@ private fun PerformanceSettings(vm: PlayerViewModel, padding: PaddingValues, onB
             }
             Text(
                 if (supportedRates.isEmpty()) {
-                    "Tu pantalla no ofrece otras frecuencias. Se usa el modo automático."
+                    tr("Tu pantalla no ofrece otras frecuencias. Se usa el modo automático.")
                 } else {
-                    "Disponibles: ${supportedRates.joinToString(" · ") { "$it Hz" }}."
+                    tr("Disponibles: {0}.", supportedRates.joinToString(" · ") { tr("{0} Hz", it) })
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
             ToggleRow(
-                "Pantalla completa en el reproductor",
-                "Oculta la barra de estado en el reproductor grande.",
+                tr("Pantalla completa en el reproductor"),
+                tr("Oculta la barra de estado en el reproductor grande."),
                 vm.hideStatusBar,
                 { hidden -> vm.changeHideStatusBar(hidden) }
             )
         }
-        SettingsCard("Transiciones de la app", "Controla las animaciones de pantallas, reproductor y cambios de canción.") {
+        SettingsCard(tr("Transiciones de la app"), tr("Controla las animaciones de pantallas, reproductor y cambios de canción.")) {
             ChoiceRow(
-                "Nivel de animaciones",
-                listOf("FULL" to "Completas", "REDUCED" to "Reducidas", "OFF" to "Desactivadas"),
+                tr("Nivel de animaciones"),
+                listOf("FULL" to tr("Completas"), "REDUCED" to tr("Reducidas"), "OFF" to tr("Desactivadas")),
                 vm.animationPreference.name
             ) { value -> vm.changeAnimationPreference(AnimationPreference.valueOf(value)) }
             Text(
                 when (vm.animationPreference) {
-                    AnimationPreference.FULL -> "Animaciones completas."
-                    AnimationPreference.REDUCED -> "Animaciones breves y discretas."
-                    AnimationPreference.OFF -> "Las pantallas cambian sin animaciones."
+                    AnimationPreference.FULL -> tr("Animaciones completas.")
+                    AnimationPreference.REDUCED -> tr("Animaciones breves y discretas.")
+                    AnimationPreference.OFF -> tr("Las pantallas cambian sin animaciones.")
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        SettingsCard("Efectos visuales") {
-            ToggleRow("Gradientes y efectos", "Activa gradientes y efectos visuales.", vm.visualEffects, vm::changeVisualEffects)
+        SettingsCard(tr("Efectos visuales")) {
+            ToggleRow(tr("Gradientes y efectos"), tr("Activa gradientes y efectos visuales."), vm.visualEffects, vm::changeVisualEffects)
         }
     }
 }
@@ -646,32 +667,32 @@ private fun AudioSettings(
     onBack: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
-    SettingsPage("Audio", "Ecualizador, expansión y ajustes de sonido.", padding, onBack) {
-        SettingsCard("Ecualizador", "Ajusta graves, medios y agudos a tu gusto.") {
+    SettingsPage(tr("Audio"), tr("Ecualizador, expansión y ajustes de sonido."), padding, onBack) {
+        SettingsCard(tr("Ecualizador"), tr("Ajusta graves, medios y agudos a tu gusto.")) {
             Button(
                 onClick = onOpenEqualizer,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) {
-                Icon(Icons.Default.GraphicEq, contentDescription = null)
+                Icon(Icons.Rounded.GraphicEq, contentDescription = null)
                 Spacer(Modifier.width(7.dp))
-                Text("Abrir ecualizador")
+                Text(tr("Abrir ecualizador"))
             }
         }
-        SettingsCard("Protección de audio", "Evita la distorsión cuando el sonido llega al máximo.") {
+        SettingsCard(tr("Protección de audio"), tr("Evita la distorsión cuando el sonido llega al máximo.")) {
             ToggleRow(
-                "Limitador de picos",
-                "Suaviza los picos más fuertes. No sustituye el cuidado del volumen.",
+                tr("Limitador de picos"),
+                tr("Suaviza los picos más fuertes. No sustituye el cuidado del volumen."),
                 vm.limiterEnabled,
                 vm::changeLimiterEnabled
             )
         }
         SettingsCard(
-            "Expansión Speaker",
-            "Más anchura y espacio en toda la música con los altavoces de tu teléfono."
+            tr("Expansión Speaker"),
+            tr("Más anchura y espacio en toda la música con los altavoces de tu teléfono.")
         ) {
             ToggleRow(
-                "Expansión Speaker",
-                "Abre la mezcla completa —instrumentos, percusión, ambiente y voces— sin subir las voces.",
+                tr("Expansión Speaker"),
+                tr("Abre la mezcla completa —instrumentos, percusión, ambiente y voces— sin subir las voces."),
                 vm.speakerExpansion,
                 vm::changeSpeakerExpansion
             )
@@ -685,7 +706,7 @@ private fun AudioSettings(
                         delay(800)
                     }
                 }
-                Text("Intensidad · ${vm.speakerExpansionAmount}%", color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
+                Text(tr("Intensidad · {0}%", vm.speakerExpansionAmount), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
                 Slider(
                     value = vm.speakerExpansionAmount.toFloat(),
                     onValueChange = { vm.changeSpeakerExpansionAmount(it.toInt()) },
@@ -700,43 +721,43 @@ private fun AudioSettings(
                     TextButton(
                         onClick = { vm.changeSpeakerExpansionAmount(60) },
                         enabled = vm.speakerExpansionAmount != 60
-                    ) { Text("Restablecer 60 %") }
+                    ) { Text(tr("Restablecer 60 %")) }
                 }
                 ChoiceRow(
-                    "Cuándo aplicar",
-                    listOf(SpeakerMode.AUTO.key to "Solo en el altavoz", SpeakerMode.ALWAYS.key to "Siempre"),
+                    tr("Cuándo aplicar"),
+                    listOf(SpeakerMode.AUTO.key to tr("Solo en el altavoz"), SpeakerMode.ALWAYS.key to tr("Siempre")),
                     vm.speakerExpansionMode.key
                 ) { vm.changeSpeakerExpansionMode(SpeakerMode.fromKey(it)) }
                 Text(
                     when {
                         vm.speakerExpansionMode == SpeakerMode.ALWAYS ->
-                            "Se aplica con cualquier salida. Está pensado para el altavoz del teléfono."
-                        route == SpeakerRoute.BUILT_IN_SPEAKER -> "Altavoz del teléfono detectado: efecto activo."
-                        route == SpeakerRoute.EXTERNAL -> "Estás usando auriculares u otra salida: el efecto está en pausa."
-                        else -> "No se pudo detectar la salida. Elige «Siempre» para aplicarlo manualmente."
+                            tr("Se aplica con cualquier salida. Está pensado para el altavoz del teléfono.")
+                        route == SpeakerRoute.BUILT_IN_SPEAKER -> tr("Altavoz del teléfono detectado: efecto activo.")
+                        route == SpeakerRoute.EXTERNAL -> tr("Estás usando auriculares u otra salida: el efecto está en pausa.")
+                        else -> tr("No se pudo detectar la salida. Elige «Siempre» para aplicarlo manualmente.")
                     },
                     color = scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    "Actúa sobre la diferencia entre izquierda y derecha: con un solo altavoz o con salida mono no se aprecia, y dos altavoces tan juntos nunca darán un sonido envolvente real.",
+                    tr("Actúa sobre la diferencia entre izquierda y derecha: con un solo altavoz o con salida mono no se aprecia, y dos altavoces tan juntos nunca darán un sonido envolvente real."),
                     color = scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
         }
         SettingsCard(
-            "Expansión estéreo",
-            "Amplía el espacio y la sensación de ambiente de tu música."
+            tr("Expansión estéreo"),
+            tr("Amplía el espacio y la sensación de ambiente de tu música.")
         ) {
             ToggleRow(
-                "Expansión estéreo",
-                if (vm.monoAudio) "No se aplica mientras Audio mono está activado." else "Se nota más con auriculares.",
+                tr("Expansión estéreo"),
+                if (vm.monoAudio) tr("No se aplica mientras Audio mono está activado.") else tr("Se nota más con auriculares."),
                 vm.stereoExpansion,
                 vm::changeStereoExpansion
             )
             if (vm.stereoExpansion) {
-                Text("Intensidad · ${vm.stereoExpansionAmount}%", color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
+                Text(tr("Intensidad · {0}%", vm.stereoExpansionAmount), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
                 Slider(
                     value = vm.stereoExpansionAmount.toFloat(),
                     onValueChange = { vm.changeStereoExpansionAmount(it.toInt()) },
@@ -757,31 +778,56 @@ private fun AudioSettings(
                     TextButton(
                         onClick = { vm.changeStereoExpansionAmount(50) },
                         enabled = !vm.monoAudio && vm.stereoExpansionAmount != 50
-                    ) { Text("Restablecer 50 %") }
+                    ) { Text(tr("Restablecer 50 %")) }
                     TextButton(
                         onClick = { vm.changeStereoExpansionAmount(vm.stereoExpansionAmount + 1) },
                         enabled = !vm.monoAudio && vm.stereoExpansionAmount < 100
                     ) { Text("+1 %") }
                 }
+                Text(tr("Ganancia lateral"), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
+                ToggleRow(
+                    tr("Vincular canales"),
+                    tr("Izquierdo y derecho se ajustan a la vez."),
+                    vm.lateralLinked,
+                    vm::changeLateralLinked
+                )
+                listOf(true, false).forEach { leftChannel ->
+                    val db = if (leftChannel) vm.lateralLeftDb else vm.lateralRightDb
+                    val name = if (leftChannel) tr("Canal izquierdo") else tr("Canal derecho")
+                    Text("$name · +${"%.1f".format(db)} dB", color = scheme.onBackground)
+                    Slider(
+                        value = db,
+                        onValueChange = { vm.changeLateralGain(leftChannel, it) },
+                        enabled = !vm.monoAudio,
+                        valueRange = 0f..12f,
+                        steps = 23,
+                        colors = SliderDefaults.colors(
+                            thumbColor = scheme.primary,
+                            activeTrackColor = scheme.primary,
+                            inactiveTrackColor = scheme.onSurfaceVariant.copy(alpha = 0.22f)
+                        )
+                    )
+                }
+                TextButton(onClick = vm::resetLateralGain, enabled = !vm.monoAudio) { Text(tr("Restablecer valores")) }
                 Text(
-                    "Con un altavoz mono no se aprecia: el efecto actúa sobre la diferencia entre izquierda y derecha.",
+                    tr("Con un altavoz mono no se aprecia: el efecto actúa sobre la diferencia entre izquierda y derecha."),
                     color = scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
         }
-        SettingsCard("Canales", "Mono junta ambos canales; el balance mueve el sonido a un lado.") {
+        SettingsCard(tr("Canales"), tr("Mono junta ambos canales; el balance mueve el sonido a un lado.")) {
             ToggleRow(
-                "Audio mono",
-                "Junta izquierda y derecha en un solo canal.",
+                tr("Audio mono"),
+                tr("Junta izquierda y derecha en un solo canal."),
                 vm.monoAudio,
                 vm::changeMonoAudio
             )
             Spacer(Modifier.height(3.dp))
-            Text("Balance izquierda / derecha", color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
+            Text(tr("Balance izquierda / derecha"), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
             if (vm.monoAudio) {
                 Text(
-                    "El balance se conserva, pero no se aplica mientras Audio mono está activo.",
+                    tr("El balance se conserva, pero no se aplica mientras Audio mono está activo."),
                     color = scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -799,26 +845,29 @@ private fun AudioSettings(
                 )
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Izquierda", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                Text(tr("Izquierda"), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 Text(
                     when {
-                        vm.audioBalance < -2 -> "Izq. ${-vm.audioBalance}%"
-                        vm.audioBalance > 2 -> "Der. ${vm.audioBalance}%"
-                        else -> "Centro"
+                        vm.audioBalance < -2 -> tr("Izq. {0}%", -vm.audioBalance)
+                        vm.audioBalance > 2 -> tr("Der. {0}%", vm.audioBalance)
+                        else -> tr("Centro")
                     },
                     color = scheme.primary,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelSmall
                 )
-                Text("Derecha", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                Text(tr("Derecha"), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
         }
-        SettingsCard("Resumen", "Algunos formatos especiales no admiten estos efectos.") {
+        SettingsCard(tr("Resumen"), tr("Algunos formatos especiales no admiten estos efectos.")) {
             Text(
-                "Limitador: ${if (vm.limiterEnabled) "sí" else "no"} · Mono: ${if (vm.monoAudio) "sí" else "no"} · " +
-                    "Expansión estéreo: ${if (vm.stereoExpansion && !vm.monoAudio) "${vm.stereoExpansionAmount}%" else "no"} · " +
-                    "Expansión Speaker: ${if (vm.speakerExpansion) "${vm.speakerExpansionAmount}%" else "no"} · " +
-                    "Balance: ${vm.audioBalance}%",
+                listOf(
+                    tr("Limitador: {0}", if (vm.limiterEnabled) tr("sí") else tr("no")),
+                    tr("Mono: {0}", if (vm.monoAudio) tr("sí") else tr("no")),
+                    tr("Expansión estéreo: {0}", if (vm.stereoExpansion && !vm.monoAudio) "${vm.stereoExpansionAmount}%" else tr("no")),
+                    tr("Expansión Speaker: {0}", if (vm.speakerExpansion) "${vm.speakerExpansionAmount}%" else tr("no")),
+                    tr("Balance: {0}%", vm.audioBalance)
+                ).joinToString(" · "),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -836,12 +885,12 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             val folderName = runCatching { DocumentFile.fromTreeUri(context, uri)?.name }
-                .getOrNull().orEmpty().ifBlank { "Carpeta musical" }
+                .getOrNull().orEmpty().ifBlank { tr("Carpeta musical") }
             if (vm.addAuthorizedFolder(uri, folderName)) {
-                libraryMessage = "Carpeta autorizada: $folderName. Leyendo canciones…"
+                libraryMessage = tr("Carpeta autorizada: {0}. Leyendo canciones…", folderName)
                 vm.updateLibrary()
             } else {
-                libraryMessage = "Android no permitió conservar el permiso de esta carpeta."
+                libraryMessage = tr("Android no permitió conservar el permiso de esta carpeta.")
             }
         }
     }
@@ -849,9 +898,9 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
         if (uris.isNotEmpty()) {
             val imported = vm.importMusicFiles(uris)
             libraryMessage = if (imported > 0) {
-                "$imported archivo(s) importado(s). Actualizando biblioteca…"
+                tr("{0} archivo(s) importado(s). Actualizando biblioteca…", imported)
             } else {
-                "No se pudo conservar el permiso para esos archivos. Vuelve a seleccionarlos con el selector de Android."
+                tr("No se pudo conservar el permiso para esos archivos. Vuelve a seleccionarlos con el selector de Android.")
             }
         }
     }
@@ -859,30 +908,30 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Borrar biblioteca") },
+            title = { Text(tr("Borrar biblioteca")) },
             text = {
-                Text("Se ocultarán ${vm.tracks.size} canciones de Pulsar RM y se vaciará la cola. No se eliminarán los archivos originales del teléfono.")
+                Text(tr("Se ocultarán {0} canciones de Pulsar RM y se vaciará la cola. No se eliminarán los archivos originales del teléfono.", vm.tracks.size))
             },
             confirmButton = {
                 TextButton(onClick = {
                     vm.clearLibrary()
                     confirmClear = false
-                    libraryMessage = "Biblioteca vaciada. Los archivos originales siguen en el dispositivo."
-                }) { Text("Borrar biblioteca") }
+                    libraryMessage = tr("Biblioteca vaciada. Los archivos originales siguen en el dispositivo.")
+                }) { Text(tr("Borrar biblioteca")) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("Cancelar") }
+                TextButton(onClick = { confirmClear = false }) { Text(tr("Cancelar")) }
             }
         )
     }
 
-    SettingsPage("Biblioteca musical", "Controla qué carpetas y archivos locales aparecen en Pulsar RM.", padding, onBack) {
-        SettingsCard("Biblioteca del dispositivo", "Pulsar RM muestra la música de tu teléfono y las carpetas o archivos que añadas.") {
+    SettingsPage(tr("Biblioteca musical"), tr("Controla qué carpetas y archivos locales aparecen en Pulsar RM."), padding, onBack) {
+        SettingsCard(tr("Biblioteca del dispositivo"), tr("Pulsar RM muestra la música de tu teléfono y las carpetas o archivos que añadas.")) {
             Text(
                 when {
-                    vm.libraryLoading -> "Actualizando fuentes musicales…"
-                    !hasPermission && !vm.foldersOnly -> "Sin permiso para leer la música del teléfono. Las carpetas y archivos que añadiste siguen disponibles."
-                    else -> "${vm.tracks.size} canciones visibles en la biblioteca."
+                    vm.libraryLoading -> tr("Actualizando fuentes musicales…")
+                    !hasPermission && !vm.foldersOnly -> tr("Sin permiso para leer la música del teléfono. Las carpetas y archivos que añadiste siguen disponibles.")
+                    else -> tr("{0} canciones visibles en la biblioteca.", vm.tracks.size)
                 },
                 color = scheme.onSurfaceVariant
             )
@@ -891,25 +940,25 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
                 enabled = !vm.libraryLoading,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) {
-                Text(if (vm.libraryLoading) "Actualizando…" else "Actualizar biblioteca")
+                Text(if (vm.libraryLoading) tr("Actualizando…") else tr("Actualizar biblioteca"))
             }
             vm.lastLibraryUpdateSummary?.let {
                 Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall)
             }
         }
 
-        SettingsCard("Find Your Mood · análisis local",
-            "Pulsar RM analiza tu música en el teléfono para estimar el ritmo y el ambiente. No sube nada ni usa servicios externos.") {
+        SettingsCard(tr("Find Your Mood · análisis local"),
+            tr("Pulsar RM analiza tu música en el teléfono para estimar el ritmo y el ambiente. No sube nada ni usa servicios externos.")) {
             ToggleRow(
-                "Analizar automáticamente",
-                "Analiza poco a poco con la app abierta; se pausa al salir o con el ahorro de batería.",
+                tr("Analizar automáticamente"),
+                tr("Analiza poco a poco con la app abierta; se pausa al salir o con el ahorro de batería."),
                 vm.analysisAuto,
                 vm::changeAnalysisAuto
             )
             Text(
-                if (vm.analysisRunning) "Analizando: " + vm.analysisAnalyzed + " de " + vm.tracks.size
-                else vm.analysisAnalyzed.toString() + " de " + vm.tracks.size + " canciones analizadas" +
-                    (if (vm.analysisFailedCount > 0) " · " + vm.analysisFailedCount + " no se pudieron analizar (archivo dañado o sin acceso)" else "") +
+                if (vm.analysisRunning) tr("Analizando: ") + vm.analysisAnalyzed + tr(" de ") + vm.tracks.size
+                else vm.analysisAnalyzed.toString() + tr(" de ") + vm.tracks.size + tr(" canciones analizadas") +
+                    (if (vm.analysisFailedCount > 0) " · " + vm.analysisFailedCount + tr(" no se pudieron analizar (archivo dañado o sin acceso)") else "") +
                     (vm.analysisNote?.let { " · $it" } ?: ""),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
@@ -919,40 +968,42 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
                     onClick = vm::startAnalysis,
                     enabled = !vm.analysisRunning && (vm.analysisAnalyzed < vm.tracks.size || vm.analysisFailedCount > 0),
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
-                ) { Text("Analizar ahora") }
-                TextButton(onClick = vm::stopAnalysis, enabled = vm.analysisRunning) { Text("Pausar") }
-                TextButton(onClick = vm::refreshAnalysis, enabled = !vm.analysisRunning) { Text("Reanalizar") }
+                ) { Text(tr("Analizar ahora")) }
+                TextButton(onClick = vm::stopAnalysis, enabled = vm.analysisRunning) { Text(tr("Pausar")) }
+                TextButton(onClick = vm::refreshAnalysis, enabled = !vm.analysisRunning) { Text(tr("Reanalizar")) }
             }
             Text(
-                "Los BPM son estimados. Los moods solo incluyen canciones que los cumplen.",
+                tr("Los BPM son estimados. Los moods solo incluyen canciones que los cumplen."),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
         }
 
-        SettingsCard("Filtros de la biblioteca", "Nunca borran ni modifican tus archivos.") {
+        BackupCard(vm)
+
+        SettingsCard(tr("Filtros de la biblioteca"), tr("Nunca borran ni modifican tus archivos.")) {
             ToggleRow(
-                "Ocultar canciones de menos de 1 minuto",
-                "Oculta audios cortos (tonos, notas de voz, efectos).",
+                tr("Ocultar canciones de menos de 1 minuto"),
+                tr("Oculta audios cortos (tonos, notas de voz, efectos)."),
                 vm.hideShortTracks,
                 vm::changeHideShortTracks
             )
             ToggleRow(
-                "Usar solo las carpetas elegidas",
-                "Si está activado, no se incluye el resto de la música del teléfono.",
+                tr("Usar solo las carpetas elegidas"),
+                tr("Si está activado, no se incluye el resto de la música del teléfono."),
                 vm.foldersOnly,
                 vm::changeFoldersOnly
             )
         }
 
-        SettingsCard("Carpetas autorizadas", "Elige carpetas con el selector de Android. Se recuerdan al volver a abrir la app.") {
+        SettingsCard(tr("Carpetas autorizadas"), tr("Elige carpetas con el selector de Android. Se recuerdan al volver a abrir la app.")) {
             vm.libraryProblem?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }
             Button(
                 onClick = { folderPicker.launch(null) },
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
-            ) { Text("Añadir carpeta") }
+            ) { Text(tr("Añadir carpeta")) }
             if (vm.authorizedFolders.isEmpty()) {
-                Text("Todavía no hay carpetas adicionales autorizadas.", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(tr("Todavía no hay carpetas adicionales autorizadas."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             } else {
                 vm.authorizedFolders.forEach { folder ->
                     Row(
@@ -961,28 +1012,28 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(folder.name, color = scheme.onBackground, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text("Carpeta local autorizada", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                            Text(tr("Carpeta local autorizada"), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         TextButton(onClick = {
                             vm.removeAuthorizedFolder(folder.uri)
-                            libraryMessage = "Carpeta retirada. No se borraron sus archivos."
+                            libraryMessage = tr("Carpeta retirada. No se borraron sus archivos.")
                             vm.updateLibrary()
-                        }) { Text("Quitar") }
+                        }) { Text(tr("Quitar")) }
                     }
                 }
             }
         }
 
-        SettingsCard("Importar archivos", "Importa archivos de audio con el selector de Android.") {
+        SettingsCard(tr("Importar archivos"), tr("Importa archivos de audio con el selector de Android.")) {
             Button(
                 onClick = { filePicker.launch(arrayOf("audio/*")) },
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
-            ) { Text("Importar archivos") }
+            ) { Text(tr("Importar archivos")) }
         }
 
-        SettingsCard("Elementos quitados o no disponibles", "Quitar de la biblioteca solo los oculta en Pulsar RM. Los archivos originales nunca se eliminan desde esta pantalla.") {
+        SettingsCard(tr("Elementos quitados o no disponibles"), tr("Quitar de la biblioteca solo los oculta en Pulsar RM. Los archivos originales nunca se eliminan desde esta pantalla.")) {
             Text(
-                "Quitados de la biblioteca: ${vm.ignoredTrackCount} · No disponibles desde la última revisión: ${vm.missingTracks.size}",
+                tr("Quitados de la biblioteca: {0} · No disponibles desde la última revisión: {1}", vm.ignoredTrackCount, vm.missingTracks.size),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -990,23 +1041,23 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
                 TextButton(
                     onClick = vm::restoreIgnoredTracks,
                     enabled = vm.ignoredTrackCount > 0 && !vm.libraryLoading
-                ) { Text("Restaurar") }
+                ) { Text(tr("Restaurar")) }
                 TextButton(
                     onClick = {
                         vm.pruneMissingTracks()
-                        libraryMessage = "Se retiraron las referencias a archivos no disponibles."
+                        libraryMessage = tr("Se retiraron las referencias a archivos no disponibles.")
                     },
                     enabled = vm.missingTracks.isNotEmpty()
-                ) { Text("Quitar no disponibles") }
+                ) { Text(tr("Quitar no disponibles")) }
             }
         }
 
-        SettingsCard("Borrar biblioteca", "Oculta todas las canciones actuales de Pulsar RM y vacía la cola. No desinstala ni elimina música del dispositivo.") {
+        SettingsCard(tr("Borrar biblioteca"), tr("Oculta todas las canciones actuales de Pulsar RM y vacía la cola. No desinstala ni elimina música del dispositivo.")) {
             Button(
                 onClick = { confirmClear = true },
                 enabled = vm.tracks.isNotEmpty(),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError)
-            ) { Text("Borrar biblioteca") }
+            ) { Text(tr("Borrar biblioteca")) }
         }
 
         libraryMessage?.let {
@@ -1021,27 +1072,27 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
     val scope = rememberCoroutineScope()
     var crashReport by remember { mutableStateOf(CrashDiagnostics.readLastCrash(context)) }
     var checkingUpdate by remember { mutableStateOf(false) }
-    var updateMessage by remember { mutableStateOf("Comprueba si hay una versión estable publicada en GitHub.") }
+    var updateMessage by remember { mutableStateOf(tr("Comprueba si hay una versión estable publicada en GitHub.")) }
     var releaseUrl by remember { mutableStateOf<String?>(null) }
     var releaseNotes by remember { mutableStateOf<String?>(null) }
 
-    SettingsPage("Acerca de", "Información de esta compilación y herramientas de diagnóstico.", padding, onBack) {
-        SettingsCard("PulsarRM+") {
-            Text("Versión ${version.ifBlank { "desconocida" }}", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
-            Text("Tu música permanece en tu dispositivo. El icono de la aplicación se mantiene sin cambios.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    SettingsPage(tr("Acerca de"), tr("Información de esta compilación y herramientas de diagnóstico."), padding, onBack) {
+        SettingsCard(tr("PulsarRM+")) {
+            Text(tr("Versión {0}", version.ifBlank { tr("desconocida") }), color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
+            Text(tr("Tu música permanece en tu dispositivo. El icono de la aplicación se mantiene sin cambios."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             Text(
-                "Dispositivo: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})",
+                tr("Dispositivo: {0} {1} · Android {2} (API {3})", android.os.Build.MANUFACTURER, android.os.Build.MODEL, android.os.Build.VERSION.RELEASE, android.os.Build.VERSION.SDK_INT),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        SettingsCard("Buscar actualizaciones", "Busca versiones nuevas. La app no instala nada por su cuenta.") {
+        SettingsCard(tr("Buscar actualizaciones"), tr("Busca versiones nuevas. La app no instala nada por su cuenta.")) {
             Text(updateMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             if (releaseNotes != null) Text(releaseNotes.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = {
                     checkingUpdate = true
-                    updateMessage = "Consultando GitHub…"
+                    updateMessage = tr("Consultando GitHub…")
                     releaseUrl = null
                     scope.launch {
                         val result = withContext(Dispatchers.IO) {
@@ -1049,14 +1100,14 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
                         }
                         result.onSuccess { release ->
                             updateMessage = if (release.isNewer) {
-                                "Hay una versión más reciente: ${release.title} (${release.tag})."
+                                tr("Hay una versión más reciente: {0} ({1}).", release.title, release.tag)
                             } else {
-                                "No hay una versión más reciente que ${version.ifBlank { "esta compilación" }}. Última publicación: ${release.tag}."
+                                tr("No hay una versión más reciente que {0}. Última publicación: {1}.", version.ifBlank { tr("esta compilación") }, release.tag)
                             }
                             releaseUrl = release.pageUrl
                             releaseNotes = release.notes.takeIf { it.isNotBlank() }
                         }.onFailure { error ->
-                            updateMessage = error.message ?: "No se pudo consultar GitHub. Revisa tu conexión."
+                            updateMessage = error.message ?: tr("No se pudo consultar GitHub. Revisa tu conexión.")
                         }
                         checkingUpdate = false
                     }
@@ -1066,18 +1117,18 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
-            ) { Text(if (checkingUpdate) "Buscando…" else "Buscar actualizaciones") }
+            ) { Text(if (checkingUpdate) tr("Buscando…") else tr("Buscar actualizaciones")) }
             if (releaseUrl != null) {
                 TextButton(onClick = {
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(releaseUrl)))
-                    }.onFailure { Toast.makeText(context, "No se pudo abrir el enlace.", Toast.LENGTH_SHORT).show() }
-                }) { Text("Abrir publicación en GitHub") }
+                    }.onFailure { Toast.makeText(context, tr("No se pudo abrir el enlace."), Toast.LENGTH_SHORT).show() }
+                }) { Text(tr("Abrir publicación en GitHub")) }
             }
         }
-        SettingsCard("Diagnóstico", "Si la app se cierra de forma inesperada, aquí se guarda el último error para que puedas copiarlo.") {
+        SettingsCard(tr("Diagnóstico"), tr("Si la app se cierra de forma inesperada, aquí se guarda el último error para que puedas copiarlo.")) {
             if (crashReport.isBlank()) {
-                Text("No hay cierres inesperados registrados.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(tr("No hay cierres inesperados registrados."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             } else {
                 Text(
                     crashReport.takeLast(4500),
@@ -1090,8 +1141,8 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
                     onClick = {
                         if (crashReport.isNotBlank()) {
                             val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("Pulsar RM diagnóstico", crashReport))
-                            Toast.makeText(context, "Diagnóstico copiado.", Toast.LENGTH_SHORT).show()
+                            clipboard.setPrimaryClip(ClipData.newPlainText(tr("Pulsar RM diagnóstico"), crashReport))
+                            Toast.makeText(context, tr("Diagnóstico copiado."), Toast.LENGTH_SHORT).show()
                         }
                     },
                     enabled = crashReport.isNotBlank(),
@@ -1099,14 +1150,14 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
-                ) { Text("Copiar") }
+                ) { Text(tr("Copiar")) }
                 TextButton(
                     onClick = {
                         CrashDiagnostics.clearLastCrash(context)
                         crashReport = ""
                     },
                     enabled = crashReport.isNotBlank()
-                ) { Text("Borrar") }
+                ) { Text(tr("Borrar")) }
             }
         }
     }
@@ -1132,5 +1183,24 @@ private fun ModeOption(label: String, preview: Color, selected: Boolean, modifie
             PulsarStar(Modifier.size(21.dp), if (preview == Color.White) Color(0xFF6D4AE0) else Color(0xFFA78BFA))
         }
         Text(label, color = if (selected) scheme.primary else scheme.onSurfaceVariant, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+/** Guardar o traer los datos de la app (no incluye los archivos de música). */
+@Composable
+private fun BackupCard(vm: PlayerViewModel) {
+    val export = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/x-tar")
+    ) { uri -> if (uri != null) vm.exportBackup(uri) }
+    val import = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) vm.importBackup(uri) }
+    SettingsCard(tr("Copia de seguridad"), tr("Ajustes, listas, favoritos y estadísticas. No incluye los archivos de música.")) {
+        TextButton(onClick = { export.launch("PulsarRM-copia.tar") }) { Text(tr("Exportar datos")) }
+        TextButton(onClick = { import.launch(arrayOf("*/*")) }) { Text(tr("Importar datos (reemplaza los actuales)")) }
+        vm.backupMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+        if (vm.restartNeeded) {
+            TextButton(onClick = { android.os.Process.killProcess(android.os.Process.myPid()) }) { Text(tr("Cerrar la app")) }
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,9 +15,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -48,14 +49,14 @@ fun EqualizerScreen(onBack: () -> Unit) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = scheme.onBackground)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Ecualizador", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.onBackground)
+                    Text(tr("Ecualizador"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.onBackground)
                     Text(
-                        if (eq.available && eq.softwareMode) "Ecualizador de Pulsar RM"
-                        else if (eq.available) "Ecualizador del teléfono"
-                        else "Comprobando compatibilidad…",
+                        if (eq.available && eq.softwareMode) tr("Ecualizador de Pulsar RM")
+                        else if (eq.available) tr("Ecualizador del teléfono")
+                        else tr("Comprobando compatibilidad…"),
                         color = scheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -72,20 +73,20 @@ fun EqualizerScreen(onBack: () -> Unit) {
             ) {
                 Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.GraphicEq, contentDescription = null, tint = scheme.primary)
+                        Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = scheme.primary)
                         Spacer(Modifier.padding(start = 5.dp))
-                        Text("Personalización de sonido", color = scheme.onBackground, fontWeight = FontWeight.Bold)
+                        Text(tr("Personalización de sonido"), color = scheme.onBackground, fontWeight = FontWeight.Bold)
                     }
                     Text(
-                        "Los cambios se aplican al instante. Las bandas dependen de tu teléfono.",
+                        tr("Los cambios se aplican al instante. Las bandas dependen de tu teléfono."),
                         color = scheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
                     if (eq.softwareMode) {
                         Text(
-                            "Tu teléfono no pudo activar su ecualizador (" +
-                                (eq.systemNote ?: "motivo desconocido") +
-                                "). Pulsar RM usa su propio ecualizador de 10 bandas.",
+                            tr("Tu teléfono no pudo activar su ecualizador (") +
+                                (eq.systemNote ?: tr("motivo desconocido")) +
+                                tr("). Pulsar RM usa su propio ecualizador de 10 bandas."),
                             color = scheme.primary,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium
@@ -96,11 +97,11 @@ fun EqualizerScreen(onBack: () -> Unit) {
                                 containerColor = scheme.surfaceContainerHigh,
                                 contentColor = scheme.onBackground
                             )
-                        ) { Text("Probar el ecualizador del teléfono") }
+                        ) { Text(tr("Probar el ecualizador del teléfono")) }
                     }
                     if (!eq.available) {
                         Text(
-                            eq.unavailableReason ?: "El ecualizador aún no está disponible. Reproduce una canción y vuelve a intentarlo.",
+                            eq.unavailableReason ?: tr("El ecualizador aún no está disponible. Reproduce una canción y vuelve a intentarlo."),
                             color = scheme.primary,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium
@@ -111,7 +112,7 @@ fun EqualizerScreen(onBack: () -> Unit) {
                                 containerColor = scheme.surfaceContainerHigh,
                                 contentColor = scheme.onBackground
                             )
-                        ) { Text("Reintentar") }
+                        ) { Text(tr("Reintentar")) }
                     }
                 }
             }
@@ -119,20 +120,20 @@ fun EqualizerScreen(onBack: () -> Unit) {
 
         if (eq.available) {
             item {
-                Text("Presets", style = MaterialTheme.typography.titleMedium, color = scheme.onBackground, fontWeight = FontWeight.Bold)
+                Text(tr("Presets"), style = MaterialTheme.typography.titleMedium, color = scheme.onBackground, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(9.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(eq.presetNames) { preset ->
-                        PillChip(preset, selected = false, onClick = { eq.applyPreset(preset) })
+                        PillChip(tr(preset), selected = false, onClick = { eq.applyPreset(preset) })
                     }
                 }
             }
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Bandas de frecuencia", style = MaterialTheme.typography.titleMedium, color = scheme.onBackground, fontWeight = FontWeight.Bold)
+                    Text(tr("Bandas de frecuencia"), style = MaterialTheme.typography.titleMedium, color = scheme.onBackground, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
-                    Text("${eq.bands.size} bandas", color = scheme.onSurfaceVariant, fontSize = 11.sp)
+                    Text(tr("{0} bandas", eq.bands.size), color = scheme.onSurfaceVariant, fontSize = 11.sp)
                 }
             }
 
@@ -164,9 +165,9 @@ fun EqualizerScreen(onBack: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.surfaceContainerHigh, contentColor = scheme.onBackground),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                 ) {
-                    Icon(Icons.Default.RestartAlt, contentDescription = null)
+                    Icon(Icons.Rounded.RestartAlt, contentDescription = null)
                     Spacer(Modifier.padding(start = 4.dp))
-                    Text("Restablecer")
+                    Text(tr("Restablecer"))
                 }
             }
         }

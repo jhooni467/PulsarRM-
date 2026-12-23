@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -120,7 +121,7 @@ fun LibraryScreen(
         }
         if (!hasPermission && !vm.foldersOnly) {
             Text(
-                "Sin permiso de biblioteca del sistema. Se muestran las carpetas y archivos que autorizaste manualmente.",
+                tr("Sin permiso de biblioteca del sistema. Se muestran las carpetas y archivos que autorizaste manualmente."),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -131,12 +132,12 @@ fun LibraryScreen(
             value = query,
             onValueChange = { query = it },
             singleLine = true,
-            placeholder = { Text("Buscar canciones o artistas…") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            placeholder = { Text(tr("Buscar canciones o artistas…")) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { query = "" }) {
-                        Icon(Icons.Default.Close, contentDescription = "Borrar búsqueda")
+                        Icon(Icons.Rounded.Close, contentDescription = tr("Borrar búsqueda"))
                     }
                 }
             },
@@ -154,9 +155,9 @@ fun LibraryScreen(
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                SectionTitle("Tu biblioteca")
+                SectionTitle(tr("Tu biblioteca"))
                 Text(
-                    "${shown.size} canciones · ${when (libraryFilter) { 1 -> "Favoritas"; 2 -> "Escuchadas"; 3 -> "Más escuchadas"; else -> "Todas" }}",
+                    tr("{0} canciones · {1}", shown.size, when (libraryFilter) { 1 -> tr("Favoritas"); 2 -> tr("Escuchadas"); 3 -> tr("Más escuchadas"); else -> tr("Todas") }),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant
                 )
@@ -165,11 +166,11 @@ fun LibraryScreen(
             IconButton(onClick = { showOptions = true }) {
                 val customized = libraryFilter != 0 || sort != 0
                 BadgedBox(badge = { if (customized) Badge() }) {
-                    Icon(Icons.Default.Tune, contentDescription = "Filtros y orden", tint = scheme.primary)
+                    Icon(Icons.Rounded.Tune, contentDescription = tr("Filtros y orden"), tint = scheme.primary)
                 }
             }
             IconButton(onClick = { vm.playShuffled(shown) }, enabled = shown.isNotEmpty()) {
-                Icon(Icons.Default.Shuffle, contentDescription = "Reproducir aleatorio", tint = scheme.primary)
+                Icon(Icons.Rounded.Shuffle, contentDescription = tr("Reproducir aleatorio"), tint = scheme.primary)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -177,13 +178,13 @@ fun LibraryScreen(
         if (shown.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
-                    if (query.isNotBlank()) "Sin resultados para «${query.trim()}»"
-                    else if (vm.libraryLoading) "Buscando tu música…"
+                    if (query.isNotBlank()) tr("Sin resultados para «{0}»", query.trim())
+                    else if (vm.libraryLoading) tr("Buscando tu música…")
                     else when (libraryFilter) {
-                        1 -> "Todavía no tienes canciones favoritas."
-                        2 -> "Aún no has escuchado canciones."
-                        3 -> "Todavía no hay estadísticas de reproducción."
-                        else -> "Todavía no hay canciones para mostrar."
+                        1 -> tr("Todavía no tienes canciones favoritas.")
+                        2 -> tr("Aún no has escuchado canciones.")
+                        3 -> tr("Todavía no hay estadísticas de reproducción.")
+                        else -> tr("Todavía no hay canciones para mostrar.")
                     },
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

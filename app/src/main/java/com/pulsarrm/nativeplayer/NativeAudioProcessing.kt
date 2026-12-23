@@ -87,11 +87,29 @@ object NativeAudioProcessing {
             enabled = prefs.getBoolean(KEY_EXPANSION, false),
             amount = prefs.getInt(KEY_EXPANSION_AMOUNT, 50) / 100f
         )
+        updateLateral(
+            prefs.getInt(KEY_LATERAL_LEFT, (LateralGain.DEFAULT_DB * 10).toInt()) / 10f,
+            prefs.getInt(KEY_LATERAL_RIGHT, (LateralGain.DEFAULT_DB * 10).toInt()) / 10f
+        )
         updateSpeaker(
             enabled = prefs.getBoolean(KEY_SPEAKER, false),
             amount = prefs.getInt(KEY_SPEAKER_AMOUNT, (DEFAULT_SPEAKER_AMOUNT * 100).toInt()) / 100f,
             mode = SpeakerMode.fromKey(prefs.getString(KEY_SPEAKER_MODE, null))
         )
+    }
+
+    const val KEY_LATERAL_LEFT = "lateral_left_db10"
+    const val KEY_LATERAL_RIGHT = "lateral_right_db10"
+    const val KEY_LATERAL_LINKED = "lateral_linked"
+
+    @Volatile var lateralLeftDb: Float = LateralGain.DEFAULT_DB
+        private set
+    @Volatile var lateralRightDb: Float = LateralGain.DEFAULT_DB
+        private set
+
+    fun updateLateral(leftDb: Float, rightDb: Float) {
+        lateralLeftDb = leftDb.coerceIn(0f, LateralGain.MAX_DB)
+        lateralRightDb = rightDb.coerceIn(0f, LateralGain.MAX_DB)
     }
 
     fun updateExpansion(enabled: Boolean, amount: Float) {
@@ -198,6 +216,8 @@ class NativeAudioProcessor : BaseAudioProcessor() {
      * para no pasar de 0,98 (o del pico que ya tuviera la muestra original). La misma escala en ambos canales mantiene la
      * imagen. Ataque instantáneo y recuperación de ~8 ms para no modular lo añadido de forma audible.
      */
+    private val lateral = LateralGain()
+
     private fun nextAddedScale(left: Float, right: Float, addLeft: Float, addRight: Float): Float {
         var wanted = min(headroomScale(left, addLeft), headroomScale(right, addRight))
         if (!wanted.isFinite()) wanted = 0f
@@ -294,13 +314,23 @@ class NativeAudioProcessor : BaseAudioProcessor() {
                     val extra = speaker.processSide(mid.toDouble(), sideIn.toDouble(), speakerAmount, speakerWanted).toFloat() - sideIn
                     if (extra.isFinite()) addSide += extra else speaker.reset()
                 }
-                // Lo añadido por los efectos se reduce (solo eso) si no cabe; la señal original nunca se modifica.
-                // Lo añadido va con signo contrario en L y R: la suma L+R (mono) es idéntica a la original.
-                val addLeft = addSide
-                val addRight = -addSide
-                val scale = nextAddedScale(left, right, addLeft, addRight)
-                val outLeft = left + addLeft * scale
-                val outRight = right + addRight * scale
+                var outLeft: Float
+                var outRight: Float
+                if (widen) {
+                    // Ganancia lateral por canal; el margen se toma con una ganancia común a L y R, sin anular el refuerzo.
+                    lateral.configure(inputAudioFormat.sampleRate)
+                    lateral.process((side + addSide).toDouble(), NativeAudioProcessing.lateralLeftDb, NativeAudioProcessing.lateralRightDb)
+                    outLeft = mid + lateral.left.toFloat()
+                    outRight = mid - lateral.right.toFloat()
+                    val room = lateral.headroom(left, right, outLeft, outRight, EFFECT_CEILING)
+                    outLeft *= room
+                    outRight *= room
+                } else {
+                    // Lo añadido (Speaker) se reduce si no cabe; la señal original nunca se modifica.
+                    val scale = nextAddedScale(left, right, addSide, -addSide)
+                    outLeft = left + addSide * scale
+                    outRight = right - addSide * scale
+                }
                 writeSample(output, pcm16, applyLimiter(outLeft * leftGain, limiter))
                 writeSample(output, pcm16, applyLimiter(outRight * rightGain, limiter))
             } else {

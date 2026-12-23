@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,11 +62,11 @@ fun rememberCoverTrack(tracks: List<MusicTrack>): MusicTrack? {
     return chosen
 }
 
-fun songsLabel(count: Int): String = if (count == 1) "1 canción" else "$count canciones"
+fun songsLabel(count: Int): String = if (count == 1) tr("1 canción") else tr("{0} canciones", count)
 
 fun totalDurationLabel(ms: Long): String {
     val minutes = (ms / 60_000L).toInt()
-    return if (minutes >= 60) (minutes / 60).toString() + " h " + (minutes % 60) + " min" else maxOf(1, minutes).toString() + " min"
+    return if (minutes >= 60) (minutes / 60).toString() + " h " + (minutes % 60) + tr(" min") else maxOf(1, minutes).toString() + tr(" min")
 }
 
 @Composable
@@ -100,7 +101,7 @@ fun ArtistCard(artist: ArtistGroup, size: Dp, modifier: Modifier = Modifier, onC
         Spacer(Modifier.height(8.dp))
         Text(artist.name, color = scheme.onBackground, fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(artist.albums.size.toString() + if (artist.albums.size == 1) " álbum" else " álbumes",
+        Text(artist.albums.size.toString() + if (artist.albums.size == 1) tr(" álbum") else tr(" álbumes"),
             color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
     }
 }

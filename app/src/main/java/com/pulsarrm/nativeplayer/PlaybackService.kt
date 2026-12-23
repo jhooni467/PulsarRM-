@@ -17,7 +17,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
+import androidx.media3.exoplayer.source.DefaultShuffleOrder
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -58,6 +58,8 @@ class PlaybackService : MediaSessionService() {
     private var consecutiveErrors = 0
     private var retriedMediaId: String? = null
     private var lastPositionSaveAt = 0L
+    private val qualifier = PlayQualifier()
+    private var lastListenTick = 0L
 
     private var sleepTimerMode = "none"
     private var sleepTimerEndAtMs = 0L
@@ -70,6 +72,7 @@ class PlaybackService : MediaSessionService() {
             updateCrossfade()
             updateSleepTimer()
             savePositionPeriodically()
+            countListening()
             // Durante el fundido y el traspaso se actualiza más a menudo para que el volumen cambie sin escalones; en
             // pausa y sin temporizador, mucho menos (batería).
             val idle = player?.isPlaying != true && !handoverActive && sleepTimerMode == "none"
@@ -236,6 +239,10 @@ class PlaybackService : MediaSessionService() {
 
             // Interrupción temporal (llamada, asistente): el reproductor principal se pausa solo y vuelve después; el
             // segundo deck del fundido no gestiona el foco de audio, así que se detiene aquí.
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                qualifier.start(mediaItem?.mediaId) // también al repetir la misma canción: es otra escucha
+            }
+
             override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
                 if (playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) cancelCrossfade()
             }
@@ -645,6 +652,21 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+
+    /** Suma el tiempo que de verdad ha sonado y anota la escucha cuando cumple el umbral. */
+    private fun countListening() {
+        val active = player ?: return
+        val now = SystemClock.elapsedRealtime()
+        val delta = if (active.isPlaying && lastListenTick > 0L) now - lastListenTick else 0L
+        lastListenTick = if (active.isPlaying) now else 0L
+        val id = qualifier.listened(active.currentMediaItem?.mediaId, delta, active.duration) ?: return
+        if (id.toLongOrNull() == null) return
+        val prefs = getSharedPreferences("pulsar_prefs", MODE_PRIVATE)
+        val counts = prefs.getStringSet("play_counts", emptySet()).orEmpty()
+        val old = counts.firstOrNull { it.startsWith("$id:") }
+        val value = (old?.substringAfter(':')?.toIntOrNull() ?: 0) + 1
+        prefs.edit().putStringSet("play_counts", HashSet(counts).apply { remove(old); add("$id:$value") }).apply()
+    }
 
     private fun savePositionPeriodically() {
         val active = player ?: return

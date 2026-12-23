@@ -8,12 +8,14 @@ import java.io.File
 import java.io.FileOutputStream
 
 /** Tipo de vídeo en bucle que se puede asociar a una canción. */
-enum class MotionMediaKind(val prefix: String, val label: String) {
+enum class MotionMediaKind(val prefix: String, private val labelKey: String) {
     /** Vídeo vertical a pantalla completa detrás del reproductor. */
     CANVAS("canvas", "Canvas"),
 
     /** Vídeo corto que sustituye a la portada cuadrada. */
-    COVER("cover", "Portada animada")
+    COVER("cover", "Portada animada");
+
+    val label: String get() = tr(labelKey)
 }
 
 /**
@@ -76,12 +78,12 @@ object MotionMediaStore {
             ?: if (looksLikeVideo) "mp4" else null
 
         val dir = directory(context)
-        check(dir.exists() || dir.mkdirs()) { "No se pudo crear la carpeta de vídeos." }
+        check(dir.exists() || dir.mkdirs()) { tr("No se pudo crear la carpeta de vídeos.") }
         // El temporal NO puede empezar por «canvas-<id>.» o «cover-<id>.»: remove() lo borraría antes de renombrarlo.
         val partial = File(dir, ".import-${kind.prefix}-$trackId.tmp")
         try {
             var total = 0L
-            val input = resolver.openInputStream(uri) ?: error("No se pudo abrir el archivo seleccionado.")
+            val input = resolver.openInputStream(uri) ?: error(tr("No se pudo abrir el archivo seleccionado."))
             input.use { source ->
                 FileOutputStream(partial).use { output ->
                     val buffer = ByteArray(64 * 1024)
@@ -89,18 +91,18 @@ object MotionMediaStore {
                         val count = source.read(buffer)
                         if (count < 0) break
                         total += count
-                        require(total <= MAX_BYTES) { "El vídeo supera el límite de 200 MB. Usa un clip más corto." }
+                        require(total <= MAX_BYTES) { tr("El vídeo supera el límite de 200 MB. Usa un clip más corto.") }
                         output.write(buffer, 0, count)
                     }
                 }
             }
-            require(total > 0L) { "El archivo está vacío." }
+            require(total > 0L) { tr("El archivo está vacío.") }
             val verdict = inspect(partial)
-            if (verdict == Verdict.NO_VIDEO) throw IllegalArgumentException("El archivo no contiene una pista de vídeo.")
+            if (verdict == Verdict.NO_VIDEO) throw IllegalArgumentException(tr("El archivo no contiene una pista de vídeo."))
             if (verdict == Verdict.UNREADABLE && !looksLikeVideo) {
-                throw IllegalArgumentException("El archivo no parece un vídeo. Elige otro archivo.")
+                throw IllegalArgumentException(tr("El archivo no parece un vídeo. Elige otro archivo."))
             }
-            if (verdict == Verdict.TOO_LONG) throw IllegalArgumentException("El vídeo dura más de 5 minutos. Usa un clip corto en bucle.")
+            if (verdict == Verdict.TOO_LONG) throw IllegalArgumentException(tr("El vídeo dura más de 5 minutos. Usa un clip corto en bucle."))
             remove(context, kind, trackId)
             val destination = File(dir, "${kind.prefix}-$trackId.${extension ?: "mp4"}")
             if (!partial.renameTo(destination)) {
@@ -108,7 +110,7 @@ object MotionMediaStore {
                 partial.copyTo(destination, overwrite = true)
                 partial.delete()
             }
-            check(destination.isFile && destination.length() > 0L) { "No se pudo guardar el vídeo." }
+            check(destination.isFile && destination.length() > 0L) { tr("No se pudo guardar el vídeo.") }
             return destination
         } catch (error: Throwable) {
             partial.delete()

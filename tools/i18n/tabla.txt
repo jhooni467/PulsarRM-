@@ -1,0 +1,709 @@
+1|Analysis paused by battery saver.|Análise pausada pela economia de bateria.|Análise em pausa devido à poupança de bateria.
+2|Music analysis|Análise musical|
+3|Progress of the on-device analysis of your music.|Progresso da análise local das suas músicas.|Progresso da análise local da sua música.
+4|Analysing your music|Analisando suas músicas|A analisar a sua música
+5|of|de|
+6|songs|músicas|
+7|Preparing…|Preparando…|A preparar…
+8|Pause|Pausar|
+18|PulsarRM+ · unexpected shutdown|PulsarRM+ · encerramento inesperado|PulsarRM+ · fecho inesperado
+19|Date: §|Data: §|
+20|Android: § (API §)|Android: § (API §)|
+21|Device: § §|Dispositivo: § §|
+22|Thread: §|Thread: §|
+28|Couldn’t read the lyrics file.|Não foi possível ler o arquivo de letra.|Não foi possível ler o ficheiro de letra.
+29|The lyrics file is larger than the 2 MB limit.|O arquivo de letra passa do limite de 2 MB.|O ficheiro de letra excede o limite de 2 MB.
+31|LRC · Apple Music style|LRC · estilo Apple Music|
+32|Enhanced LRC|LRC avançado|LRC melhorado
+33|Text|Texto|
+34|Unsynced text|Texto sem sincronia|Texto não sincronizado
+35|high energy and fast tempo (from about 100 BPM)|muita energia e andamento rápido (a partir de uns 100 BPM)|muita energia e andamento rápido (a partir de cerca de 100 BPM)
+36|low energy and a slow or moderate tempo|pouca energia e andamento lento ou moderado|
+37|low-to-medium energy, soft timbre and steady dynamics|energia de baixa a média, timbre suave e dinâmica estável|
+38|low energy, dark timbre and slow tempo (approximate)|pouca energia, timbre escuro e andamento lento (aproximado)|
+39|mid tempo (≈ 90–125 BPM) with medium-to-high energy|andamento médio (≈ 90–125 BPM) com energia de média a alta|
+40|compatible musical traits|características musicais compatíveis|
+41|Canvas|Canvas|
+42|Animated cover|Capa animada|
+43|Couldn’t create the videos folder.|Não foi possível criar a pasta de vídeos.|
+44|Couldn’t open the selected file.|Não foi possível abrir o arquivo selecionado.|Não foi possível abrir o ficheiro selecionado.
+45|The video is over the 200 MB limit. Use a shorter clip.|O vídeo passa do limite de 200 MB. Use um clipe mais curto.|O vídeo excede o limite de 200 MB. Utilize um clipe mais curto.
+46|The file is empty.|O arquivo está vazio.|O ficheiro está vazio.
+47|The file has no video track.|O arquivo não tem uma faixa de vídeo.|O ficheiro não tem uma faixa de vídeo.
+48|That file doesn’t look like a video. Choose another one.|Esse arquivo não parece um vídeo. Escolha outro.|Esse ficheiro não parece ser um vídeo. Escolha outro.
+49|The video is longer than 5 minutes. Use a short looping clip.|O vídeo tem mais de 5 minutos. Use um clipe curto em loop.|O vídeo tem mais de 5 minutos. Utilize um clipe curto em ciclo.
+51|Couldn’t save the video.|Não foi possível salvar o vídeo.|Não foi possível guardar o vídeo.
+53|Couldn’t read the music on your phone.|Não foi possível ler as músicas do seu celular.|Não foi possível ler a música do seu telemóvel.
+54|Unknown title|Título desconhecido|
+55|Unknown artist|Artista desconhecido|
+56|Unknown album|Álbum desconhecido|
+57|§ kHz|§ kHz|
+58|§ Hz|§ Hz|
+59|Android didn’t provide a valid audio session.|O Android não forneceu uma sessão de áudio válida.|
+60|This device doesn’t offer equaliser bands.|O aparelho não oferece bandas de equalização.|O dispositivo não disponibiliza bandas de equalização.|
+61|The system equaliser isn’t available on this device.|O equalizador do sistema não está disponível neste aparelho.|O equalizador do sistema não está disponível neste dispositivo.
+62|Couldn’t turn on the equaliser.|Não foi possível ativar o equalizador.|
+63|Couldn’t change this band.|Não foi possível alterar esta banda.|
+64|Flat|Plano|
+65|Bass boost|Graves|
+66|Vocals|Vozes|
+67|Treble|Agudos|
+68|Pop|Pop|
+69|Rock|Rock|
+70|Classical|Clássica|
+71|Electronic|Eletrônica|Eletrónica
+72|Jazz|Jazz|
+75|GitHub replied with HTTP §.|O GitHub respondeu HTTP §.|
+76|The latest release isn’t a stable version yet.|A publicação mais recente ainda não é uma versão estável.|
+77|GitHub didn’t return a valid version tag.|O GitHub não retornou uma tag de versão válida.|O GitHub não devolveu uma etiqueta de versão válida.
+78|Default|Padrão|Predefinido
+79|Image|Imagem|
+80|Video|Vídeo|
+81|The chosen file isn’t an image.|O arquivo escolhido não é uma imagem.|O ficheiro escolhido não é uma imagem.
+82|The chosen file isn’t a video.|O arquivo escolhido não é um vídeo.|O ficheiro escolhido não é um vídeo.
+83|Unsupported format. Use a .ttf or .otf font.|Formato não compatível. Use uma fonte .ttf ou .otf.|Formato não suportado. Utilize um tipo de letra .ttf ou .otf.
+84|Couldn’t create the fonts folder.|Não foi possível criar a pasta de fontes.|Não foi possível criar a pasta de tipos de letra.
+85|The font is larger than the 10 MB limit.|A fonte passa do limite de 10 MB.|O tipo de letra excede o limite de 10 MB.
+86|The font file is empty.|O arquivo de fonte está vazio.|O ficheiro do tipo de letra está vazio.
+87|Imported font:|Fonte importada:|Tipo de letra importado:
+88|Couldn’t import the font.|Não foi possível importar a fonte.|Não foi possível importar o tipo de letra.
+89|Custom backgrounds are on hold while an experience is active.|Os planos de fundo personalizados ficam suspensos enquanto há uma experiência ativa.|Os fundos personalizados ficam suspensos enquanto há uma experiência ativa.
+90|Pulsar RM couldn’t keep access to that file. Choose another one from your device storage.|O Pulsar RM não conseguiu manter o acesso a esse arquivo. Escolha outro no armazenamento do aparelho.|O Pulsar RM não conseguiu manter o acesso a esse ficheiro. Escolha outro no armazenamento do dispositivo.
+91|Video background applied.|Plano de fundo em vídeo aplicado.|Fundo de vídeo aplicado.
+92|Image background applied.|Plano de fundo com imagem aplicado.|Fundo de imagem aplicado.
+93|§ saved for this song.|§ salvo para esta música.|§ guardado para esta música.
+94|Couldn’t import the video.|Não foi possível importar o vídeo.|
+95|The song name can’t be empty.|O nome da música não pode ficar vazio.|
+96|Couldn’t save the changes.|Não foi possível salvar as alterações.|Não foi possível guardar as alterações.
+97|Backup saved.|Backup salvo.|Cópia de segurança guardada.
+98|Couldn’t save the backup.|Não foi possível salvar o backup.|Não foi possível guardar a cópia de segurança.
+99|Backup imported. Close the app and open it again.|Backup importado. Feche o app e abra de novo.|Cópia de segurança importada. Feche a aplicação e volte a abri-la.
+100|That file isn’t a valid backup.|Esse arquivo não é um backup válido.|Esse ficheiro não é uma cópia de segurança válida.
+101|Permission was lost for: §. Choose the folder again in|Perdemos a permissão de: §. Escolha a pasta de novo em|Perdeu-se a permissão de: §. Volte a escolher a pasta em
+102|Settings › Music library. Your library is kept.|Configurações › Biblioteca de músicas. Sua biblioteca foi mantida.|Definições › Biblioteca de música. A sua biblioteca mantém-se.
+103|§ new · § visible|§ novas · § visíveis|
+104|· § unavailable|· § indisponíveis|
+105|· couldn’t check: §|· não foi possível verificar: §|
+106|Couldn’t update the library. The previous one is kept.|Não foi possível atualizar a biblioteca. A anterior foi mantida.|Não foi possível atualizar a biblioteca. Mantém-se a anterior.
+107|Couldn’t save the playlists|Não foi possível salvar as playlists|Não foi possível guardar as listas de reprodução
+108|Couldn’t open the selected image.|Não foi possível abrir a imagem selecionada.|
+109|The selected file isn’t a supported image.|O arquivo selecionado não é uma imagem compatível.|O ficheiro selecionado não é uma imagem suportada.
+110|Couldn’t read the selected image.|Não foi possível ler a imagem selecionada.|
+111|Couldn’t save the cover.|Não foi possível salvar a capa.|Não foi possível guardar a capa.
+112|Vinyl|Vinil|
+113|Your music on a turntable|Sua música num toca-discos|A sua música num gira-discos
+114|A vinyl record that spins with your music, a tonearm that follows the song and a visual identity|Um disco de vinil que gira com a sua música, um braço que acompanha a faixa e uma identidade visual|
+115|for the whole app, with portrait and landscape players.|completa para todo o app, com player na vertical e na horizontal.|completa para toda a aplicação, com leitor na vertical e na horizontal.
+116|Very slow|Muito lenta|
+117|6 rpm|6 rpm|
+118|Slow|Lenta|
+119|16⅔ rpm|16⅔ rpm|
+120|Normal|Normal|
+121|33⅓ rpm|33⅓ rpm|
+122|Fast|Rápida|
+123|45 rpm|45 rpm|
+124|78 rpm|78 rpm|
+125|Free|Livre|
+126|Midnight|Meia-noite|
+127|Crimson|Carmim|
+128|Cream|Creme|
+129|Graphite|Grafite|
+130|Home|Início|
+131|Library|Biblioteca|
+132|Search|Buscar|Pesquisar
+133|Canvas. Tap to view full screen|Canvas. Toque para ver em tela cheia|Canvas. Toque para ver em ecrã inteiro
+134|View Canvas full screen|Ver Canvas em tela cheia|Ver Canvas em ecrã inteiro
+135|Full-screen Canvas. Tap to go back|Canvas em tela cheia. Toque para voltar|Canvas em ecrã inteiro. Toque para voltar
+136|Close Canvas|Fechar Canvas|
+137|1 song|1 música|
+138|§ songs|§ músicas|
+139|min|min|
+140|album|álbum|
+141|albums|álbuns|
+142|Played|Tocadas|Reproduzidas
+143|Your recent listening|O que você ouviu há pouco|O que ouviu recentemente
+144|The songs you’ve listened to most recently.|As músicas que você ouviu mais recentemente.|As músicas que ouviu mais recentemente.
+145|Most played|Mais tocadas|Mais ouvidas
+146|Your regulars|Suas favoritas de sempre|As que mais ouve
+147|Ranked by your listening on this device.|Ordenadas pelas suas reproduções neste aparelho.|Ordenadas pelas suas audições neste dispositivo.
+148|Liked|Curtidas|Gostos
+149|Saved songs|Músicas salvas|Músicas guardadas
+150|The songs you marked as favourites.|As músicas que você marcou como favoritas.|As músicas que marcou como favoritas.
+151|Recently added|Adicionadas|
+152|The latest in your library|Novidades na sua biblioteca|
+153|Your most recently added music.|As músicas adicionadas mais recentemente.|A música adicionada mais recentemente.
+154|Only this artist’s local music is shown.|Aparecem só as músicas locais deste artista.|Só é apresentada a música local deste artista.
+155|in total.|no total.|
+156|There are no songs in this collection yet.|Ainda não há músicas nesta coleção.|
+157|Your music hasn’t been analysed yet. Start the on-device analysis in Settings > Music library.|Suas músicas ainda não foram analisadas. Inicie a análise local em Configurações > Biblioteca de músicas.|A sua música ainda não foi analisada. Inicie a análise local em Definições > Biblioteca de música.
+158|Only|Só|
+159|analysed songs match this mood. Analysing more music can grow the collection.|músicas analisadas combinam com este clima. Analisar mais músicas pode ampliar a coleção.|músicas analisadas correspondem a este ambiente. Analisar mais música pode alargar a coleção.
+160|. Picked by estimated tempo and intensity from your own music.|. Escolhidas pelo andamento e pela intensidade estimados das suas músicas.|. Escolhidas pelo andamento e pela intensidade estimados da sua música.
+161|Selected|Selecionada|
+162|Not selected|Não selecionada|
+163|More options|Mais opções|
+164|Play next|Tocar em seguida|Reproduzir a seguir
+165|Add to queue|Adicionar à fila|
+166|Remove from Liked|Remover das curtidas|Remover dos gostos
+167|Add to Liked|Adicionar às curtidas|Adicionar aos gostos
+168|Go to artist|Ir para o artista|
+169|Back|Voltar|
+170|1 selected|1 selecionada|
+171|selected|selecionadas|
+172|None|Nenhuma|
+173|All|Todas|
+174|Cancel|Cancelar|
+175|Play|Tocar|Reproduzir
+176|Shuffle|Aleatório|
+177|Top songs|Músicas em destaque|
+178|Albums|Álbuns|
+179|All songs|Todas as músicas|
+180|There isn’t enough analysis yet to build this collection.|Ainda não há análises suficientes para montar esta coleção.|Ainda não há análises suficientes para criar esta coleção.
+181|This collection has no songs available.|Esta coleção não tem músicas disponíveis.|
+182|Next|Próxima|Seguinte
+183|Queue|Fila|
+184|Remove|Remover|
+185|Open §’s profile|Abrir o perfil de §|
+186|Remove from library|Remover da biblioteca|
+187|Access to your music is needed|Preciso de acesso às suas músicas|É necessário acesso à sua música
+188|Pulsar RM reads the songs stored on your phone. Nothing leaves the device.|O Pulsar RM lê as músicas salvas no seu celular. Nada sai do aparelho.|O Pulsar RM lê as músicas guardadas no seu telemóvel. Nada sai do dispositivo.
+189|Grant access|Dar permissão|Conceder permissão
+190|Open system settings|Abrir configurações do sistema|Abrir definições do sistema
+191|Equaliser|Equalizador|
+192|Pulsar RM equaliser|Equalizador do Pulsar RM|
+193|Phone equaliser|Equalizador do celular|Equalizador do telemóvel
+194|Checking compatibility…|Verificando compatibilidade…|A verificar a compatibilidade…
+195|Sound personalisation|Personalização do som|
+196|Changes apply instantly. The bands depend on your phone.|As mudanças valem na hora. As bandas dependem do seu celular.|As alterações são aplicadas de imediato. As bandas dependem do seu telemóvel.
+197|Your phone couldn’t turn on its equaliser (|Seu celular não conseguiu ativar o equalizador dele (|O seu telemóvel não conseguiu ativar o equalizador (
+198|unknown reason|motivo desconhecido|
+199|). Pulsar RM uses its own 10-band equaliser.|). O Pulsar RM usa o próprio equalizador de 10 bandas.|). O Pulsar RM utiliza o seu próprio equalizador de 10 bandas.
+200|Try the phone’s equaliser|Testar o equalizador do celular|Experimentar o equalizador do telemóvel
+201|The equaliser isn’t available yet. Play a song and try again.|O equalizador ainda não está disponível. Toque uma música e tente de novo.|O equalizador ainda não está disponível. Reproduza uma música e tente novamente.
+202|Retry|Tentar de novo|Tentar novamente
+203|Presets|Predefinições|
+204|Frequency bands|Bandas de frequência|
+205|§ bands|§ bandas|
+206|Reset|Redefinir|Repor
+207|Experience|Experiência|
+208|Completely transforms how Pulsar RM looks.|Transforma por completo a identidade visual do Pulsar RM.|
+209|Experiences|Experiências|
+210|An experience changes the look of the whole app.|Uma experiência muda o visual do app inteiro.|Uma experiência muda o aspeto de toda a aplicação.
+211|When off, Pulsar RM uses its main style.|Desativada, o Pulsar RM usa o estilo principal.|Desativada, o Pulsar RM utiliza o estilo principal.
+212|On: the app uses the selected experience.|Ativadas: o app usa a experiência selecionada.|Ativadas: a aplicação utiliza a experiência selecionada.
+213|Off: Pulsar RM’s main style.|Desativadas: estilo principal do Pulsar RM.|
+214|Choose an experience to turn it on.|Escolha uma experiência para poder ativar.|Escolha uma experiência para a poder ativar.
+215|OK|OK|
+216|In use|Em uso|Em utilização
+217|Available|Disponível|
+218|§ settings|Configurações de §|Definições de §
+219|Settings specific to this experience.|Configurações próprias desta experiência.|Definições próprias desta experiência.
+220|Turning it off brings back Pulsar RM’s main style. Your Vinyl settings are kept.|Ao desativar, volta o estilo principal do Pulsar RM. Suas configurações do Vinil ficam salvas.|Ao desativar, regressa o estilo principal do Pulsar RM. As definições do Vinil mantêm-se.
+221|Vinyl is on.|Vinil está ativo.|
+222|Vinyl is off.|Vinil está desativado.|
+223|Palette|Paleta|
+224|Colour of the background, record and controls.|Cor do fundo, do disco e dos controles.|Cor do fundo, do disco e dos controlos.
+225|Player|Player|Leitor
+226|Twist two fingers on the player or use the corner button to switch modes.|Gire dois dedos sobre o player ou use o botão do canto para mudar de modo.|Rode dois dedos sobre o leitor ou utilize o botão do canto para mudar de modo.
+227|View mode|Modo de exibição|Modo de visualização
+228|Portrait|Vertical|
+229|Landscape|Horizontal|
+230|Record speed|Velocidade do disco|
+231|Custom speed: § rpm|Velocidade livre: § rpm|
+232|Only the record animation changes; the song sounds the same.|Só muda a animação do disco; a música toca igual.|Só muda a animação do disco; a música soa igual.
+233|Adaptive background|Fundo adaptável|Fundo adaptativo
+234|The background takes its colour from each song’s cover.|O fundo pega a cor da capa de cada música.|O fundo assume a cor da capa de cada música.
+235|Record label|Rótulo do disco|
+236|Cover art|Capa|
+237|Title|Título|
+238|Tonearm|Braço do toca-discos|Braço do gira-discos
+239|Follows the song while it plays and returns when paused.|Acompanha a música enquanto toca e volta ao lugar ao pausar.|Acompanha a música enquanto toca e regressa ao lugar na pausa.
+240|Reset settings|Redefinir configurações|Repor definições
+241|Reset settings?|Redefinir configurações?|Repor definições?
+242|Vinyl settings will go back to their original values. The rest of Pulsar RM stays the same.|As configurações do Vinil voltam ao original. O resto do Pulsar RM não muda.|As definições do Vinil regressam aos valores originais. O resto do Pulsar RM não muda.
+243|Turn on this experience?|Ativar esta experiência?|
+244|Turning on an experience replaces Pulsar RM’s current look with a new one.|Ao ativar uma experiência, o visual atual do Pulsar RM é substituído por um novo.|Ao ativar uma experiência, o aspeto atual do Pulsar RM é substituído por um novo.
+245|Your themes and colours won’t apply while this experience is on.|Seus temas e cores não valem enquanto a experiência estiver ativa.|Os seus temas e cores não são aplicados enquanto a experiência estiver ativa.
+246|They’re kept and come back when you return to the main style.|Eles ficam salvos e voltam quando você retornar ao estilo principal.|Ficam guardados e regressam quando voltar ao estilo principal.
+247|Turn on experience|Ativar experiência|
+248|Are you sure?|Tem certeza?|Tem a certeza?
+249|Turning off Experiences returns you to Pulsar RM’s main style.|Ao desativar Experiências, você volta ao estilo principal do Pulsar RM.|Ao desativar Experiências, regressa ao estilo principal do Pulsar RM.
+250|Your settings are saved on your phone.|Suas configurações ficam salvas no celular.|As suas definições ficam guardadas no telemóvel.
+251|Turn off|Desativar|
+252|Off while an experience is active|Desativado enquanto há uma experiência ativa|
+253|Controlled by the § experience|Controlado pela experiência §|
+254|These options aren’t available while the experience is on. Your values are kept and come back|Estas opções não ficam disponíveis com a experiência ativa. Seus valores são mantidos e voltam|Estas opções não estão disponíveis com a experiência ativa. Os seus valores mantêm-se e regressam
+255|when you turn it off in Settings → Personalisation → Experience.|quando você desativar em Configurações → Personalização → Experiência.|quando a desativar em Definições → Personalização → Experiência.
+256|Energy|Energia|
+257|Pick up the pace|Acelere o ritmo|Acelere o ritmo
+258|Relax|Relaxar|Descontrair
+259|Slow things down|Desacelere|Abrande o ritmo
+260|Feeling Blue|Na fossa|Melancolia
+261|For looking inwards|Para olhar para dentro|
+262|Focus|Foco|Concentração
+263|A little concentration|Um pouco de concentração|
+264|Night Drive|Estrada à noite|Condução noturna
+265|Sounds for the night|Sons para a noite|
+266|Update library|Atualizar biblioteca|
+267|Settings|Configurações|Definições
+268|Looking for your music…|Procurando suas músicas…|A procurar a sua música…
+269|Your music. Your universe.|Sua música. Seu universo.|A sua música. O seu universo.
+270|Your local library will appear here. No account or internet connection needed.|Sua biblioteca local vai aparecer aqui. Não precisa de conta nem de internet.|A sua biblioteca local vai aparecer aqui. Não precisa de conta nem de ligação à internet.
+271|Restore removed songs|Restaurar músicas removidas|Repor músicas removidas
+272|Your music.\nYour universe.|Sua música.\nSeu universo.|A sua música.\nO seu universo.
+273|§ songs in your library|§ músicas na sua biblioteca|
+274|Picked for you|Selecionadas para você|Escolhidas para si
+275|Picks from your own music|Escolhas das suas músicas|Escolhas da sua música
+276|Shuffle all your music|Todas as suas músicas no aleatório|Toda a sua música em modo aleatório
+277|Automatic playlists|Playlists automáticas|Listas automáticas
+278|ON YOUR DEVICE|NO SEU APARELHO|NO SEU DISPOSITIVO
+279|They update as you listen and organise your music.|Elas se atualizam conforme você ouve e organiza suas músicas.|Atualizam-se à medida que ouve e organiza a sua música.
+280|Tap an album to see its songs.|Toque em um álbum para ver as músicas.|Toque num álbum para ver as músicas.
+281|Artists|Artistas|
+282|Their music available on your device.|As músicas deles disponíveis no seu aparelho.|A música deles disponível no seu dispositivo.
+283|Find Your Mood|Encontre seu clima|Encontre o seu ambiente
+284|Clear|Limpar|
+285|Collections built from tempo, energy and intensity analysed on your device.|Coleções criadas a partir de andamento, energia e intensidade analisados no aparelho.|Coleções criadas a partir de andamento, energia e intensidade analisados no dispositivo.
+286|matches from on-device analysis|correspondências pela análise local|
+287|Open collection|Abrir coleção|
+288|Shuffle mood|Misturar este clima|Misturar este ambiente
+289|Recent|Recentes|
+290|View library|Ver biblioteca|
+291|Shuffle all my music|Misturar todas as minhas músicas|Misturar toda a minha música
+292|Analysing on your device:|Analisando no aparelho:|A analisar no dispositivo:
+293|Music analysed:|Músicas analisadas:|Música analisada:
+294|songs analysed|músicas analisadas|
+295|couldn’t be analysed|sem análise|por analisar
+296|Analyse|Analisar|
+297|Favourites|Favoritas|
+298|Played|Ouvidas|
+299|Artist|Artista|
+300|Filter library|Filtrar biblioteca|
+301|Sort by|Ordenar por|
+302|In “Played” and “Most played” the order follows your history.|Em “Ouvidas” e “Mais tocadas”, a ordem vem do seu histórico.|Em “Ouvidas” e “Mais ouvidas”, a ordem segue o seu histórico.
+303|Done|Pronto|Concluído
+304|Selected|Selecionado|
+305|No system library permission. Showing the folders and files you authorised yourself.|Sem permissão para a biblioteca do sistema. Mostrando as pastas e arquivos que você autorizou.|Sem permissão para a biblioteca do sistema. São apresentadas as pastas e os ficheiros que autorizou.
+306|Search songs or artists…|Buscar músicas ou artistas…|Pesquisar músicas ou artistas…
+307|Clear search|Limpar busca|Limpar pesquisa
+308|Your library|Sua biblioteca|A sua biblioteca
+311|Filters and sorting|Filtros e ordem|Filtros e ordenação
+312|Shuffle play|Tocar no aleatório|Reprodução aleatória
+313|No results for “§”|Nenhum resultado para “§”|Sem resultados para “§”
+314|You don’t have any liked songs yet.|Você ainda não tem músicas favoritas.|Ainda não tem músicas favoritas.
+315|You haven’t listened to any songs yet.|Você ainda não ouviu nenhuma música.|Ainda não ouviu nenhuma música.
+316|No listening stats yet.|Ainda não há estatísticas de reprodução.|
+317|There are no songs to show yet.|Ainda não há músicas para mostrar.|Ainda não há músicas para apresentar.
+318|Lyrics imported (§) and saved.|Letra importada (§) e salva.|Letra importada (§) e guardada.
+319|Couldn’t import the lyrics file.|Não foi possível importar o arquivo de letra.|Não foi possível importar o ficheiro de letra.
+320|Couldn’t read the lyrics file. Make sure it’s a supported text or lyrics file.|Não foi possível ler o arquivo. Confira se é um arquivo de texto ou de letra compatível.|Não foi possível ler o ficheiro. Confirme que é um ficheiro de texto ou de letra suportado.
+321|Couldn’t load this song’s lyrics.|Não foi possível carregar a letra desta música.|
+322|The lyrics file contains data that couldn’t be read.|O arquivo de letra tem dados que não puderam ser interpretados.|O ficheiro de letra contém dados que não foi possível interpretar.
+323|Couldn’t arrange the lyric lines.|Não foi possível organizar as linhas da letra.|
+324|Lyrics|Letra|
+325|More lyrics options|Mais opções de letra|
+326|Import lyrics|Importar letra|
+327|Lyrics settings|Configurar letra|Definições de letra
+328|Play a song to see its lyrics.|Toque uma música para ver a letra.|Reproduza uma música para ver a letra.
+329|Lyrics imported or edited by you|Letra importada ou editada por você|Letra importada ou editada por si
+330|Lyrics embedded in the audio file|Letra incorporada no arquivo de áudio|Letra incorporada no ficheiro de áudio
+331|Lyrics file next to the song|Arquivo de letra junto da música|Ficheiro de letra junto da música
+332|No lyrics yet|Ainda sem letra|
+333|The lyrics are over the 2 MB limit; shorten the text before saving.|A letra passa do limite de 2 MB; reduza o texto antes de salvar.|A letra excede o limite de 2 MB; reduza o texto antes de guardar.
+334|Lyrics saved for this song.|Letra salva para esta música.|Letra guardada para esta música.
+335|There are no lyrics for this song yet|Ainda não há letra para esta música|
+336|Open ⋮ to import an .lrc or .srt file, or type them in.|Abra ⋮ para importar um arquivo .lrc ou .srt, ou escreva a letra.|Abra ⋮ para importar um ficheiro .lrc ou .srt, ou escreva a letra.
+337|Restore original lyrics|Restaurar letra original|Repor letra original
+338|Imported or edited lyrics for this song will be discarded, and the embedded or linked file lyrics will return, if any.|A letra importada ou editada desta música será descartada e volta a do arquivo, se existir.|A letra importada ou editada desta música será eliminada e regressa a do ficheiro, se existir.
+339|Couldn’t restore the lyrics.|Não foi possível restaurar a letra.|Não foi possível repor a letra.
+340|Your changes were removed; this song has no original lyrics.|Suas mudanças foram removidas; esta música não tem letra original.|As suas alterações foram removidas; esta música não tem letra original.
+341|Original lyrics restored.|Letra original restaurada.|Letra original reposta.
+342|Restore|Restaurar|Repor
+343|Edit lyrics|Editar letra|
+344|The [mm:ss.xx] timestamps keep the sync: don’t delete them if you want to keep it.|Os tempos [mm:ss.xx] mantêm a sincronia: não apague se quiser conservá-la.|Os tempos [mm:ss.xx] mantêm a sincronização: não os apague se a quiser manter.
+345|For two voices use {L} and {R}. Changes only affect this song.|Para duas vozes, use {L} e {R}. As mudanças valem só para esta música.|Para duas vozes, utilize {L} e {R}. As alterações só afetam esta música.
+346|Change the look (font, size, spacing…) in ⋮ → Lyrics settings.|O visual (fonte, tamanho, espaçamento…) se muda em ⋮ → Configurar letra.|O aspeto (tipo de letra, tamanho, espaçamento…) altera-se em ⋮ → Definições de letra.
+347|[00:12.00] Your lyrics here|[00:12.00] Sua letra aqui|[00:12.00] A sua letra aqui
+348|Save|Salvar|Guardar
+349|All the lyrics options in one place.|Todas as opções de letra em um só lugar.|Todas as opções de letra num só lugar.
+350|Pulsar|Pulsar|
+351|Serif|Serifa|
+352|Mono|Mono|
+353|Script|Cursiva|
+354|Custom|Própria|Personalizado
+355|Font|Fonte|Tipo de letra
+356|Size|Tamanho|
+357|Small|Pequeno|
+358|Medium|Médio|
+359|Large|Grande|
+360|Spacing|Espaçamento|
+361|Compact|Compacto|
+362|Roomy|Amplo|
+363|Display|Exibição|Apresentação
+364|Mode|Modo|
+365|Synced|Sincronizada|
+366|Plain text|Texto simples|
+367|Auto-scroll|Rolagem automática|Deslocamento automático
+368|The line being sung stays near the top, hands-free.|A linha que está tocando fica no alto sem você tocar na tela.|A linha em reprodução mantém-se no topo sem tocar no ecrã.
+369|Dim other lines|Esmaecer as outras linhas|Atenuar as outras linhas
+370|Lowers the opacity of lines that aren’t playing.|Reduz a opacidade das linhas que não estão tocando.|Reduz a opacidade das linhas que não estão a tocar.
+371|Side-by-side duets|Duetos dos dois lados|
+372|Splits the voices: lead on the left, featured on the right.|Separa as vozes: a principal à esquerda e a convidada à direita.|
+373|Background and screen|Fundo e tela|Fundo e ecrã
+374|Lyrics background|Fundo da letra|
+375|Theme|Do tema|
+376|Blurred cover|Capa desfocada|
+377|Keep screen on|Manter a tela ligada|Manter o ecrã ligado
+378|Stops the screen turning off while you read the lyrics.|Impede que a tela apague enquanto você vê a letra.|Impede que o ecrã se apague enquanto vê a letra.
+379|Sync|Sincronia|Sincronização
+380|Offset for the current song: §.|Ajuste de tempo da música atual: §.|Desfasamento da música atual: §.
+381|Play a song to adjust its offset.|Toque uma música para ajustar o tempo.|Reproduza uma música para ajustar o desfasamento.
+382|Delay lyrics|Atrasar a letra|
+383|Lyrics offset|Ajuste de tempo da letra|Desfasamento da letra
+384|Advance lyrics|Adiantar a letra|
+385|Reset offset|Zerar ajuste|Repor desfasamento
+386|Custom font|Fonte personalizada|Tipo de letra personalizado
+387|Import a TTF or OTF font. It’s copied to Pulsar RM’s private storage and shows up as “Custom”.|Importe uma fonte TTF ou OTF. Ela é copiada para o armazenamento privado do Pulsar RM e aparece como “Própria”.|Importe um tipo de letra TTF ou OTF. É copiado para o armazenamento privado do Pulsar RM e aparece como “Personalizado”.
+388|No custom font imported.|Nenhuma fonte personalizada importada.|Não há nenhum tipo de letra personalizado importado.
+389|Import font|Importar fonte|Importar tipo de letra
+390|FLAC · lossless|FLAC · sem perdas|
+391|AAC / M4A|AAC / M4A|
+392|Opus|Opus|
+393|Various formats|Vários formatos|
+394|Play shuffled|Tocar no aleatório|Reproduzir em modo aleatório
+395|Close player|Fechar player|Fechar leitor
+396|Edit info, Canvas and cover|Editar informações, Canvas e capa|
+397|Go to album|Ir para o álbum|
+398|Shuffle on|Aleatório ativado|
+399|Shuffle off|Aleatório desativado|
+400|Previous|Anterior|
+401|Repeat song|Repetir música|
+402|Repeat collection|Repetir coleção|
+403|Repeat off|Repetição desativada|
+404|Lyrics|Letra|
+405|Couldn’t open that image. The current background is kept.|Não foi possível abrir essa imagem. O fundo atual foi mantido.|Não foi possível abrir essa imagem. Mantém-se o fundo atual.
+406|Player background|Fundo do player|Fundo do leitor
+407|Use an image or video from your phone as the player background.|Use uma imagem ou um vídeo do celular como fundo do player.|Utilize uma imagem ou um vídeo do telemóvel como fundo do leitor.
+410|deleted or permission was lost. The default background is used for now. Choose another file or remove this background.|apagado ou sem permissão. Por enquanto vale o fundo padrão. Escolha outro arquivo ou remova este fundo.|eliminado ou já não há permissão. Entretanto é usado o fundo predefinido. Escolha outro ficheiro ou remova este fundo.
+412|Default background: the song’s blurred cover.|Fundo padrão: capa desfocada da música.|Fundo predefinido: capa desfocada da música.
+413|Opacity|Opacidade|
+414|Blur|Desfoque|
+415|Blurs the background only. Not applied when visual effects are off.|Desfoca só o fundo. Não se aplica com os efeitos visuais desativados.|
+416|Strength|Intensidade|
+417|Fit|Ajuste|
+418|Fill|Preencher|
+419|Fill covers the whole screen and crops the extra edges without distorting.|Preencher cobre a tela toda e corta as sobras sem distorcer.|Preencher ocupa todo o ecrã e corta o que sobra sem distorcer.
+420|Change image|Trocar imagem|Alterar imagem
+421|Choose image|Escolher imagem|
+422|Change video|Trocar vídeo|Alterar vídeo
+423|Choose video|Escolher vídeo|
+424|Background removed.|Fundo removido.|
+425|Remove background|Remover fundo|
+426|Default background restored.|Fundo padrão restaurado.|Fundo predefinido reposto.
+427|Restore default|Restaurar padrão|Repor predefinição
+428|Videos always loop without sound. In the player they only move while music plays and the app is|Os vídeos sempre rodam em loop e sem som. No player, só se movem com música tocando e o app|Os vídeos passam sempre em ciclo e sem som. No leitor, só se movem com música a tocar e a aplicação
+429|on screen; this preview moves even in silence. If the song has its own Canvas, the Canvas takes priority.|na tela; esta prévia se move mesmo sem som. Se a música tiver Canvas próprio, o Canvas tem prioridade.|no ecrã; esta pré-visualização move-se mesmo sem som. Se a música tiver Canvas próprio, o Canvas tem prioridade.
+430|Player background preview|Prévia do fundo do player|Pré-visualização do fundo do leitor
+431|Edit song info|Editar informações da música|
+432|Repeat|Repetir|
+433|Your playlists|Suas playlists|As suas listas
+434|New playlist|Nova playlist|Nova lista
+435|Playlist name|Nome da playlist|Nome da lista
+436|Edit and arrange playlist|Editar e organizar a playlist|Editar e organizar a lista
+437|Add songs|Adicionar músicas|
+438|Remove from playlist|Remover da playlist|Remover da lista
+439|Drag to reorder|Arraste para ordenar|Arrastar para ordenar
+440|Edit playlist|Editar playlist|Editar lista
+441|Reorder and remove songs|Organizar e remover músicas|
+442|Rename|Mudar o nome|Mudar o nome
+443|Change cover|Trocar a capa|Alterar a capa
+444|Use the default cover|Usar a capa padrão|Usar a capa predefinida
+445|Delete playlist|Excluir playlist|Eliminar lista
+446|Close|Fechar|
+447|Delete this playlist?|Excluir a playlist?|Eliminar a lista?
+448|The songs and their files aren’t deleted.|As músicas e os arquivos não são apagados.|As músicas e os ficheiros não são eliminados.
+449|Delete|Excluir|Eliminar
+450|Couldn’t open that image. Choose another.|Não foi possível abrir essa imagem. Escolha outra.|
+451|Frame cover|Enquadrar capa|
+452|Pinch to zoom and drag to position.|Use dois dedos para ampliar e arraste para posicionar.|Aproxime ou afaste dois dedos para ampliar e arraste para posicionar.
+453|Add (§)|Adicionar (§)|
+454|Search songs|Buscar músicas|Pesquisar músicas
+455|There are no songs to add.|Não há músicas para adicionar.|
+456|§ songs · § min left|§ músicas · faltam § min|
+457|Repeat one|Repetir uma|
+458|Repeat queue|Repetir fila|
+459|Don’t repeat|Não repetir|
+460|NOW PLAYING|TOCANDO AGORA|A REPRODUZIR
+461|UP NEXT  §|A SEGUIR  §|
+462|No more songs waiting. When it ends, the queue starts again.|Não há mais músicas na espera. Ao terminar, a fila recomeça.|Não há mais músicas pendentes. No fim, a fila recomeça.
+463|No more songs waiting.|Não há mais músicas na espera.|Não há mais músicas pendentes.
+464|Remove from queue|Remover da fila|
+465|ALREADY PLAYED  §|JÁ TOCARAM  §|JÁ REPRODUZIDAS  §
+466|Recently played|Tocada há pouco|Ouvida recentemente
+467|Recently added|Adicionada há pouco|Adicionada recentemente
+468|Your top artist|Artista que você mais ouve|Artista que mais ouve
+469|Your top album|Álbum que você mais ouve|Álbum que mais ouve
+470|Hear it again|Ouça de novo|Volte a ouvir
+471|Something new for you|Para descobrir|Por descobrir
+472|Your playlist|Sua playlist|A sua lista
+473|Open|Abrir|
+474|SEASONAL SECRET|SEGREDO DE TEMPORADA|
+475|Seasonal news|Novidades da temporada|
+476|You found the little hat’s secret.|Você encontrou o segredo do gorrinho.|Encontrou o segredo do gorro.
+477|Pulsar RM dresses up for winter and brings new ways to personalise.|O Pulsar RM se veste de inverno e traz novidades de personalização.|O Pulsar RM veste-se de inverno e traz novidades de personalização.
+478|Open Settings to see the options and make the app more yours.|Abra Configurações para ver as opções e deixar o app com a sua cara.|Abra as Definições para ver as opções e tornar a aplicação mais sua.
+479|Your own image or video behind the music.|Uma imagem ou um vídeo seu atrás da música.|
+480|Colours your way|Cores do seu jeito|Cores à sua maneira
+481|Seven colour themes with Light, Dark and AMOLED.|Sete temas de cor com Claro, Escuro e AMOLED.|
+482|Motion to suit you|Movimento na sua medida|Movimento à sua medida
+483|Adjust animations and visual effects.|Ajuste animações e efeitos visuais.|
+484|Explore in Settings|Explorar em Configurações|Explorar nas Definições
+485|Personalisation|Personalização|
+486|Appearance and lyrics|Aparência e letra|Aspeto e letra
+487|Choose the full player design|Escolha o visual do player completo|Escolha o design do leitor completo
+488|Playback|Reprodução|
+489|Between songs and sleep timer|Entre músicas e timer|Entre músicas e temporizador
+490|Performance and screen|Desempenho e tela|Desempenho e ecrã
+491|Transitions, animations and effects|Transições, animações e efeitos|
+492|Audio|Áudio|
+493|Equaliser and sound|Equalizador e som|
+494|Music library|Biblioteca de músicas|Biblioteca de música
+495|Your music and library updates|Suas músicas e atualização da biblioteca|A sua música e atualização da biblioteca
+496|About|Sobre|Acerca de
+497|Pulsar RM version and information|Versão e informações do Pulsar RM|
+498|Each group has its own options.|Cada grupo tem as próprias opções.|Cada grupo tem as suas opções.
+499|Open §|Abrir §|
+500|PulsarRM+ · your settings are saved on this device.|PulsarRM+ · suas configurações ficam neste aparelho.|PulsarRM+ · as suas definições ficam neste dispositivo.
+501|Pulsar RM appearance, lyrics and experiences.|Aparência, letra e experiências do Pulsar RM.|Aspeto, letra e experiências do Pulsar RM.
+502|Appearance|Aparência|Aspeto
+503|App mode, seven colour themes and mini-player style.|Modo do app, sete temas de cor e estilo do mini player.|Modo da aplicação, sete temas de cor e estilo do minileitor.
+504|Fonts, size, sync, duets and display.|Fontes, tamanho, sincronia, duetos e exibição.|Tipos de letra, tamanho, sincronização, duetos e apresentação.
+505|Completely transforms the app’s look. Available: Vinyl.|Transforma por completo o visual do app. Disponível: Vinil.|Transforma por completo o aspeto da aplicação. Disponível: Vinil.
+506|Open|Abrir|
+507|Personalise Pulsar RM’s mode and colour.|Personalize o modo e a cor do Pulsar RM.|
+508|App mode|Modo do app|Modo da aplicação
+509|Choose light, dark or AMOLED.|Escolha entre claro, escuro e AMOLED.|
+510|Light|Claro|
+511|Dark|Escuro|
+512|Colour theme|Tema de cor|
+513|Tap a preview to apply it.|Toque em uma prévia para aplicar.|Toque numa pré-visualização para aplicar.
+514|Mini-player|Mini player|Minileitor
+515|Material You is understated; Glassy is translucent.|Material You é discreto; Glassy é translúcido.|
+516|Style|Estilo|
+517|Material You|Material You|
+518|Glassy|Glassy|
+519|Cover colours|Cores da capa|
+520|Use the colours of the current song’s cover.|Use as cores da capa da música que está tocando.|Utilize as cores da capa da música em reprodução.
+521|Dynamic cover colours|Cores dinâmicas da capa|
+522|Applies the cover colour across the app.|Aplica a cor da capa em todo o app.|Aplica a cor da capa em toda a aplicação.
+523|Low|Baixa|
+524|Medium|Média|
+525|Strong|Forte|
+526|The higher it is, the more the colour shows. AMOLED keeps a black background. In the large player the background pulses with the bass (no microphone) when animations are full.|Quanto mais alta, mais a cor aparece. AMOLED mantém o fundo preto. No player grande, o fundo pulsa com os graves (sem usar o microfone) com as animações completas.|Quanto mais alta, mais se nota a cor. O AMOLED mantém o fundo preto. No leitor grande, o fundo pulsa com os graves (sem usar o microfone) com as animações completas.
+527|Choose the player design and background. Canvas and animated covers are edited from the player.|Escolha o visual e o fundo do player. Canvas e capas animadas são editados no player.|Escolha o design e o fundo do leitor. O Canvas e as capas animadas editam-se no leitor.
+528|Full player style|Estilo do player completo|Estilo do leitor completo
+529|Applies instantly.|Vale na hora.|Aplica-se de imediato.
+530|Native|Nativo|
+531|Modern, with tiled controls.|Moderno, com controles em blocos.|Moderno, com controlos em mosaico.
+532|Original|Original|
+533|Pulsar RM’s classic design.|O visual clássico do Pulsar RM.|O design clássico do Pulsar RM.
+534|Use|Usar|
+535|Off|Desativado|
+536|5 min|5 min|
+537|10 min|10 min|
+538|15 min|15 min|
+539|30 min|30 min|
+540|45 min|45 min|
+541|1 hour|1 hora|
+542|90 min|90 min|
+543|Gapless flow and sleep timer.|Continuidade entre músicas e desligamento automático.|Continuidade entre músicas e paragem automática.
+544|Background playback|Em segundo plano|
+545|Music keeps playing when you switch apps or turn the screen off. Some phones close it to save battery.|A música continua ao trocar de app ou apagar a tela. Alguns celulares fecham o app para economizar bateria.|A música continua ao mudar de aplicação ou desligar o ecrã. Alguns telemóveis fecham-na para poupar bateria.
+546|Open battery optimisation settings|Abrir configurações de otimização de bateria|Abrir definições de otimização da bateria
+547|If a game takes exclusive audio, Android pauses the music; PulsarRM+ respects that.|Se um jogo pedir o áudio só para ele, o Android pausa a música; o PulsarRM+ respeita isso.|Se um jogo pedir o áudio em exclusivo, o Android coloca a música em pausa; o PulsarRM+ respeita essa decisão.
+548|Mixing and transitions|Mixagem e transições|Mistura e transições
+549|How songs flow into each other.|Como as músicas se encadeiam.|Como as músicas se ligam.
+550|Gapless playback|Reprodução contínua|
+551|Joins songs with no pauses or silences.|Emenda as músicas sem pausas nem silêncios.|Liga as músicas sem pausas nem silêncios.
+552|Crossfade|Crossfade|
+553|Blends the end of one song into the start of the next.|Mistura o fim de uma música com o começo da próxima.|Mistura o fim de uma música com o início da seguinte.
+554|Crossfade length|Duração do crossfade|
+555|Sleep timer|Timer|Temporizador
+556|Gently lowers the volume and stops the music.|Abaixa o volume aos poucos e para a música no fim.|Baixa o volume aos poucos e para a música no final.
+557|On · time left:|Ativo · faltam|
+558|On · stops when this song ends.|Ativo · para quando esta música terminar.|
+559|No timer running.|Nenhum timer ativo.|Sem temporizador ativo.
+560|Stop after|Parar depois de|Parar após
+561|Custom minutes (1–480)|Minutos personalizados (1–480)|
+562|Start timer|Iniciar timer|Iniciar temporizador
+563|End of song|Ao terminar a música|No fim da música
+564|+5 minutes|+5 minutos|
+565|5 minutes|5 minutos|
+566|Cancel timer|Cancelar timer|Cancelar temporizador
+567|Automatic|Automático|
+568|§ Hz|§ Hz|
+569|Adjust smoothness, screen and visual effects.|Ajuste a fluidez, a tela e os efeitos visuais.|Ajuste a fluidez, o ecrã e os efeitos visuais.
+570|Refresh rate|Frequência da tela|Frequência do ecrã
+571|Choose how smooth the screen feels. Automatic lets the system decide.|Escolha a fluidez da tela. Automático deixa o sistema decidir.|Escolha a fluidez do ecrã. Automático deixa o sistema decidir.
+572|Refresh rate|Taxa de atualização|
+573|Your screen offers no other rates. Automatic mode is used.|Sua tela não tem outras frequências. O modo automático é usado.|O seu ecrã não disponibiliza outras frequências. É usado o modo automático.
+575|Full screen in the player|Tela cheia no player|Ecrã inteiro no leitor
+576|Hides the status bar in the large player.|Esconde a barra de status no player grande.|Oculta a barra de estado no leitor grande.
+577|App transitions|Transições do app|Transições da aplicação
+578|Controls screen, player and song-change animations.|Controla as animações de telas, do player e da troca de músicas.|Controla as animações dos ecrãs, do leitor e da mudança de música.
+579|Animation level|Nível de animações|
+580|Full|Completas|
+581|Reduced|Reduzidas|
+582|Off|Desativadas|
+583|Full animations.|Animações completas.|
+584|Short, subtle animations.|Animações breves e discretas.|
+585|Screens change without animation.|As telas mudam sem animação.|Os ecrãs mudam sem animações.
+586|Visual effects|Efeitos visuais|
+587|Gradients and effects|Degradês e efeitos|Gradientes e efeitos
+588|Turns on gradients and visual effects.|Ativa degradês e efeitos visuais.|Ativa gradientes e efeitos visuais.
+589|Equaliser, expansion and sound settings.|Equalizador, expansão e ajustes de som.|
+590|Shape bass, mids and highs to your taste.|Ajuste graves, médios e agudos do seu jeito.|Ajuste os graves, médios e agudos ao seu gosto.
+591|Open equaliser|Abrir equalizador|
+592|Audio protection|Proteção de áudio|
+593|Prevents distortion when the sound hits the maximum.|Evita distorção quando o som chega ao máximo.|
+594|Peak limiter|Limitador de picos|
+595|Softens the loudest peaks. It doesn’t replace careful volume use.|Suaviza os picos mais fortes. Não substitui o cuidado com o volume.|
+596|Speaker Expansion|Expansão de alto-falante|Expansão de altifalante
+597|More width and space for all your music on your phone’s speakers.|Mais amplitude e espaço em toda a música nos alto-falantes do celular.|Mais amplitude e espaço em toda a música nos altifalantes do telemóvel.
+598|Opens up the whole mix — instruments, percussion, ambience and voices — without boosting vocals.|Abre a mixagem toda — instrumentos, percussão, ambiência e vozes — sem aumentar as vozes.|Abre toda a mistura — instrumentos, percussão, ambiente e vozes — sem realçar as vozes.
+599|Strength · §%|Intensidade · §%|
+600|Reset to 60%|Voltar para 60%|Repor 60%
+601|When to apply|Quando aplicar|
+602|Speaker only|Só no alto-falante|Só no altifalante
+603|Always|Sempre|
+604|Applied on any output. It’s designed for the phone speaker.|Vale para qualquer saída. Foi pensado para o alto-falante do celular.|Aplica-se a qualquer saída. Foi pensado para o altifalante do telemóvel.
+605|Phone speaker detected: effect on.|Alto-falante do celular detectado: efeito ativo.|Altifalante do telemóvel detetado: efeito ativo.
+606|You’re using headphones or another output: the effect is paused.|Você está usando fones ou outra saída: o efeito está em pausa.|Está a utilizar auscultadores ou outra saída: o efeito está em pausa.
+607|Couldn’t detect the output. Choose “Always” to apply it manually.|Não foi possível detectar a saída. Escolha “Sempre” para aplicar manualmente.|Não foi possível detetar a saída. Escolha “Sempre” para aplicar manualmente.
+608|It works on the difference between left and right: with a single speaker or mono output you won’t notice it, and two speakers this close will never give true surround.|Atua na diferença entre esquerda e direita: com um só alto-falante ou saída mono não dá para perceber, e dois alto-falantes tão próximos nunca darão som surround de verdade.|Atua na diferença entre esquerda e direita: com um só altifalante ou saída mono não se nota, e dois altifalantes tão próximos nunca darão um som envolvente real.
+609|Stereo Expansion|Expansão estéreo|
+610|Widens your music’s space and sense of ambience.|Amplia o espaço e a sensação de ambiente da sua música.|
+611|Not applied while Mono audio is on.|Não se aplica com o Áudio mono ativado.|
+612|More noticeable with headphones.|Dá para perceber mais com fones de ouvido.|Nota-se mais com auscultadores.
+613|Strength · §%|Intensidade · §%|
+614|Reset to 50%|Voltar para 50%|Repor 50%
+615|Side gain|Ganho lateral|
+616|Link channels|Vincular canais|Associar canais
+617|Left and right adjust together.|Esquerdo e direito são ajustados juntos.|O esquerdo e o direito ajustam-se em conjunto.
+618|Left channel|Canal esquerdo|
+619|Right channel|Canal direito|
+621|Reset values|Redefinir valores|Repor valores
+622|You won’t notice it on a mono speaker: the effect works on the difference between left and right.|Em um alto-falante mono não dá para perceber: o efeito atua na diferença entre esquerda e direita.|Num altifalante mono não se nota: o efeito atua na diferença entre esquerda e direita.
+623|Channels|Canais|
+624|Mono merges both channels; balance moves the sound to one side.|Mono junta os dois canais; o balanço leva o som para um lado.|Mono junta os dois canais; o balanço desloca o som para um lado.
+625|Mono audio|Áudio mono|
+626|Merges left and right into a single channel.|Junta esquerda e direita em um só canal.|Junta a esquerda e a direita num só canal.
+627|Left / right balance|Balanço esquerda / direita|
+628|Balance is kept, but not applied while Mono audio is on.|O balanço fica salvo, mas não se aplica com o Áudio mono ativo.|O balanço mantém-se, mas não se aplica com o Áudio mono ativo.
+629|Left|Esquerda|
+630|L §%|Esq. §%|
+631|R §%|Dir. §%|
+632|Centre|Centro|
+633|Right|Direita|
+634|Summary|Resumo|
+635|Some special formats don’t support these effects.|Alguns formatos especiais não aceitam estes efeitos.|Alguns formatos especiais não suportam estes efeitos.
+641|Balance: §%|Balanço: §%|
+642|Music folder|Pasta de músicas|Pasta de música
+643|Folder authorised: §. Reading songs…|Pasta autorizada: §. Lendo as músicas…|Pasta autorizada: §. A ler as músicas…
+644|Android didn’t allow keeping permission for this folder.|O Android não permitiu manter a permissão desta pasta.|
+645|§ file(s) imported. Updating library…|§ arquivo(s) importado(s). Atualizando a biblioteca…|§ ficheiro(s) importado(s). A atualizar a biblioteca…
+646|Couldn’t keep permission for those files. Select them again with the Android picker.|Não foi possível manter a permissão desses arquivos. Selecione de novo no seletor do Android.|Não foi possível manter a permissão desses ficheiros. Selecione-os novamente no seletor do Android.
+647|Clear library|Limpar biblioteca|
+648|§ songs will be hidden in Pulsar RM and the queue emptied. The original files stay on your phone.|§ músicas serão ocultadas no Pulsar RM e a fila esvaziada. Os arquivos originais ficam no celular.|§ músicas serão ocultadas no Pulsar RM e a fila esvaziada. Os ficheiros originais mantêm-se no telemóvel.
+649|Library cleared. The original files are still on your device.|Biblioteca limpa. Os arquivos originais continuam no aparelho.|Biblioteca limpa. Os ficheiros originais continuam no dispositivo.
+650|Control which folders and local files appear in Pulsar RM.|Controle quais pastas e arquivos aparecem no Pulsar RM.|Controle que pastas e ficheiros aparecem no Pulsar RM.
+651|Device library|Biblioteca do aparelho|Biblioteca do dispositivo
+652|Pulsar RM shows the music on your phone and any folders or files you add.|O Pulsar RM mostra as músicas do celular e as pastas ou arquivos que você adicionar.|O Pulsar RM apresenta a música do telemóvel e as pastas ou ficheiros que adicionar.
+653|Updating music sources…|Atualizando as fontes de música…|A atualizar as fontes de música…
+654|No permission to read the music on your phone. Folders and files you added are still available.|Sem permissão para ler as músicas do celular. As pastas e arquivos adicionados continuam disponíveis.|Sem permissão para ler a música do telemóvel. As pastas e os ficheiros adicionados continuam disponíveis.
+655|§ songs visible in the library.|§ músicas visíveis na biblioteca.|
+656|Updating…|Atualizando…|A atualizar…
+657|Find Your Mood · on-device analysis|Encontre seu clima · análise local|Encontre o seu ambiente · análise local
+658|Pulsar RM analyses your music on your phone to estimate rhythm and mood. Nothing is uploaded and no external services are used.|O Pulsar RM analisa suas músicas no celular para estimar ritmo e clima. Nada é enviado nem usa serviços externos.|O Pulsar RM analisa a sua música no telemóvel para estimar o ritmo e o ambiente. Nada é enviado nem são usados serviços externos.
+659|Analyse automatically|Analisar automaticamente|
+660|Works bit by bit while the app is open; pauses when you leave or in battery saver.|Analisa aos poucos com o app aberto; pausa ao sair ou na economia de bateria.|Analisa aos poucos com a aplicação aberta; fica em pausa ao sair ou na poupança de bateria.
+661|Analysing:|Analisando:|A analisar:
+662|couldn’t be analysed (damaged file or no access)|não puderam ser analisadas (arquivo danificado ou sem acesso)|não puderam ser analisadas (ficheiro danificado ou sem acesso)
+663|Analyse now|Analisar agora|
+664|Analyse again|Analisar de novo|Voltar a analisar
+665|BPM values are estimates. Moods only include songs that fit them.|Os BPM são estimados. Os climas só incluem músicas que combinam.|Os BPM são estimados. Os ambientes só incluem músicas que correspondem.
+666|Library filters|Filtros da biblioteca|
+667|They never delete or change your files.|Nunca apagam nem modificam seus arquivos.|Nunca eliminam nem alteram os seus ficheiros.
+668|Hide songs under 1 minute|Ocultar músicas com menos de 1 minuto|
+669|Hides short audio (ringtones, voice notes, effects).|Oculta áudios curtos (toques, mensagens de voz, efeitos).|Oculta áudios curtos (toques, notas de voz, efeitos).
+670|Use only the chosen folders|Usar só as pastas escolhidas|
+671|When on, the rest of the music on your phone isn’t included.|Ativado, o resto das músicas do celular não entra.|Quando ativado, a restante música do telemóvel não é incluída.
+672|Authorised folders|Pastas autorizadas|
+673|Choose folders with the Android picker. They’re remembered when you reopen the app.|Escolha pastas no seletor do Android. Elas são lembradas ao reabrir o app.|Escolha pastas no seletor do Android. São memorizadas ao voltar a abrir a aplicação.
+674|Add folder|Adicionar pasta|
+675|No extra folders authorised yet.|Ainda não há pastas adicionais autorizadas.|
+676|Authorised local folder|Pasta local autorizada|
+677|Folder removed. Its files weren’t deleted.|Pasta removida. Os arquivos não foram apagados.|Pasta removida. Os ficheiros não foram eliminados.
+678|Import files|Importar arquivos|Importar ficheiros
+679|Import audio files with the Android picker.|Importe arquivos de áudio no seletor do Android.|Importe ficheiros de áudio no seletor do Android.
+680|Removed or unavailable items|Itens removidos ou indisponíveis|Elementos removidos ou indisponíveis
+681|Removing from the library only hides items in Pulsar RM. Original files are never deleted here.|Remover da biblioteca só oculta no Pulsar RM. Os arquivos originais nunca são apagados aqui.|Remover da biblioteca apenas oculta no Pulsar RM. Os ficheiros originais nunca são eliminados aqui.
+682|Removed from library: § · Unavailable since last check: §|Removidas da biblioteca: § · Indisponíveis desde a última revisão: §|
+683|References to unavailable files were removed.|As referências a arquivos indisponíveis foram removidas.|As referências a ficheiros indisponíveis foram removidas.
+684|Remove unavailable|Remover indisponíveis|
+685|Hides every current song in Pulsar RM and empties the queue. Nothing is deleted from your device.|Oculta todas as músicas atuais no Pulsar RM e esvazia a fila. Nada é apagado do aparelho.|Oculta todas as músicas atuais no Pulsar RM e esvazia a fila. Nada é eliminado do dispositivo.
+686|Checks whether a stable release is published on GitHub.|Verifica se há uma versão estável publicada no GitHub.|
+687|Build information and diagnostic tools.|Informações desta versão e ferramentas de diagnóstico.|Informação desta compilação e ferramentas de diagnóstico.
+688|PulsarRM+|PulsarRM+|
+690|Your music stays on your device. The app icon is unchanged.|Suas músicas ficam no aparelho. O ícone do app continua o mesmo.|A sua música fica no dispositivo. O ícone da aplicação mantém-se.
+691|Device: § § · Android § (API §)|Dispositivo: § § · Android § (API §)|
+692|Check for updates|Buscar atualizações|Procurar atualizações
+693|Looks for new versions. The app never installs anything by itself.|Busca versões novas. O app não instala nada sozinho.|Procura novas versões. A aplicação não instala nada por si.
+694|Checking GitHub…|Consultando o GitHub…|A consultar o GitHub…
+695|A newer version is available: § (§).|Há uma versão mais nova: § (§).|Há uma versão mais recente: § (§).
+698|Couldn’t reach GitHub. Check your connection.|Não foi possível consultar o GitHub. Verifique a conexão.|Não foi possível consultar o GitHub. Verifique a ligação.
+699|Searching…|Buscando…|A procurar…
+700|Couldn’t open the link.|Não foi possível abrir o link.|Não foi possível abrir a ligação.
+701|Open release on GitHub|Abrir publicação no GitHub|
+702|Diagnostics|Diagnóstico|
+703|If the app closes unexpectedly, the last error is kept here so you can copy it.|Se o app fechar de repente, o último erro fica aqui para você copiar.|Se a aplicação fechar inesperadamente, o último erro fica aqui para o poder copiar.
+704|No unexpected closures recorded.|Nenhum fechamento inesperado registrado.|Não há fechos inesperados registados.
+705|Pulsar RM diagnostics|Diagnóstico do Pulsar RM|
+706|Diagnostics copied.|Diagnóstico copiado.|
+707|Copy|Copiar|
+708|Clear|Apagar|
+709|Ocean|Oceano|
+710|Sunset|Entardecer|Pôr do sol
+711|Forest|Floresta|
+712|Rose|Rosa|
+713|Gold|Dourado|
+714|“Cover” takes the colours of the current artwork; in the large player the background pulses with the bass.|“Capa” usa as cores da capa atual; no player grande o fundo pulsa com os graves.|“Capa” usa as cores da capa atual; no leitor grande o fundo pulsa com os graves.
+715|§ theme|Tema §|
+716|Edit info|Editar informações|
+717|No cover|Sem capa|
+718|Change cover|Trocar capa|Alterar capa
+719|Choose cover|Escolher capa|
+720|Remove cover|Remover capa|
+721|Song name|Nome da música|
+722|Album|Álbum|
+723|Changes are saved in PulsarRM+. The original audio file isn’t modified.|As mudanças ficam salvas no PulsarRM+. O arquivo de áudio original não muda.|As alterações ficam guardadas no PulsarRM+. O ficheiro de áudio original não é modificado.
+724|Saving…|Salvando…|A guardar…
+725|Canvas and animated cover|Canvas e capa animada|
+726|Short, silent looping videos, stored only on your phone. Common formats are supported|Vídeos curtos em loop e sem som, salvos só no seu celular. Aceita os formatos comuns|Vídeos curtos em ciclo e sem som, guardados só no seu telemóvel. Aceita os formatos habituais
+727|(up to 200 MB). GIF and animated WebP aren’t supported.|(até 200 MB). Não aceita GIF nem WebP animado.|(até 200 MB). Não suporta GIF nem WebP animado.
+728|Portrait video instead of the cover; tap it to view full screen.|Vídeo vertical no lugar da capa; toque para ver em tela cheia.|Vídeo vertical em vez da capa; toque para o ver em ecrã inteiro.
+729|Short looping video instead of the cover.|Vídeo curto em loop no lugar da capa.|Vídeo curto em ciclo em vez da capa.
+730|No video for this song|Sem vídeo para esta música|
+731|Saved, but this device can’t play it|Salvo, mas este aparelho não consegue reproduzir|Guardado, mas este dispositivo não o consegue reproduzir
+732|Saved (§ KB) · hidden on this song|Salvo (§ KB) · oculto nesta música|Guardado (§ KB) · oculto nesta música
+733|Saved (§ KB)|Salvo (§ KB)|Guardado (§ KB)
+734|Change|Trocar|Alterar
+735|Add|Adicionar|
+736|Canvas removed. This song shows its cover again.|Canvas removido. Esta música volta a mostrar a capa.|
+737|Animated cover removed. The static cover is used.|Capa animada removida. A capa estática é usada.|
+738|Couldn’t delete the § file. Try again.|Não foi possível apagar o arquivo de §. Tente de novo.|Não foi possível eliminar o ficheiro de §. Tente novamente.
+739|Switch to portrait mode|Mudar para o modo vertical|
+740|Switch to landscape mode|Mudar para o modo horizontal|
+741|More turntable options|Mais opções do toca-discos|Mais opções do gira-discos
+742|§ rpm|§ rpm|
+743|Only the record animation changes: the audio isn’t touched.|Só muda a animação do disco: o áudio não é alterado.|

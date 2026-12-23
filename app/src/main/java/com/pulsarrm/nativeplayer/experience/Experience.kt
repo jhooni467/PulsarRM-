@@ -17,7 +17,7 @@ data class ExperienceDefinition(
 
 /** Catálogo de experiencias DISPONIBLES (implementadas). Hoy solo existe Vinyl. */
 object ExperienceCatalog {
-    val all: List<ExperienceDefinition> = listOf(VinylExperience.definition)
+    val all: List<ExperienceDefinition> get() = listOf(VinylExperience.definition)
 
     fun byId(id: String?): ExperienceDefinition? = all.firstOrNull { it.id == id }
 }

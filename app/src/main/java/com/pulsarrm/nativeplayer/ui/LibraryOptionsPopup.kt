@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -29,14 +30,14 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.SortByAlpha
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SortByAlpha
+import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,17 +60,17 @@ import androidx.compose.ui.window.DialogProperties
 
 private data class LibraryOption(val value: Int, val label: String, val icon: ImageVector)
 
-private val FILTER_OPTIONS = listOf(
-    LibraryOption(0, "Todas", Icons.Default.LibraryMusic),
-    LibraryOption(1, "Favoritas", Icons.Default.Favorite),
-    LibraryOption(2, "Escuchadas", Icons.Default.History),
-    LibraryOption(3, "Más escuchadas", Icons.Default.TrendingUp)
+private val FILTER_OPTIONS get() = listOf(
+    LibraryOption(0, tr("Todas"), Icons.Rounded.LibraryMusic),
+    LibraryOption(1, tr("Favoritas"), Icons.Rounded.Favorite),
+    LibraryOption(2, tr("Escuchadas"), Icons.Rounded.History),
+    LibraryOption(3, tr("Más escuchadas"), Icons.Rounded.TrendingUp)
 )
 
-private val SORT_OPTIONS = listOf(
-    LibraryOption(0, "Título", Icons.Default.SortByAlpha),
-    LibraryOption(1, "Artista", Icons.Default.Person),
-    LibraryOption(2, "Añadidas", Icons.Default.Schedule)
+private val SORT_OPTIONS get() = listOf(
+    LibraryOption(0, tr("Título"), Icons.Rounded.SortByAlpha),
+    LibraryOption(1, tr("Artista"), Icons.Rounded.Person),
+    LibraryOption(2, tr("Añadidas"), Icons.Rounded.Schedule)
 )
 
 /**
@@ -136,7 +137,7 @@ fun LibraryOptionsPopup(
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 12.dp, vertical = 14.dp)
                     ) {
-                        SectionLabel("Filtrar biblioteca")
+                        SectionLabel(tr("Filtrar biblioteca"))
                         FILTER_OPTIONS.forEach { option ->
                             OptionRow(option, selected = filter == option.value, enabled = true) {
                                 onFilterChange(option.value)
@@ -145,7 +146,7 @@ fun LibraryOptionsPopup(
                         Spacer(Modifier.height(8.dp))
                         HorizontalDivider(color = scheme.outline.copy(alpha = 0.2f), modifier = Modifier.padding(horizontal = 8.dp))
                         Spacer(Modifier.height(8.dp))
-                        SectionLabel("Ordenar por")
+                        SectionLabel(tr("Ordenar por"))
                         SORT_OPTIONS.forEach { option ->
                             OptionRow(option, selected = sortEnabled && sort == option.value, enabled = sortEnabled) {
                                 onSortChange(option.value)
@@ -153,14 +154,14 @@ fun LibraryOptionsPopup(
                         }
                         if (!sortEnabled) {
                             Text(
-                                "En «Escuchadas» y «Más escuchadas» el orden lo marca tu historial.",
+                                tr("En «Escuchadas» y «Más escuchadas» el orden lo marca tu historial."),
                                 fontSize = 11.sp,
                                 color = scheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                             )
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { visibility.targetState = false }) { Text("Listo") }
+                            TextButton(onClick = { visibility.targetState = false }) { Text(tr("Listo")) }
                         }
                     }
                 }
@@ -206,7 +207,7 @@ private fun OptionRow(option: LibraryOption, selected: Boolean, enabled: Boolean
             modifier = Modifier.weight(1f).padding(start = 14.dp)
         )
         if (selected) {
-            Icon(Icons.Default.Check, contentDescription = "Seleccionado", tint = scheme.primary, modifier = Modifier.size(19.dp))
+            Icon(Icons.Rounded.Check, contentDescription = tr("Seleccionado"), tint = scheme.primary, modifier = Modifier.size(19.dp))
         }
     }
 }

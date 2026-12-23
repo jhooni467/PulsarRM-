@@ -9,7 +9,7 @@ Qué es
 Cómo ejecutarlo (JDK 17+, kotlinc 2.0.21, python3 con numpy y scipy), desde la raíz del proyecto:
   cd tools/space-eval
   P=../../app/src/main/java/com/pulsarrm/nativeplayer
-  kotlinc stubs/*.kt $P/{StereoExpander,PhoneSpeakerProcessor,NativeAudioProcessing,BeatSink,BeatDetector}.kt Runner.kt -d out
+  kotlinc stubs/*.kt $P/{StereoExpander,PhoneSpeakerProcessor,NativeAudioProcessing,BeatSink,BeatDetector,L10n,LateralGain}.kt Runner.kt -d out
   export KOTLIN_STDLIB=<ruta>/kotlinc/lib/kotlin-stdlib.jar
   python3 gen_signals.py                                            # mezclas en sig/ (12 escenarios, 44,1 kHz)
   python3 analyze.py out:$KOTLIN_STDLIB stereo 0.5 0.6              # estéreo al 50 %: por banda, centro, sonoridad, picos, mono

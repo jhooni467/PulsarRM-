@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -28,8 +29,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -372,7 +373,7 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
                 if (readable) {
                     vm.selectPlayerBackground(PlayerBackgroundKind.IMAGE, uri) { message = it }
                 } else {
-                    message = "No se pudo abrir esa imagen. Se conserva el fondo actual."
+                    message = tr("No se pudo abrir esa imagen. Se conserva el fondo actual.")
                 }
             }
         }
@@ -388,32 +389,31 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
     val opacity = vm.playerBackgroundOpacity
 
     SettingsCard(
-        "Fondo del reproductor",
-        "Usa una imagen o un vídeo de tu teléfono como fondo del reproductor."
+        tr("Fondo del reproductor"),
+        tr("Usa una imagen o un vídeo de tu teléfono como fondo del reproductor.")
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             PlayerBackgroundPreview(vm)
         }
         when {
             vm.playerBackgroundUnavailable -> Text(
-                "No se puede abrir «${vm.playerBackgroundName ?: "el archivo"}»: se movió, se borró o ya no hay permiso. " +
-                    "Mientras tanto se usa el fondo predeterminado. Elige otro archivo o elimina este fondo.",
+                tr("No se puede abrir «{0}»: se movió, se borró o ya no hay permiso. Mientras tanto se usa el fondo predeterminado. Elige otro archivo o elimina este fondo.", vm.playerBackgroundName ?: tr("el archivo")),
                 color = scheme.error,
                 style = MaterialTheme.typography.bodySmall
             )
             hasBackground -> Text(
-                "${kind.label}: ${vm.playerBackgroundName ?: "archivo seleccionado"}",
+                tr("{0}: {1}", kind.label, vm.playerBackgroundName ?: tr("archivo seleccionado")),
                 color = scheme.onBackground,
                 fontWeight = FontWeight.SemiBold
             )
             else -> Text(
-                "Fondo predeterminado: portada difuminada de la canción.",
+                tr("Fondo predeterminado: portada difuminada de la canción."),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Opacidad", color = scheme.onBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(tr("Opacidad"), color = scheme.onBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text("$opacity %", color = scheme.primary, fontWeight = FontWeight.Bold)
         }
         Slider(
@@ -432,9 +432,9 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
         val blurLevel = vm.playerBackgroundBlurLevel
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Desenfoque (Blur)", color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
+                Text(tr("Desenfoque (Blur)"), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Difumina solo el fondo. No se aplica si los efectos visuales están desactivados.",
+                    tr("Difumina solo el fondo. No se aplica si los efectos visuales están desactivados."),
                     color = scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -447,7 +447,7 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
         }
         if (blurEnabled) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Intensidad", color = scheme.onBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(tr("Intensidad"), color = scheme.onBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text("$blurLevel %", color = scheme.primary, fontWeight = FontWeight.Bold)
             }
             Slider(
@@ -462,9 +462,9 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
                 )
             )
         }
-        ChoiceRow("Ajuste", listOf("cover" to "Cover"), "cover") { }
+        ChoiceRow(tr("Ajuste"), listOf("cover" to tr("Cover")), "cover") { }
         Text(
-            "Cover llena toda la pantalla y recorta los bordes que sobren, sin deformar el medio.",
+            tr("Cover llena toda la pantalla y recorta los bordes que sobren, sin deformar el medio."),
             color = scheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall
         )
@@ -474,34 +474,34 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) {
-                Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text(if (kind == PlayerBackgroundKind.IMAGE) "Cambiar imagen" else "Elegir imagen", maxLines = 1)
+                Text(if (kind == PlayerBackgroundKind.IMAGE) tr("Cambiar imagen") else tr("Elegir imagen"), maxLines = 1)
             }
             Button(
                 onClick = { videoPicker.launch(PlayerBackgroundStore.VIDEO_MIME_TYPES) },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) {
-                Icon(Icons.Default.Videocam, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Videocam, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text(if (kind == PlayerBackgroundKind.VIDEO) "Cambiar vídeo" else "Elegir vídeo", maxLines = 1)
+                Text(if (kind == PlayerBackgroundKind.VIDEO) tr("Cambiar vídeo") else tr("Elegir vídeo"), maxLines = 1)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { vm.removePlayerBackground(); message = "Fondo eliminado." }, enabled = hasBackground) {
-                Text("Eliminar fondo")
+            TextButton(onClick = { vm.removePlayerBackground(); message = tr("Fondo eliminado.") }, enabled = hasBackground) {
+                Text(tr("Eliminar fondo"))
             }
             TextButton(
-                onClick = { vm.restorePlayerBackgroundDefaults(); message = "Se restauró el fondo predeterminado." },
+                onClick = { vm.restorePlayerBackgroundDefaults(); message = tr("Se restauró el fondo predeterminado.") },
                 enabled = hasBackground || opacity != PlayerBackgroundStore.DEFAULT_OPACITY ||
                     blurEnabled || blurLevel != PlayerBackgroundStore.DEFAULT_BLUR_LEVEL
-            ) { Text("Restaurar predeterminado") }
+            ) { Text(tr("Restaurar predeterminado")) }
         }
         message?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }
         Text(
-            "Los vídeos siempre van en bucle y sin sonido. En el reproductor solo se mueven con música sonando y la app " +
-                "visible; esta vista previa se mueve aunque no suene nada. Si la canción tiene Canvas propio, el Canvas tiene prioridad.",
+            tr("Los vídeos siempre van en bucle y sin sonido. En el reproductor solo se mueven con música sonando y la app ") +
+                tr("visible; esta vista previa se mueve aunque no suene nada. Si la canción tiene Canvas propio, el Canvas tiene prioridad."),
             color = scheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall
         )
@@ -532,7 +532,7 @@ private fun PlayerBackgroundPreview(vm: PlayerViewModel) {
                 val bounds = coordinates.boundsInWindow()
                 onScreen = coordinates.isAttached && bounds.bottom > 0f && bounds.top < rootView.height
             }
-            .semantics { contentDescription = "Vista previa del fondo del reproductor" }
+            .semantics { contentDescription = tr("Vista previa del fondo del reproductor") }
     ) {
         if (active == null) {
             Box(

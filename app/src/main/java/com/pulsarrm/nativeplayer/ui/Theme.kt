@@ -1,6 +1,8 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import android.app.Activity
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -27,14 +29,14 @@ data class AccentThemeOption(
     val darkSurface: Color
 )
 
-val accentThemeOptions = listOf(
-    AccentThemeOption("pulsar", "Pulsar", Color(0xFFA18AFF), Color(0xFF6A45F5), Color(0xFF080B16), Color(0xFF111827)),
-    AccentThemeOption("ocean", "Océano", Color(0xFF3DC8FF), Color(0xFF0B7FB0), Color(0xFF091218), Color(0xFF111F27)),
-    AccentThemeOption("sunset", "Atardecer", Color(0xFFFF8A4C), Color(0xFFD4521A), Color(0xFF180C09), Color(0xFF271611)),
-    AccentThemeOption("forest", "Bosque", Color(0xFF4ADE80), Color(0xFF168040), Color(0xFF091811), Color(0xFF11271C)),
-    AccentThemeOption("rose", "Rosa", Color(0xFFFF6FB5), Color(0xFFD12C7C), Color(0xFF180911), Color(0xFF27111C)),
-    AccentThemeOption("crimson", "Carmesí", Color(0xFFFF4D5E), Color(0xFFCC2638), Color(0xFF18090A), Color(0xFF271113)),
-    AccentThemeOption("gold", "Dorado", Color(0xFFF5C542), Color(0xFF9A7000), Color(0xFF181409), Color(0xFF272111))
+val accentThemeOptions get() = listOf(
+    AccentThemeOption("pulsar", tr("Pulsar"), Color(0xFFA18AFF), Color(0xFF6A45F5), Color(0xFF080B16), Color(0xFF111827)),
+    AccentThemeOption("ocean", tr("Océano"), Color(0xFF3DC8FF), Color(0xFF0B7FB0), Color(0xFF091218), Color(0xFF111F27)),
+    AccentThemeOption("sunset", tr("Atardecer"), Color(0xFFFF8A4C), Color(0xFFD4521A), Color(0xFF180C09), Color(0xFF271611)),
+    AccentThemeOption("forest", tr("Bosque"), Color(0xFF4ADE80), Color(0xFF168040), Color(0xFF091811), Color(0xFF11271C)),
+    AccentThemeOption("rose", tr("Rosa"), Color(0xFFFF6FB5), Color(0xFFD12C7C), Color(0xFF180911), Color(0xFF27111C)),
+    AccentThemeOption("crimson", tr("Carmesí"), Color(0xFFFF4D5E), Color(0xFFCC2638), Color(0xFF18090A), Color(0xFF271113)),
+    AccentThemeOption("gold", tr("Dorado"), Color(0xFFF5C542), Color(0xFF9A7000), Color(0xFF181409), Color(0xFF272111))
 )
 
 internal val BaseDarkScheme = darkColorScheme(
@@ -146,6 +148,18 @@ fun PulsarTheme(
     val ambience = remember(accentThemeId, mode, dynamicColors, experienceScheme, clock) {
         if (experienceScheme != null) null
         else ThemeAmbience(if (dynamicColors) null else themeVisual(accentThemeId), mode, clock)
+    }
+    val view = androidx.compose.ui.platform.LocalView.current
+    val windowArgb = animatedScheme.background.toArgb()
+    androidx.compose.runtime.SideEffect {
+        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(windowArgb))
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
+        view.rootView.isVerticalFadingEdgeEnabled = false
+        if (android.os.Build.VERSION.SDK_INT >= 26) view.defaultFocusHighlightEnabled = false
     }
     CompositionLocalProvider(
         LocalDynamicColors provides (dynamicColors && experienceScheme == null),

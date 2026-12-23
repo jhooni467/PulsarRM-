@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -69,15 +71,15 @@ internal fun ExperiencesSettings(
     val showCatalog = manager.enabled || pendingEnable
     val selected = chosen ?: activeId
 
-    SettingsPage("Experiencia", "Transforma por completo la identidad visual de Pulsar RM.", padding, onBack) {
+    SettingsPage(tr("Experiencia"), tr("Transforma por completo la identidad visual de Pulsar RM."), padding, onBack) {
         SettingsCard(
-            "Experiencias",
-            "Una experiencia cambia el aspecto de toda la app. " +
-                "Desactivada, Pulsar RM usa su estilo principal."
+            tr("Experiencias"),
+            tr("Una experiencia cambia el aspecto de toda la app. ") +
+                tr("Desactivada, Pulsar RM usa su estilo principal.")
         ) {
             ToggleRow(
-                title = "Experiencias",
-                description = if (manager.enabled) "Activadas: la app usa la experiencia seleccionada." else "Desactivadas: estilo principal de Pulsar RM.",
+                title = tr("Experiencias"),
+                description = if (manager.enabled) tr("Activadas: la app usa la experiencia seleccionada.") else tr("Desactivadas: estilo principal de Pulsar RM."),
                 checked = showCatalog,
                 onCheckedChange = { on ->
                     if (on) {
@@ -103,13 +105,13 @@ internal fun ExperiencesSettings(
                 )
             }
             if (selected == null) {
-                Text("Elige una experiencia para poder activarla.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(tr("Elige una experiencia para poder activarla."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             Button(
                 onClick = { confirmActivate = selected },
                 enabled = selected != null && selected != activeId,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Aceptar") }
+            ) { Text(tr("Aceptar")) }
         }
     }
 
@@ -166,7 +168,7 @@ private fun ExperienceCard(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(definition.name, color = scheme.onBackground, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    if (active) "En uso" else if (selected) "Seleccionada" else "Disponible",
+                    if (active) tr("En uso") else if (selected) tr("Seleccionada") else tr("Disponible"),
                     color = if (active || selected) scheme.primary else scheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.labelLarge
@@ -175,7 +177,7 @@ private fun ExperienceCard(
             Text(definition.tagline, color = scheme.primary, fontWeight = FontWeight.SemiBold)
             Text(definition.description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             if (active) {
-                OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) { Text("Ajustes de ${definition.name}") }
+                OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) { Text(tr("Ajustes de {0}", definition.name)) }
             }
         }
     }
@@ -198,36 +200,36 @@ internal fun VinylSettingsPage(vm: PlayerViewModel, padding: PaddingValues, onBa
     var confirmReset by remember { mutableStateOf(false) }
     val active = manager.active?.id == VinylExperience.ID
 
-    SettingsPage("Vinyl", "Ajustes propios de esta experiencia.", padding, onBack) {
-        SettingsCard("Experiencia", "Desactivarla devuelve el estilo principal de Pulsar RM. Tus ajustes de Vinyl se conservan.") {
+    SettingsPage(tr("Vinyl"), tr("Ajustes propios de esta experiencia."), padding, onBack) {
+        SettingsCard(tr("Experiencia"), tr("Desactivarla devuelve el estilo principal de Pulsar RM. Tus ajustes de Vinyl se conservan.")) {
             ToggleRow(
-                title = "Experiencia",
-                description = if (active) "Vinyl está activa." else "Vinyl está desactivada.",
+                title = tr("Experiencia"),
+                description = if (active) tr("Vinyl está activa.") else tr("Vinyl está desactivada."),
                 checked = active,
                 onCheckedChange = { on -> if (on) confirmActivate = true else confirmDeactivate = true }
             )
         }
-        SettingsCard("Paleta", "Color del fondo, del disco y de los controles.") {
+        SettingsCard(tr("Paleta"), tr("Color del fondo, del disco y de los controles.")) {
             VinylPreview(vinyl.palette)
             ChoiceRow(
-                "Paleta",
+                tr("Paleta"),
                 VinylPalette.values().map { it.id to it.label },
                 vinyl.palette.id
             ) { vinyl.setPalette(VinylPalette.fromId(it)) }
         }
-        SettingsCard("Reproductor", "Gira dos dedos sobre el reproductor o usa el botón de la esquina para cambiar de modo.") {
+        SettingsCard(tr("Reproductor"), tr("Gira dos dedos sobre el reproductor o usa el botón de la esquina para cambiar de modo.")) {
             ChoiceRow(
-                "Modo de visualización",
-                listOf(VinylExperience.MODE_VERTICAL to "Vertical", VinylExperience.MODE_HORIZONTAL to "Horizontal"),
+                tr("Modo de visualización"),
+                listOf(VinylExperience.MODE_VERTICAL to tr("Vertical"), VinylExperience.MODE_HORIZONTAL to tr("Horizontal")),
                 if (vinyl.horizontal) VinylExperience.MODE_HORIZONTAL else VinylExperience.MODE_VERTICAL
             ) { vinyl.setHorizontal(it == VinylExperience.MODE_HORIZONTAL) }
             ChoiceRow(
-                "Velocidad del disco",
+                tr("Velocidad del disco"),
                 VinylSpeed.values().map { it.id to (if (it == VinylSpeed.CUSTOM) it.label else "${it.label} · ${it.caption}") },
                 vinyl.speed.id
             ) { vinyl.setSpeed(VinylSpeed.fromStored(it)) }
             if (vinyl.speed == VinylSpeed.CUSTOM) {
-                Text("Velocidad libre: ${formatRpm(vinyl.customRpm)} rpm", style = MaterialTheme.typography.bodyMedium)
+                Text(tr("Velocidad libre: {0} rpm", formatRpm(vinyl.customRpm)), style = MaterialTheme.typography.bodyMedium)
                 Slider(
                     value = vinyl.customRpm,
                     onValueChange = { vinyl.setCustomRpm((it * 2f).roundToInt() / 2f) },
@@ -235,19 +237,19 @@ internal fun VinylSettingsPage(vm: PlayerViewModel, padding: PaddingValues, onBa
                 )
             }
             Text(
-                "Solo cambia la animación del disco; la canción suena igual.",
+                tr("Solo cambia la animación del disco; la canción suena igual."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            ToggleRow("Fondo adaptativo", "El fondo toma el color de la portada de cada canción.", vinyl.adaptiveBackground) { vinyl.setAdaptiveBackground(it) }
+            ToggleRow(tr("Fondo adaptativo"), tr("El fondo toma el color de la portada de cada canción."), vinyl.adaptiveBackground) { vinyl.setAdaptiveBackground(it) }
             ChoiceRow(
-                "Etiqueta del disco",
-                listOf(VinylExperience.LABEL_COVER to "Portada", VinylExperience.LABEL_TITLE to "Título"),
+                tr("Etiqueta del disco"),
+                listOf(VinylExperience.LABEL_COVER to tr("Portada"), VinylExperience.LABEL_TITLE to tr("Título")),
                 if (vinyl.labelShowsCover) VinylExperience.LABEL_COVER else VinylExperience.LABEL_TITLE
             ) { vinyl.setLabelShowsCover(it == VinylExperience.LABEL_COVER) }
-            ToggleRow("Brazo del tocadiscos", "Sigue la canción mientras suena y vuelve a su sitio al pausar.", vinyl.tonearm) { vinyl.setTonearm(it) }
+            ToggleRow(tr("Brazo del tocadiscos"), tr("Sigue la canción mientras suena y vuelve a su sitio al pausar."), vinyl.tonearm) { vinyl.setTonearm(it) }
         }
-        OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text("Restablecer configuración") }
+        OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("Restablecer configuración")) }
     }
 
     if (confirmDeactivate) {
@@ -271,15 +273,15 @@ internal fun VinylSettingsPage(vm: PlayerViewModel, padding: PaddingValues, onBa
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("¿Restablecer configuración?") },
-            text = { Text("Los ajustes de Vinyl volverán a sus valores originales. El resto de Pulsar RM no cambia.") },
+            title = { Text(tr("¿Restablecer configuración?")) },
+            text = { Text(tr("Los ajustes de Vinyl volverán a sus valores originales. El resto de Pulsar RM no cambia.")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmReset = false
                     manager.resetSettings(VinylExperience.ID)
-                }) { Text("Restablecer") }
+                }) { Text(tr("Restablecer")) }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(tr("Cancelar")) } }
         )
     }
 }
@@ -292,16 +294,16 @@ internal fun VinylSettingsPage(vm: PlayerViewModel, padding: PaddingValues, onBa
 private fun ActivateExperienceDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("¿Activar esta experiencia?") },
+        title = { Text(tr("¿Activar esta experiencia?")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Al activar una experiencia, el aspecto actual de Pulsar RM será sustituido por uno nuevo.")
-                Text("Tus temas y colores no se aplicarán mientras esta experiencia esté activa.")
-                Text("Se conservan y volverán cuando regreses al estilo principal.")
+                Text(tr("Al activar una experiencia, el aspecto actual de Pulsar RM será sustituido por uno nuevo."))
+                Text(tr("Tus temas y colores no se aplicarán mientras esta experiencia esté activa."))
+                Text(tr("Se conservan y volverán cuando regreses al estilo principal."))
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Activar experiencia") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancelar") } }
+        confirmButton = { TextButton(onClick = onConfirm) { Text(tr("Activar experiencia")) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(tr("Cancelar")) } }
     )
 }
 
@@ -309,15 +311,15 @@ private fun ActivateExperienceDialog(onCancel: () -> Unit, onConfirm: () -> Unit
 private fun DeactivateExperienceDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("¿Estás seguro?") },
+        title = { Text(tr("¿Estás seguro?")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Al desactivar Experiencias volverás al estilo principal de Pulsar RM.")
-                Text("Tus ajustes se guardan en el teléfono.")
+                Text(tr("Al desactivar Experiencias volverás al estilo principal de Pulsar RM."))
+                Text(tr("Tus ajustes se guardan en el teléfono."))
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Desactivar") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancelar") } }
+        confirmButton = { TextButton(onClick = onConfirm) { Text(tr("Desactivar")) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(tr("Cancelar")) } }
     )
 }
 
@@ -337,7 +339,7 @@ internal fun VisualSettingsLock(vm: PlayerViewModel, content: @Composable () -> 
         return
     }
     Box {
-        Box(Modifier.alpha(0.38f).clearAndSetSemantics { contentDescription = "Desactivado mientras una experiencia está activa" }) { content() }
+        Box(Modifier.alpha(0.38f).clearAndSetSemantics { contentDescription = tr("Desactivado mientras una experiencia está activa") }) { content() }
         // Capa que recibe los toques sin consumirlos: nada de debajo reacciona y el desplazamiento sigue funcionando.
         Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
     }
@@ -353,10 +355,10 @@ internal fun LockedByExperienceNotice(vm: PlayerViewModel) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Controlado por la experiencia ${vm.experiences.active?.name.orEmpty()}", color = scheme.onBackground, fontWeight = FontWeight.Bold)
+            Text(tr("Controlado por la experiencia {0}", vm.experiences.active?.name.orEmpty()), color = scheme.onBackground, fontWeight = FontWeight.Bold)
             Text(
-                "Estas opciones no están disponibles mientras la experiencia esté activa. Tus valores se conservan y vuelven " +
-                    "al desactivarla en Ajustes → Personalización → Experiencia.",
+                tr("Estas opciones no están disponibles mientras la experiencia esté activa. Tus valores se conservan y vuelven ") +
+                    tr("al desactivarla en Ajustes → Personalización → Experiencia."),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )

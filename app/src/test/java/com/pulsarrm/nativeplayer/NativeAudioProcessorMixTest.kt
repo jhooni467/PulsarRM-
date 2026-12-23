@@ -93,10 +93,15 @@ class NativeAudioProcessorMixTest {
     }
 
     @Test
-    fun bothEffectsTogetherKeepMonoSumIntact() {
+    fun bothEffectsTogetherKeepMonoSumShape() {
+        // Con la ganancia lateral, si no hay margen se baja L y R a la vez: la suma mono solo puede atenuarse, nunca cambiar.
         val (l, r) = mix(4, 0.9f)
         val (oL, oR) = process(l, r, expansion = true, speaker = true)
-        for (i in l.indices) assertEquals(l[i] + r[i], oL[i] + oR[i], 1e-5f)
+        for (i in l.indices) {
+            val before = l[i] + r[i]; val after = oL[i] + oR[i]
+            assertTrue("suma mono amplificada en $i", kotlin.math.abs(after) <= kotlin.math.abs(before) + 1e-5f)
+            assertTrue("suma mono invertida en $i", before * after >= -1e-6f)
+        }
     }
 
     @Test

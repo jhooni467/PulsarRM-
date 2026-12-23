@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -30,9 +31,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -403,8 +404,8 @@ private fun FloatingNavigationBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                FloatingNavigationItem("Inicio", Icons.Default.Home, selectedTab == TAB_HOME, onHome, Modifier.weight(1f))
-                FloatingNavigationItem("Biblioteca", Icons.Default.LibraryMusic, selectedTab == TAB_LIBRARY, onLibrary, Modifier.weight(1f))
+                FloatingNavigationItem(tr("Inicio"), Icons.Rounded.Home, selectedTab == TAB_HOME, onHome, Modifier.weight(1f))
+                FloatingNavigationItem(tr("Biblioteca"), Icons.Rounded.LibraryMusic, selectedTab == TAB_LIBRARY, onLibrary, Modifier.weight(1f))
             }
         }
 
@@ -416,7 +417,7 @@ private fun FloatingNavigationBar(
             border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.45f))
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Search, contentDescription = "Buscar", tint = scheme.onBackground)
+                Icon(Icons.Rounded.Search, contentDescription = tr("Buscar"), tint = scheme.onBackground)
             }
         }
     }

@@ -81,14 +81,14 @@ object LyricsParser {
                     val wordTimed = lrc.any { it.words.isNotEmpty() }
                     val apple = lrc.any { it.agent != null || it.isBackground }
                     val label = when {
-                        apple -> "LRC · estilo Apple Music"
-                        wordTimed -> "LRC enriquecido"
+                        apple -> tr("LRC · estilo Apple Music")
+                        wordTimed -> tr("LRC enriquecido")
                         else -> "LRC"
                     }
                     label to lrc
                 } else {
                     val cues = parseCues(text)
-                    if (cues.isNotEmpty()) "SRT" to cues else "Texto" to parsePlain(text)
+                    if (cues.isNotEmpty()) "SRT" to cues else tr("Texto") to parsePlain(text)
                 }
             }
         }
@@ -97,14 +97,14 @@ object LyricsParser {
             // Un archivo que no se pueda sincronizar no es inválido: se muestra su contenido como texto normal.
             val fallback = fallbackPlain(text)
             if (fallback.isEmpty()) return LyricsDocument.EMPTY
-            return LyricsDocument(fallback, false, "Texto sin sincronizar", false, false, false)
+            return LyricsDocument(fallback, false, tr("Texto sin sincronizar"), false, false, false)
         }
-        val synced = format != "Texto"
+        val synced = format != tr("Texto")
         val finalized = if (synced) finalizeLines(assignSides(normalizeWordSpacing(parsed))) else parsed
         return LyricsDocument(
             lines = finalized,
             synced = synced,
-            format = if (synced) format else "Texto sin sincronizar",
+            format = if (synced) format else tr("Texto sin sincronizar"),
             hasWordTiming = finalized.any { it.words.isNotEmpty() },
             hasVoices = finalized.any { it.side != LyricSide.CENTER },
             hasBackground = finalized.any { it.isBackground }

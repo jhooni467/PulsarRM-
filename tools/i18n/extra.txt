@@ -1,0 +1,26 @@
+{0} canciones · {1}|§ songs · §|§ músicas · §|
+No se puede abrir «{0}»: se movió, se borró o ya no hay permiso. Mientras tanto se usa el fondo predeterminado. Elige otro archivo o elimina este fondo.|Can’t open “§”: it was moved or deleted, or permission was lost. The default background is used for now. Choose another file or remove this background.|Não é possível abrir “§”: foi movido, apagado ou perdemos a permissão. Por enquanto vale o fundo padrão. Escolha outro arquivo ou remova este fundo.|Não é possível abrir “§”: foi movido, eliminado ou já não há permissão. Entretanto é usado o fundo predefinido. Escolha outro ficheiro ou remova este fundo.
+el archivo|the file|o arquivo|o ficheiro
+{0}: {1}|§: §|§: §|
+archivo seleccionado|selected file|arquivo selecionado|ficheiro selecionado
+Disponibles: {0}.|Available: §.|Disponíveis: §.|
+Limitador: {0}|Limiter: §|Limitador: §|
+Mono: {0}|Mono: §|Mono: §|
+Expansión estéreo: {0}|Stereo Expansion: §|Expansão estéreo: §|
+Expansión Speaker: {0}|Speaker Expansion: §|Expansão de alto-falante: §|Expansão de altifalante: §
+Balance: {0}%|Balance: §%|Balanço: §%|
+sí|yes|sim|
+no|no|não|
+Versión {0}|Version §|Versão §|
+desconocida|unknown|desconhecida|
+No hay una versión más reciente que {0}. Última publicación: {1}.|There’s no version newer than §. Latest release: §.|Não há versão mais nova que §. Última publicação: §.|Não há nenhuma versão mais recente que §. Última publicação: §.
+esta compilación|this build|esta versão|esta compilação
+ajustable|adjustable|ajustável|
+Idioma|Language|Idioma|
+Se aplica al momento y no interrumpe la música.|Applies right away without stopping the music.|Vale na hora, sem parar a música.|Aplica-se de imediato, sem parar a música.
+Copia de seguridad|Backup|Backup|Cópia de segurança
+Ajustes, listas, favoritos y estadísticas. No incluye los archivos de música.|Settings, playlists, favourites and stats. Music files aren’t included.|Configurações, playlists, favoritos e estatísticas. Não inclui os arquivos de música.|Definições, listas, favoritos e estatísticas. Não inclui os ficheiros de música.
+Exportar datos|Export data|Exportar dados|
+Importar datos (reemplaza los actuales)|Import data (replaces current data)|Importar dados (substitui os atuais)|
+Cerrar la app|Close the app|Fechar o app|Fechar a aplicação
+Varios artistas|Various artists|Vários artistas|

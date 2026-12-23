@@ -14,6 +14,7 @@ class PulsarApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         CrashDiagnostics.install(this)
+        L10nLoader.load(this)
     }
 }
 
@@ -36,11 +37,11 @@ object CrashDiagnostics {
             runCatching {
                 val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
                 val report = buildString {
-                    appendLine("PulsarRM+ · cierre inesperado")
-                    appendLine("Fecha: $timestamp")
-                    appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-                    appendLine("Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}")
-                    appendLine("Hilo: ${thread.name}")
+                    appendLine(tr("PulsarRM+ · cierre inesperado"))
+                    appendLine(tr("Fecha: {0}", timestamp))
+                    appendLine(tr("Android: {0} (API {1})", Build.VERSION.RELEASE, Build.VERSION.SDK_INT))
+                    appendLine(tr("Dispositivo: {0} {1}", Build.MANUFACTURER, Build.MODEL))
+                    appendLine(tr("Hilo: {0}", thread.name))
                     appendLine()
                     append(error.stackTraceToString())
                 }.takeLast(MAX_REPORT_CHARS)

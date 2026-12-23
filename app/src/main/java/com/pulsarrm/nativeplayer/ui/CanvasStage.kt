@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import android.os.Build
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -16,8 +17,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -98,7 +99,7 @@ fun CanvasCard(
         modifier
             .size(width, maxHeight)
             .clip(RoundedCornerShape(corner))
-            .semantics { contentDescription = "Canvas. Toca para ver a pantalla completa" }
+            .semantics { contentDescription = tr("Canvas. Toca para ver a pantalla completa") }
             .clickable { stage.expanded = true }
     ) {
         Cover(track, Modifier.fillMaxSize(), 0.dp, ArtSize.LARGE)
@@ -126,7 +127,7 @@ fun CanvasCard(
                 Modifier.size(32.dp).background(Color.Black.copy(alpha = 0.38f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Fullscreen, contentDescription = "Ver Canvas a pantalla completa", tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Fullscreen, contentDescription = tr("Ver Canvas a pantalla completa"), tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -157,7 +158,7 @@ fun CanvasFullscreen(vm: PlayerViewModel, stage: CanvasStageState, file: File?) 
             Modifier
                 .fillMaxSize()
                 .background(Color.Black)
-                .semantics { contentDescription = "Canvas a pantalla completa. Toca para volver" }
+                .semantics { contentDescription = tr("Canvas a pantalla completa. Toca para volver") }
                 .clickable(interactionSource = interaction, indication = null) { close() }
         ) {
             LoopingVideo(
@@ -180,7 +181,7 @@ fun CanvasFullscreen(vm: PlayerViewModel, stage: CanvasStageState, file: File?) 
                     .clickable { close() },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Close, contentDescription = "Cerrar Canvas", tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(Icons.Rounded.Close, contentDescription = tr("Cerrar Canvas"), tint = Color.White, modifier = Modifier.size(24.dp))
             }
         }
     }

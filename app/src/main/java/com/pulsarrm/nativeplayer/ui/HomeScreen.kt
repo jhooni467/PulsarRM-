@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,10 +19,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -71,11 +72,11 @@ private fun ClassicAppHeader(onOpenSettings: () -> Unit, onRefresh: (() -> Unit)
         Spacer(Modifier.weight(1f))
         if (onRefresh != null) {
             IconButton(onClick = onRefresh) {
-                Icon(Icons.Default.Refresh, contentDescription = "Actualizar biblioteca", tint = scheme.onSurfaceVariant)
+                Icon(Icons.Rounded.Refresh, contentDescription = tr("Actualizar biblioteca"), tint = scheme.onSurfaceVariant)
             }
         }
         IconButton(onClick = onOpenSettings) {
-            Icon(Icons.Default.Settings, contentDescription = "Ajustes", tint = scheme.onBackground)
+            Icon(Icons.Rounded.Settings, contentDescription = tr("Ajustes"), tint = scheme.onBackground)
         }
     }
 }
@@ -98,9 +99,6 @@ fun HomeScreen(
     val recentlyPlayed = remember(vm.tracks, vm.recentlyPlayedIds) { vm.autoPlaylistTracks("recent") }
     val mostPlayed = remember(vm.tracks, vm.playCounts) { vm.autoPlaylistTracks("most") }
     val favorites = remember(vm.tracks, vm.favoriteIds) { vm.autoPlaylistTracks("liked") }
-    val topPicks = remember(recentlyPlayed, recentAdded) {
-        (recentlyPlayed.take(5) + recentAdded.take(8)).distinctBy { it.id }.take(8)
-    }
     val albums = vm.albumGroups
     val artists = vm.artistGroups
     val selectedMood = localMoods.firstOrNull { it.id == selectedMoodId }
@@ -133,18 +131,18 @@ fun HomeScreen(
                 ) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Icon(Icons.Default.MusicNote, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(36.dp))
-                        Text(if (vm.libraryLoading) "Buscando tu música…" else "Tu música. Tu universo.",
+                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(36.dp))
+                        Text(if (vm.libraryLoading) tr("Buscando tu música…") else tr("Tu música. Tu universo."),
                             fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = scheme.onBackground)
-                        Text("Tu biblioteca local aparecerá aquí. No necesitas una cuenta ni conexión a internet.",
+                        Text(tr("Tu biblioteca local aparecerá aquí. No necesitas una cuenta ni conexión a internet."),
                             color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
                         vm.libraryProblem?.let { Text(it, color = scheme.primary, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall) }
                         if (vm.ignoredTrackCount > 0) {
-                            Button(onClick = vm::restoreIgnoredTracks) { Text("Restaurar canciones quitadas") }
+                            Button(onClick = vm::restoreIgnoredTracks) { Text(tr("Restaurar canciones quitadas")) }
                         }
                         Button(onClick = vm::loadLibrary,
                             colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
-                            Text("Actualizar biblioteca", fontWeight = FontWeight.Bold)
+                            Text(tr("Actualizar biblioteca"), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -152,37 +150,37 @@ fun HomeScreen(
         } else {
             item {
                 Spacer(Modifier.height(17.dp))
-                Text("Tu música.\nTu universo.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold,
+                Text(tr("Tu música.\nTu universo."), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold,
                     color = scheme.onBackground, lineHeight = 38.sp)
                 Spacer(Modifier.height(5.dp))
-                Text("${vm.tracks.size} canciones en tu biblioteca", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Text(tr("{0} canciones en tu biblioteca", vm.tracks.size), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(23.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        SectionTitle("Selecciones para ti")
-                        Text("Selecciones de tu música local", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        SectionTitle(tr("Selecciones para ti"))
+                        Text(tr("Selecciones de tu música local"), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                     Text("PULSAR", color = scheme.primary, fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(12.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(topPicks, key = { "pick-${it.id}" }) { track ->
-                        LocalPickCard(track = track, onClick = { vm.play(track, topPicks) })
-                    }
-                    item(key = "all-music-pick") {
-                        LibraryMixCard(trackCount = vm.tracks.size, onClick = { vm.playShuffled(vm.tracks) })
-                    }
+                RecommendationsRow(vm, onOpenCollection)
+                TextButton(onClick = { vm.playShuffled(vm.tracks) }) {
+                    Icon(Icons.Rounded.Shuffle, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Toda tu música en aleatorio"))
                 }
             }
 
             item {
                 Spacer(Modifier.height(25.dp))
+                PlaylistsSection(vm)
+                Spacer(Modifier.height(25.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle("Playlists automáticas")
+                    SectionTitle(tr("Playlists automáticas"))
                     Spacer(Modifier.weight(1f))
-                    Text("EN TU DISPOSITIVO", color = scheme.onSurfaceVariant, fontSize = 9.sp, letterSpacing = 1.sp)
+                    Text(tr("EN TU DISPOSITIVO"), color = scheme.onSurfaceVariant, fontSize = 9.sp, letterSpacing = 1.sp)
                 }
-                Text("Se actualizan mientras escuchas y organizas tu música.",
+                Text(tr("Se actualizan mientras escuchas y organizas tu música."),
                     color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(11.dp))
                 val playlistWidth = adaptiveCardWidth(0.48f, 170.dp, 230.dp)
@@ -204,8 +202,8 @@ fun HomeScreen(
             if (albums.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(30.dp))
-                    SectionTitle("Álbumes")
-                    Text("Toca un álbum para ver sus canciones.", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    SectionTitle(tr("Álbumes"))
+                    Text(tr("Toca un álbum para ver sus canciones."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(12.dp))
                     val albumWidth = adaptiveCardWidth(0.47f, 164.dp, 242.dp)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -219,8 +217,8 @@ fun HomeScreen(
             if (artists.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(30.dp))
-                    SectionTitle("Artistas")
-                    Text("Su música disponible en tu dispositivo.", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    SectionTitle(tr("Artistas"))
+                    Text(tr("Su música disponible en tu dispositivo."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(12.dp))
                     val artistSize = adaptiveCardWidth(0.36f, 128.dp, 180.dp)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(17.dp)) {
@@ -233,14 +231,14 @@ fun HomeScreen(
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle("Find Your Mood")
+                    SectionTitle(tr("Find Your Mood"))
                     Spacer(Modifier.weight(1f))
                     if (selectedMoodId != null) {
-                        Text("Limpiar", color = scheme.primary, style = MaterialTheme.typography.labelMedium,
+                        Text(tr("Limpiar"), color = scheme.primary, style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.clickable { selectedMoodId = null })
                     }
                 }
-                Text("Colecciones creadas con tempo, energía e intensidad analizados localmente.",
+                Text(tr("Colecciones creadas con tempo, energía e intensidad analizados localmente."),
                     color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 AnalysisStatusRow(vm)
                 Spacer(Modifier.height(11.dp))
@@ -259,12 +257,12 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             SectionTitle(selectedMood.title)
-                            Text(moodTracks.size.toString() + " coincidencias por análisis local",
+                            Text(moodTracks.size.toString() + tr(" coincidencias por análisis local"),
                                 color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
-                        TextButton(onClick = { onOpenCollection(KIND_MOOD, selectedMood.id) }) { Text("Abrir colección") }
+                        TextButton(onClick = { onOpenCollection(KIND_MOOD, selectedMood.id) }) { Text(tr("Abrir colección")) }
                         IconButton(onClick = { vm.playCollection(moodTracks, shuffle = true) }, enabled = moodTracks.isNotEmpty()) {
-                            Icon(Icons.Default.Shuffle, contentDescription = "Mezclar mood", tint = scheme.primary)
+                            Icon(Icons.Rounded.Shuffle, contentDescription = tr("Mezclar mood"), tint = scheme.primary)
                         }
                     }
                     if (!moodContent.description.isNullOrBlank()) {
@@ -283,9 +281,9 @@ fun HomeScreen(
             item {
                 Spacer(Modifier.height(25.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle("Recientes")
+                    SectionTitle(tr("Recientes"))
                     Spacer(Modifier.weight(1f))
-                    Text("Ver biblioteca", color = scheme.primary, style = MaterialTheme.typography.labelMedium,
+                    Text(tr("Ver biblioteca"), color = scheme.primary, style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.clickable(onClick = onOpenLibrary))
                 }
                 Spacer(Modifier.height(8.dp))
@@ -301,9 +299,9 @@ fun HomeScreen(
                 Spacer(Modifier.height(24.dp))
                 Button(onClick = { vm.playShuffled(vm.tracks) },
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
-                    Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Mezclar toda mi música")
+                    Text(tr("Mezclar toda mi música"))
                 }
             }
         }
@@ -318,56 +316,18 @@ private fun AnalysisStatusRow(vm: PlayerViewModel) {
     Row(Modifier.fillMaxWidth().padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             when {
-                vm.analysisRunning -> "Analizando en el dispositivo: " + done + " de " + total
-                done >= total -> "Música analizada: " + total + " canciones"
-                else -> done.toString() + " de " + total + " canciones analizadas" +
-                    (if (vm.analysisFailedCount > 0) " · " + vm.analysisFailedCount + " sin poder analizar" else "") +
+                vm.analysisRunning -> tr("Analizando en el dispositivo: ") + done + tr(" de ") + total
+                done >= total -> tr("Música analizada: ") + total + tr(" canciones")
+                else -> done.toString() + tr(" de ") + total + tr(" canciones analizadas") +
+                    (if (vm.analysisFailedCount > 0) " · " + vm.analysisFailedCount + tr(" sin poder analizar") else "") +
                     (vm.analysisNote?.let { " · $it" } ?: "")
             },
             color = scheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.weight(1f)
         )
-        if (vm.analysisRunning) TextButton(onClick = vm::stopAnalysis) { Text("Pausar") }
-        else if (done < total) TextButton(onClick = vm::startAnalysis) { Text("Analizar") }
+        if (vm.analysisRunning) TextButton(onClick = vm::stopAnalysis) { Text(tr("Pausar")) }
+        else if (done < total) TextButton(onClick = vm::startAnalysis) { Text(tr("Analizar")) }
     }
 }
 
-@Composable
-private fun LocalPickCard(track: MusicTrack, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val art = rememberArtwork(track)
-    val accent = if (LocalDynamicColors.current) scheme.primary else art?.accent?.let { Color(it) } ?: scheme.primary
-    Column(Modifier.width(252.dp).clip(RoundedCornerShape(23.dp))
-        .background(Brush.verticalGradient(if (LocalVisualEffects.current) listOf(accent.copy(alpha = 0.2f), scheme.surfaceContainerHigh, scheme.surface) else listOf(scheme.surfaceContainerHigh, scheme.surface)))
-        .clickable(onClick = onClick).padding(11.dp)) {
-        Cover(track, Modifier.fillMaxWidth().height(158.dp), 15.dp)
-        Spacer(Modifier.height(12.dp))
-        Text("SELECCIÓN LOCAL", color = scheme.primary, fontSize = 10.sp, letterSpacing = 1.25.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(4.dp))
-        Text(track.title, color = scheme.onBackground, style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(track.artist, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(7.dp))
-        Text("Escuchar ahora  ↗", color = scheme.primary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
-    }
-}
-
-@Composable
-private fun LibraryMixCard(trackCount: Int, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val dynamic = LocalDynamicColors.current
-    val tileStart = if (dynamic) lerp(Color(0xFF141419), scheme.primary, 0.30f) else Color(0xFF29213E)
-    val tileAccent = if (dynamic) lerp(scheme.primary, Color.White, 0.5f) else Color(0xFFC3A7FF)
-    Column(Modifier.width(176.dp).height(302.dp).clip(RoundedCornerShape(23.dp))
-        .background(Brush.linearGradient(listOf(tileStart, Color(0xFF141419))))
-        .clickable(onClick = onClick).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Text("∞", color = tileAccent, fontSize = 59.sp, fontWeight = FontWeight.Light)
-        Column {
-            Text("TU UNIVERSO", color = tileAccent, letterSpacing = 1.2.sp, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text("Toda tu música", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text("${trackCount} canciones locales", color = Color.White.copy(alpha = 0.78f), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}

@@ -28,14 +28,14 @@ object NativeUpdateChecker {
         }
         try {
             val code = connection.responseCode
-            if (code !in 200..299) error("GitHub respondió HTTP $code.")
+            if (code !in 200..299) error(tr("GitHub respondió HTTP {0}.", code))
             val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             val release = JSONObject(body)
             if (release.optBoolean("draft", false) || release.optBoolean("prerelease", false)) {
-                error("La última publicación disponible todavía no es una versión estable.")
+                error(tr("La última publicación disponible todavía no es una versión estable."))
             }
             val tag = release.optString("tag_name").trim()
-            require(tag.isNotBlank()) { "GitHub no devolvió una etiqueta de versión válida." }
+            require(tag.isNotBlank()) { tr("GitHub no devolvió una etiqueta de versión válida.") }
             NativeReleaseInfo(
                 tag = tag,
                 title = release.optString("name").ifBlank { tag },

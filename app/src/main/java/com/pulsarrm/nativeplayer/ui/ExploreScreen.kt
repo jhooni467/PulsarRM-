@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,8 +21,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ButtonDefaults
@@ -51,16 +52,16 @@ internal data class LocalMood(
     val keywords: List<String>
 )
 
-internal val localMoods = listOf(
-    LocalMood("energy", "Energy", "Sube el ritmo", "ϟ", Color(0xFF16B846), Color(0xFF087A42),
+internal val localMoods get() = listOf(
+    LocalMood("energy", tr("Energy"), tr("Sube el ritmo"), "ϟ", Color(0xFF16B846), Color(0xFF087A42),
         listOf("dance", "club", "edm", "remix", "party", "hyper", "hard", "beat", "energy", "electro", "speed")),
-    LocalMood("relax", "Relax", "Baja las revoluciones", "∞", Color(0xFF22B9E8), Color(0xFF1765B8),
+    LocalMood("relax", tr("Relax"), tr("Baja las revoluciones"), "∞", Color(0xFF22B9E8), Color(0xFF1765B8),
         listOf("ambient", "acoustic", "soft", "piano", "slow", "chill", "relax", "calm", "dream", "sleep")),
-    LocalMood("blue", "Feeling Blue", "Para ir hacia dentro", "〰", Color(0xFF3449C7), Color(0xFF171E70),
+    LocalMood("blue", tr("Feeling Blue"), tr("Para ir hacia dentro"), "〰", Color(0xFF3449C7), Color(0xFF171E70),
         listOf("sad", "blue", "cry", "heart", "alone", "rain", "melancholy", "broken")),
-    LocalMood("focus", "Focus", "Un poco de concentración", "◇", Color(0xFF9A64D9), Color(0xFF52308E),
+    LocalMood("focus", tr("Focus"), tr("Un poco de concentración"), "◇", Color(0xFF9A64D9), Color(0xFF52308E),
         listOf("instrumental", "study", "lofi", "focus", "soundtrack", "classical", "work")),
-    LocalMood("night", "Night Drive", "Sonidos para la noche", "☾", Color(0xFF252C45), Color(0xFF101326),
+    LocalMood("night", tr("Night Drive"), tr("Sonidos para la noche"), "☾", Color(0xFF252C45), Color(0xFF101326),
         listOf("night", "drive", "midnight", "dark", "moon", "after", "city", "neon"))
 )
 

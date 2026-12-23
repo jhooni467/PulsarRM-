@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,10 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,12 +54,12 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = scheme.onBackground)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
             }
             Column {
-                Text("Cola", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = scheme.onBackground)
+                Text(tr("Cola"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = scheme.onBackground)
                 Text(
-                    "${queue.size} canciones · $remainingMin min restantes",
+                    tr("{0} canciones · {1} min restantes", queue.size, remainingMin),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant
                 )
@@ -68,16 +69,16 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            PillChip("Aleatorio", vm.shuffle, vm::toggleShuffle, Icons.Default.Shuffle)
+            PillChip(tr("Aleatorio"), vm.shuffle, vm::toggleShuffle, Icons.Rounded.Shuffle)
             PillChip(
                 when (vm.repeatMode) {
-                    Player.REPEAT_MODE_ONE -> "Repetir una"
-                    Player.REPEAT_MODE_ALL -> "Repetir cola"
-                    else -> "No repetir"
+                    Player.REPEAT_MODE_ONE -> tr("Repetir una")
+                    Player.REPEAT_MODE_ALL -> tr("Repetir cola")
+                    else -> tr("No repetir")
                 },
                 vm.repeatMode != Player.REPEAT_MODE_OFF,
                 vm::cycleRepeat,
-                Icons.Default.Repeat
+                Icons.Rounded.Repeat
             )
         }
 
@@ -86,7 +87,7 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             contentPadding = PaddingValues(start = 20.dp, end = 12.dp, bottom = 24.dp)
         ) {
             if (current in queue.indices) {
-                item(key = "head-now") { QueueHeader("REPRODUCIENDO AHORA") }
+                item(key = "head-now") { QueueHeader(tr("REPRODUCIENDO AHORA")) }
                 item(key = "now") {
                     TrackRow(
                         track = queue[current],
@@ -96,12 +97,12 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                     )
                 }
             }
-            item(key = "head-next") { QueueHeader("A CONTINUACIÓN  ${upcoming.size}") }
+            item(key = "head-next") { QueueHeader(tr("A CONTINUACIÓN  {0}", upcoming.size)) }
             if (upcoming.isEmpty()) {
                 item(key = "empty") {
                     Text(
-                        if (vm.repeatMode == Player.REPEAT_MODE_ALL) "No hay más canciones pendientes. Al terminar, la cola vuelve a empezar."
-                        else "No hay más canciones pendientes.",
+                        if (vm.repeatMode == Player.REPEAT_MODE_ALL) tr("No hay más canciones pendientes. Al terminar, la cola vuelve a empezar.")
+                        else tr("No hay más canciones pendientes."),
                         color = scheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 12.dp)
@@ -116,14 +117,14 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                         onClick = { vm.playAt(queueIndex) },
                         trailing = {
                             IconButton(onClick = { vm.removeAt(queueIndex) }) {
-                                Icon(Icons.Default.Close, contentDescription = "Quitar de la cola", tint = scheme.onSurfaceVariant)
+                                Icon(Icons.Rounded.Close, contentDescription = tr("Quitar de la cola"), tint = scheme.onSurfaceVariant)
                             }
                         }
                     )
                 }
             }
             if (history.isNotEmpty()) {
-                item(key = "head-past") { QueueHeader("YA SONARON  ${history.size}") }
+                item(key = "head-past") { QueueHeader(tr("YA SONARON  {0}", history.size)) }
                 items(history, key = { "p$it" }) { queueIndex ->
                     TrackRow(
                         track = queue[queueIndex],
@@ -132,7 +133,7 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                         onClick = { vm.playAt(queueIndex) },
                         trailing = {
                             IconButton(onClick = { vm.removeAt(queueIndex) }) {
-                                Icon(Icons.Default.Close, contentDescription = "Quitar de la cola", tint = scheme.onSurfaceVariant)
+                                Icon(Icons.Rounded.Close, contentDescription = tr("Quitar de la cola"), tint = scheme.onSurfaceVariant)
                             }
                         }
                     )

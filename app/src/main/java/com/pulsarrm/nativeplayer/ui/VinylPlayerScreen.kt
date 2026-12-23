@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -42,21 +43,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
-import androidx.compose.material.icons.filled.ScreenRotation
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
@@ -209,12 +210,12 @@ fun VinylPlayerScreen(
             // Dos iconos discretos arriba a la izquierda: cerrar y cambiar de modo.
             Row(Modifier.align(Alignment.TopStart).padding(4.dp)) {
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Cerrar reproductor", tint = scene.text.copy(alpha = 0.8f), modifier = Modifier.size(30.dp))
+                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = tr("Cerrar reproductor"), tint = scene.text.copy(alpha = 0.8f), modifier = Modifier.size(30.dp))
                 }
                 IconButton(onClick = { toggleMode() }) {
                     Icon(
-                        Icons.Default.ScreenRotation,
-                        contentDescription = if (horizontal) "Cambiar a modo vertical" else "Cambiar a modo horizontal",
+                        Icons.Rounded.ScreenRotation,
+                        contentDescription = if (horizontal) tr("Cambiar a modo vertical") else tr("Cambiar a modo horizontal"),
                         tint = scene.text.copy(alpha = 0.6f)
                     )
                 }
@@ -428,8 +429,8 @@ private fun VinylInfo(ui: VinylUi) {
         }
         IconButton(onClick = { track?.let { vm.toggleFavorite(it.id) } }) {
             Icon(
-                if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                contentDescription = if (liked) "Quitar de Me gusta" else "Añadir a Me gusta",
+                if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription = if (liked) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
                 tint = if (liked) scene.accent else scene.muted,
                 modifier = Modifier.size(22.dp)
             )
@@ -470,7 +471,7 @@ private fun VinylControls(ui: VinylUi) {
     val vm = ui.vm
     val scene = ui.scene
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        GhostButton(Icons.Default.SkipPrevious, "Anterior", scene, vm::previous)
+        GhostButton(Icons.Rounded.SkipPrevious, tr("Anterior"), scene, vm::previous)
         Box(
             Modifier
                 .padding(horizontal = 6.dp)
@@ -482,16 +483,16 @@ private fun VinylControls(ui: VinylUi) {
         ) {
             Crossfade(targetState = vm.isPlaying, animationSpec = tween(180), label = "vinyl-play") { playing ->
                 Icon(
-                    if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (playing) "Pausar" else "Reproducir",
+                    if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = if (playing) tr("Pausar") else tr("Reproducir"),
                     tint = scene.text.copy(alpha = 0.92f),
                     modifier = Modifier.size(28.dp)
                 )
             }
         }
-        GhostButton(Icons.Default.SkipNext, "Siguiente", scene, vm::next)
+        GhostButton(Icons.Rounded.SkipNext, tr("Siguiente"), scene, vm::next)
         Spacer(Modifier.weight(1f))
-        GhostButton(Icons.Default.MoreHoriz, "Más opciones del tocadiscos", scene, ui.openPanel)
+        GhostButton(Icons.Rounded.MoreHoriz, tr("Más opciones del tocadiscos"), scene, ui.openPanel)
     }
 }
 
@@ -525,8 +526,8 @@ private fun VinylPanel(ui: VinylUi, onLyrics: () -> Unit, onQueue: () -> Unit, o
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Velocidad del disco", color = scene.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            Text("${formatRpm(settings.rpm)} rpm", color = scene.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Velocidad del disco"), color = scene.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(tr("{0} rpm", formatRpm(settings.rpm)), color = scene.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VinylSpeed.values().forEach { speed ->
@@ -546,22 +547,22 @@ private fun VinylPanel(ui: VinylUi, onLyrics: () -> Unit, onQueue: () -> Unit, o
             )
         }
         Text(
-            "Solo cambia la animación del disco: el audio no se modifica.",
+            tr("Solo cambia la animación del disco: el audio no se modifica."),
             color = scene.muted,
             fontSize = 11.sp
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            PanelTool(Icons.Default.Shuffle, "Aleatorio", vm.shuffle, scene, vm::toggleShuffle)
+            PanelTool(Icons.Rounded.Shuffle, tr("Aleatorio"), vm.shuffle, scene, vm::toggleShuffle)
             PanelTool(
-                if (vm.repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
-                "Repetir",
+                if (vm.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                tr("Repetir"),
                 vm.repeatMode != Player.REPEAT_MODE_OFF,
                 scene,
                 vm::cycleRepeat
             )
-            PanelTool(Icons.Default.TextFields, "Letra", false, scene, onLyrics)
-            PanelTool(Icons.AutoMirrored.Filled.QueueMusic, "Cola", false, scene, onQueue)
-            PanelTool(Icons.Default.Tune, "Ecualizador", false, scene, onEqualizer)
+            PanelTool(Icons.Rounded.TextFields, tr("Letra"), false, scene, onLyrics)
+            PanelTool(Icons.AutoMirrored.Rounded.QueueMusic, tr("Cola"), false, scene, onQueue)
+            PanelTool(Icons.Rounded.Tune, tr("Ecualizador"), false, scene, onEqualizer)
         }
     }
 }

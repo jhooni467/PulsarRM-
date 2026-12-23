@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import com.pulsarrm.nativeplayer.MotionMediaKind
 import androidx.compose.material3.Switch
 import android.graphics.BitmapFactory
@@ -24,8 +25,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -137,7 +138,7 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
                     .padding(horizontal = 22.dp, vertical = 20.dp)
             ) {
                 Text(
-                    "Editar información",
+                    tr("Editar información"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = scheme.onSurface
@@ -155,14 +156,14 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
                         if (previewImage != null) {
                             Image(
                                 bitmap = previewImage,
-                                contentDescription = "Portada",
+                                contentDescription = tr("Portada"),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(104.dp)
                             )
                         } else {
                             Icon(
-                                Icons.Default.AddPhotoAlternate,
-                                contentDescription = "Sin portada",
+                                Icons.Rounded.AddPhotoAlternate,
+                                contentDescription = tr("Sin portada"),
                                 tint = scheme.onSurfaceVariant,
                                 modifier = Modifier.size(40.dp)
                             )
@@ -170,34 +171,34 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
                     }
                     Column(Modifier.padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         TextButton(onClick = { picker.launch("image/*") }, enabled = !saving) {
-                            Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(8.dp))
-                            Text(if (hasCover) "Cambiar portada" else "Elegir portada")
+                            Text(if (hasCover) tr("Cambiar portada") else tr("Elegir portada"))
                         }
                         TextButton(
                             onClick = { cover = CoverEdit.Remove },
                             enabled = !saving && hasCover
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(8.dp))
-                            Text("Quitar portada")
+                            Text(tr("Quitar portada"))
                         }
                     }
                 }
 
                 Spacer(Modifier.height(16.dp))
-                EditorField("Nombre de la canción", title, { title = it; error = null }, !saving, ImeAction.Next)
+                EditorField(tr("Nombre de la canción"), title, { title = it; error = null }, !saving, ImeAction.Next)
                 Spacer(Modifier.height(10.dp))
-                EditorField("Artista", artist, { artist = it }, !saving, ImeAction.Next)
+                EditorField(tr("Artista"), artist, { artist = it }, !saving, ImeAction.Next)
                 Spacer(Modifier.height(10.dp))
-                EditorField("Álbum", album, { album = it }, !saving, ImeAction.Done)
+                EditorField(tr("Álbum"), album, { album = it }, !saving, ImeAction.Done)
 
                 Spacer(Modifier.height(18.dp))
                 MotionMediaSection(vm, track)
 
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Los cambios se guardan en PulsarRM+. El archivo de audio original no se modifica.",
+                    tr("Los cambios se guardan en PulsarRM+. El archivo de audio original no se modifica."),
                     fontSize = 12.sp,
                     color = scheme.onSurfaceVariant
                 )
@@ -208,7 +209,7 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
 
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss, enabled = !saving) { Text("Cancelar") }
+                    TextButton(onClick = onDismiss, enabled = !saving) { Text(tr("Cancelar")) }
                     Spacer(Modifier.size(8.dp))
                     Button(
                         enabled = canSave,
@@ -217,10 +218,10 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
                             error = null
                             vm.saveTrackMetadata(track, title, artist, album, cover) { ok, message ->
                                 saving = false
-                                if (ok) onDismiss() else error = message ?: "No se pudieron guardar los cambios."
+                                if (ok) onDismiss() else error = message ?: tr("No se pudieron guardar los cambios.")
                             }
                         }
-                    ) { Text(if (saving) "Guardando…" else "Guardar") }
+                    ) { Text(if (saving) tr("Guardando…") else tr("Guardar")) }
                 }
             }
         }
@@ -265,7 +266,7 @@ private fun MotionMediaSection(vm: PlayerViewModel, track: MusicTrack) {
         val kind = MotionMediaKind.values().firstOrNull { it.prefix == pendingKindPrefix }
         if (uri != null && kind != null) {
             busy = true
-            message = "Guardando…"
+            message = tr("Guardando…")
             vm.importMotionMedia(kind, pendingTrackId, uri) {
                 busy = false
                 message = it
@@ -273,10 +274,10 @@ private fun MotionMediaSection(vm: PlayerViewModel, track: MusicTrack) {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Canvas y portada animada", fontWeight = FontWeight.Bold, color = scheme.primary)
+        Text(tr("Canvas y portada animada"), fontWeight = FontWeight.Bold, color = scheme.primary)
         Text(
-            "Vídeos cortos en bucle y sin sonido, guardados solo en tu teléfono. Acepta los formatos habituales " +
-                "(hasta 200 MB). No admite GIF ni WebP animado.",
+            tr("Vídeos cortos en bucle y sin sonido, guardados solo en tu teléfono. Acepta los formatos habituales ") +
+                tr("(hasta 200 MB). No admite GIF ni WebP animado."),
             fontSize = 12.sp,
             color = scheme.onSurfaceVariant
         )
@@ -291,8 +292,8 @@ private fun MotionMediaSection(vm: PlayerViewModel, track: MusicTrack) {
                     Column(Modifier.weight(1f).padding(end = 10.dp)) {
                         Text(kind.label, color = scheme.onSurface, fontWeight = FontWeight.Medium)
                         Text(
-                            if (kind == MotionMediaKind.CANVAS) "Vídeo vertical en lugar de la portada; tócalo para verlo a pantalla completa."
-                            else "Vídeo corto en bucle en lugar de la portada.",
+                            if (kind == MotionMediaKind.CANVAS) tr("Vídeo vertical en lugar de la portada; tócalo para verlo a pantalla completa.")
+                            else tr("Vídeo corto en bucle en lugar de la portada."),
                             fontSize = 11.sp,
                             color = scheme.onSurfaceVariant
                         )
@@ -307,10 +308,10 @@ private fun MotionMediaSection(vm: PlayerViewModel, track: MusicTrack) {
                 }
                 Text(
                     when {
-                        existing == null -> "Sin vídeo para esta canción"
-                        unplayable -> "Guardado, pero este dispositivo no puede reproducirlo"
-                        hidden -> "Guardado (${existing.length() / 1024} KB) · oculto en esta canción"
-                        else -> "Guardado (${existing.length() / 1024} KB)"
+                        existing == null -> tr("Sin vídeo para esta canción")
+                        unplayable -> tr("Guardado, pero este dispositivo no puede reproducirlo")
+                        hidden -> tr("Guardado ({0} KB) · oculto en esta canción", existing.length() / 1024)
+                        else -> tr("Guardado ({0} KB)", existing.length() / 1024)
                     },
                     fontSize = 11.sp,
                     color = if (unplayable) scheme.error else scheme.onSurfaceVariant
@@ -323,7 +324,7 @@ private fun MotionMediaSection(vm: PlayerViewModel, track: MusicTrack) {
                             pendingTrackId = track.id
                             picker.launch(arrayOf("video/*", "application/octet-stream"))
                         }
-                    ) { Text(if (existing != null) "Cambiar" else "Agregar") }
+                    ) { Text(if (existing != null) tr("Cambiar") else tr("Agregar")) }
                     if (existing != null) {
                         TextButton(
                             enabled = !busy,
@@ -331,13 +332,13 @@ private fun MotionMediaSection(vm: PlayerViewModel, track: MusicTrack) {
                                 // Solo se borra el vídeo: la canción y sus metadatos no se tocan.
                                 val removed = vm.removeMotionMedia(kind, track.id)
                                 message = if (removed) {
-                                    if (kind == MotionMediaKind.CANVAS) "Canvas quitado. Esta canción vuelve a mostrar su portada."
-                                    else "Portada animada quitada. Se usa la portada estática."
+                                    if (kind == MotionMediaKind.CANVAS) tr("Canvas quitado. Esta canción vuelve a mostrar su portada.")
+                                    else tr("Portada animada quitada. Se usa la portada estática.")
                                 } else {
-                                    "No se pudo borrar el archivo de ${kind.label}. Inténtalo de nuevo."
+                                    tr("No se pudo borrar el archivo de {0}. Inténtalo de nuevo.", kind.label)
                                 }
                             }
-                        ) { Text("Quitar") }
+                        ) { Text(tr("Quitar")) }
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -30,14 +31,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -94,10 +95,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import com.pulsarrm.nativeplayer.MusicGroups
 
 fun formatDuration(ms: Long): String {
@@ -274,7 +275,7 @@ fun ArtistNames(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .clip(RoundedCornerShape(6.dp))
-                    .clickable(role = Role.Button, onClickLabel = "Abrir perfil de $name") { onOpenArtist(name) }
+                    .clickable(role = Role.Button, onClickLabel = tr("Abrir perfil de {0}", name)) { onOpenArtist(name) }
                     .padding(vertical = 3.dp)
             )
         }
@@ -342,30 +343,30 @@ fun TrackRow(
         } else if (onPlayNext != null || onAddToQueue != null || onToggleFavorite != null || onRemoveFromLibrary != null || onOpenArtist != null) {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "Más opciones", tint = scheme.onSurfaceVariant)
+                    Icon(Icons.Rounded.MoreVert, contentDescription = tr("Más opciones"), tint = scheme.onSurfaceVariant)
                 }
                 PulsarMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     if (onPlayNext != null) {
-                        PulsarMenuItem("Reproducir a continuación", Icons.AutoMirrored.Filled.PlaylistPlay, { menuOpen = false; onPlayNext() })
+                        PulsarMenuItem(tr("Reproducir a continuación"), Icons.AutoMirrored.Rounded.PlaylistPlay, { menuOpen = false; onPlayNext() })
                     }
                     if (onAddToQueue != null) {
-                        PulsarMenuItem("Añadir a la cola", Icons.AutoMirrored.Filled.QueueMusic, { menuOpen = false; onAddToQueue() })
+                        PulsarMenuItem(tr("Añadir a la cola"), Icons.AutoMirrored.Rounded.QueueMusic, { menuOpen = false; onAddToQueue() })
                     }
                     if (onToggleFavorite != null) {
                         PulsarMenuItem(
-                            if (isFavorite) "Quitar de Me gusta" else "Añadir a Me gusta",
-                            if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            if (isFavorite) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
+                            if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             { menuOpen = false; onToggleFavorite() },
                             selected = isFavorite
                         )
                     }
                     val primaryArtist = MusicGroups.splitArtists(track.artist).firstOrNull()
                     if (onOpenArtist != null && !primaryArtist.isNullOrBlank() && track.artist != MusicGroups.UNKNOWN_ARTIST) {
-                        PulsarMenuItem("Ir al artista", Icons.Default.Person, { menuOpen = false; onOpenArtist(primaryArtist) })
+                        PulsarMenuItem(tr("Ir al artista"), Icons.Rounded.Person, { menuOpen = false; onOpenArtist(primaryArtist) })
                     }
                     if (onRemoveFromLibrary != null) {
                         PulsarMenuDivider()
-                        PulsarMenuItem("Quitar de la biblioteca", Icons.Default.RemoveCircleOutline, { menuOpen = false; onRemoveFromLibrary() }, destructive = true)
+                        PulsarMenuItem(tr("Quitar de la biblioteca"), Icons.Rounded.RemoveCircleOutline, { menuOpen = false; onRemoveFromLibrary() }, destructive = true)
                     }
                 }
             }
@@ -502,8 +503,8 @@ fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
                         label = "mini-player-playback-state"
                     ) { playing ->
                         Icon(
-                            if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (playing) "Pausar" else "Reproducir",
+                            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = if (playing) tr("Pausar") else tr("Reproducir"),
                             tint = scheme.onBackground,
                             modifier = Modifier.size(25.dp)
                         )
@@ -511,8 +512,8 @@ fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
                 }
                 IconButton(onClick = vm::next) {
                     Icon(
-                        Icons.Default.SkipNext,
-                        contentDescription = "Siguiente",
+                        Icons.Rounded.SkipNext,
+                        contentDescription = tr("Siguiente"),
                         tint = scheme.onBackground,
                         modifier = Modifier.size(24.dp)
                     )
@@ -541,16 +542,16 @@ fun PermissionCard(onRequest: () -> Unit, onOpenSystemSettings: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(Icons.Default.LockOpen, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(36.dp))
+            Icon(Icons.Rounded.LockOpen, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(36.dp))
             Text(
-                "Necesito acceso a tu música",
+                tr("Necesito acceso a tu música"),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = scheme.onBackground,
                 textAlign = TextAlign.Center
             )
             Text(
-                "Pulsar RM lee las canciones guardadas en tu teléfono. No sale nada del dispositivo.",
+                tr("Pulsar RM lee las canciones guardadas en tu teléfono. No sale nada del dispositivo."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -558,9 +559,9 @@ fun PermissionCard(onRequest: () -> Unit, onOpenSystemSettings: () -> Unit) {
             Button(
                 onClick = onRequest,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
-            ) { Text("Dar permiso", fontWeight = FontWeight.Bold) }
+            ) { Text(tr("Dar permiso"), fontWeight = FontWeight.Bold) }
             TextButton(onClick = onOpenSystemSettings) {
-                Text("Abrir ajustes del sistema", color = scheme.primary, fontSize = 13.sp)
+                Text(tr("Abrir ajustes del sistema"), color = scheme.primary, fontSize = 13.sp)
             }
         }
     }

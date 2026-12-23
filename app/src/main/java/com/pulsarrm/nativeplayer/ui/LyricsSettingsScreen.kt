@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.tr
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -8,9 +9,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -55,33 +56,33 @@ internal fun LyricsSettingsScreen(vm: PlayerViewModel, padding: PaddingValues, o
         else offsetPrefs.edit().putLong("offset_$id", value).apply()
     }
 
-    SettingsPage("Letras", "Todas las opciones de letras, en un solo lugar.", padding, onBack) {
-        SettingsCard("Texto") {
+    SettingsPage(tr("Letras"), tr("Todas las opciones de letras, en un solo lugar."), padding, onBack) {
+        SettingsCard(tr("Texto")) {
             val fonts = buildList {
-                add("pulsar" to "Pulsar"); add("serif" to "Serif"); add("mono" to "Mono"); add("cursive" to "Cursiva")
-                if (vm.customLyricsFontPath != null) add("custom" to "Propia")
+                add("pulsar" to tr("Pulsar")); add("serif" to tr("Serif")); add("mono" to tr("Mono")); add("cursive" to tr("Cursiva"))
+                if (vm.customLyricsFontPath != null) add("custom" to tr("Propia"))
             }
-            ChoiceRow("Tipografía", fonts, vm.lyricFont, vm::changeLyricFont)
-            ChoiceRow("Tamaño", listOf("small" to "Pequeño", "medium" to "Medio", "large" to "Grande"), vm.lyricSize, vm::changeLyricSize)
-            ChoiceRow("Espaciado", listOf("compact" to "Compacto", "normal" to "Normal", "wide" to "Amplio"), vm.lyricSpacing, vm::changeLyricSpacing)
+            ChoiceRow(tr("Tipografía"), fonts, vm.lyricFont, vm::changeLyricFont)
+            ChoiceRow(tr("Tamaño"), listOf("small" to tr("Pequeño"), "medium" to tr("Medio"), "large" to tr("Grande")), vm.lyricSize, vm::changeLyricSize)
+            ChoiceRow(tr("Espaciado"), listOf("compact" to tr("Compacto"), "normal" to tr("Normal"), "wide" to tr("Amplio")), vm.lyricSpacing, vm::changeLyricSpacing)
         }
-        SettingsCard("Visualización") {
-            ChoiceRow("Modo", listOf("sync" to "Sincronizada", "plain" to "Texto normal"), vm.lyricsViewMode, vm::changeLyricsViewMode)
-            ToggleRow("Desplazamiento automático", "La línea que suena se mantiene arriba sin tocar la pantalla.", vm.lyricsAutoScroll, vm::changeLyricsAutoScroll)
-            ToggleRow("Atenuar otras líneas", "Baja la opacidad de las líneas que no suenan.", vm.lyricsBlur, vm::changeLyricsBlur)
-            ToggleRow("Duetos a dos lados", "Separa las voces: la principal a la izquierda y la invitada a la derecha.", vm.lyricsDuet, vm::changeLyricsDuet)
+        SettingsCard(tr("Visualización")) {
+            ChoiceRow(tr("Modo"), listOf("sync" to tr("Sincronizada"), "plain" to tr("Texto normal")), vm.lyricsViewMode, vm::changeLyricsViewMode)
+            ToggleRow(tr("Desplazamiento automático"), tr("La línea que suena se mantiene arriba sin tocar la pantalla."), vm.lyricsAutoScroll, vm::changeLyricsAutoScroll)
+            ToggleRow(tr("Atenuar otras líneas"), tr("Baja la opacidad de las líneas que no suenan."), vm.lyricsBlur, vm::changeLyricsBlur)
+            ToggleRow(tr("Duetos a dos lados"), tr("Separa las voces: la principal a la izquierda y la invitada a la derecha."), vm.lyricsDuet, vm::changeLyricsDuet)
         }
-        SettingsCard("Fondo y pantalla") {
-            ChoiceRow("Fondo de letras", listOf("theme" to "Del tema", "cover" to "Portada difuminada"), vm.lyricsBackgroundMode, vm::changeLyricsBackgroundMode)
-            ToggleRow("Mantener pantalla encendida", "Evita que la pantalla se apague mientras ves las letras.", vm.keepLyricsScreenOn, vm::changeKeepLyricsScreenOn)
+        SettingsCard(tr("Fondo y pantalla")) {
+            ChoiceRow(tr("Fondo de letras"), listOf("theme" to tr("Del tema"), "cover" to tr("Portada difuminada")), vm.lyricsBackgroundMode, vm::changeLyricsBackgroundMode)
+            ToggleRow(tr("Mantener pantalla encendida"), tr("Evita que la pantalla se apague mientras ves las letras."), vm.keepLyricsScreenOn, vm::changeKeepLyricsScreenOn)
         }
         SettingsCard(
-            "Sincronización",
-            if (track != null) "Desfase de la canción actual: ${track.title}." else "Reproduce una canción para ajustar su desfase."
+            tr("Sincronización"),
+            if (track != null) tr("Desfase de la canción actual: {0}.", track.title) else tr("Reproduce una canción para ajustar su desfase.")
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(enabled = track != null, onClick = { saveOffset(offsetMs - 100L) }) {
-                    Icon(Icons.Default.Remove, contentDescription = "Retrasar la letra")
+                    Icon(Icons.Rounded.Remove, contentDescription = tr("Retrasar la letra"))
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -89,19 +90,19 @@ internal fun LyricsSettingsScreen(vm: PlayerViewModel, padding: PaddingValues, o
                         color = scheme.onBackground,
                         fontWeight = FontWeight.Bold
                     )
-                    Text("Desfase de la letra", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Text(tr("Desfase de la letra"), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
                 IconButton(enabled = track != null, onClick = { saveOffset(offsetMs + 100L) }) {
-                    Icon(Icons.Default.Add, contentDescription = "Adelantar la letra")
+                    Icon(Icons.Rounded.Add, contentDescription = tr("Adelantar la letra"))
                 }
                 IconButton(enabled = track != null, onClick = { saveOffset(0L) }) {
-                    Icon(Icons.Default.CenterFocusStrong, contentDescription = "Restablecer desfase")
+                    Icon(Icons.Rounded.CenterFocusStrong, contentDescription = tr("Restablecer desfase"))
                 }
             }
         }
-        SettingsCard("Fuente personalizada", "Importa una fuente TTF u OTF. Se copia al almacenamiento privado de Pulsar RM y aparece como «Propia».") {
+        SettingsCard(tr("Fuente personalizada"), tr("Importa una fuente TTF u OTF. Se copia al almacenamiento privado de Pulsar RM y aparece como «Propia».")) {
             Text(
-                vm.customLyricsFontName ?: "No hay ninguna fuente personalizada importada.",
+                vm.customLyricsFontName ?: tr("No hay ninguna fuente personalizada importada."),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -109,9 +110,9 @@ internal fun LyricsSettingsScreen(vm: PlayerViewModel, padding: PaddingValues, o
                 Button(
                     onClick = { fontPicker.launch(arrayOf("font/ttf", "font/otf", "application/octet-stream")) },
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
-                ) { Text("Importar fuente") }
+                ) { Text(tr("Importar fuente")) }
                 if (vm.customLyricsFontPath != null) {
-                    TextButton(onClick = vm::removeCustomLyricsFont) { Text("Quitar") }
+                    TextButton(onClick = vm::removeCustomLyricsFont) { Text(tr("Quitar")) }
                 }
             }
             fontMessage?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }

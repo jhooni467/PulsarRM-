@@ -113,8 +113,10 @@ fun OriginalPlayerScreen(
                     Modifier.weight(0.9f).fillMaxHeight().padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 24.dp)
-                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(maxWidth, maxHeight)) }
+                    val availableWidth = maxWidth
+                    val availableHeight = maxHeight
+                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, availableWidth, availableHeight, corner = 24.dp)
+                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(availableWidth, availableHeight)) }
                 }
                 Column(Modifier.weight(1.1f).fillMaxHeight()) {
                     OriginalHeader(vm, track, onClose, onOpenCollection)
@@ -136,8 +138,10 @@ fun OriginalPlayerScreen(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = BiasAlignment(0f, -0.14f)
                 ) {
-                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, screenWidth * 0.794f, maxHeight, corner = 24.dp)
-                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(screenWidth * 0.794f, maxHeight)) }
+                    val coverWidth = screenWidth * 0.794f
+                    val coverHeight = maxHeight
+                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, coverWidth, coverHeight, corner = 24.dp)
+                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(coverWidth, coverHeight)) }
                 }
                 OriginalInfo(track)
                 Spacer(Modifier.height(20.dp))

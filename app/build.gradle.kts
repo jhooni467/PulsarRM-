@@ -16,8 +16,6 @@ val releaseSigningConfigured = listOf(
     releaseKeyPassword
 ).all { !it.isNullOrBlank() }
 
-// Cada compilación de GitHub Actions recibe un número mayor que la anterior. En local, 16000.
-// Atención: GitHub reinicia GITHUB_RUN_NUMBER si se renombra o recrea el workflow; en ese caso hay que subir la base.
 val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
 
 android {
@@ -44,8 +42,10 @@ android {
     }
 
     buildTypes {
-        // Con la clave permanente disponible, debug y release comparten identidad y pueden actualizarse entre sí.
+        // APK temporal de pruebas: paquete separado para no tocar la instalación principal.
         getByName("debug") {
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
             if (releaseSigningConfigured) {
                 signingConfig = signingConfigs.getByName("release")
             }

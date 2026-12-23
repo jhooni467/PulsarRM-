@@ -1,4 +1,4 @@
-name: PulsarRM+ Android Build
+name: PulsarRM+ Android Test APK
 
 on:
   push:
@@ -13,46 +13,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: pulsarrm-plus-android-${{ github.event.pull_request.number || github.ref }}
+  group: pulsarrm-plus-android-test-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      PULSARRM_KEYSTORE_BASE64: ${{ secrets.PULSARRM_KEYSTORE_BASE64 }}
-      PULSARRM_KEYSTORE_PASSWORD: ${{ secrets.PULSARRM_KEYSTORE_PASSWORD }}
-      PULSARRM_KEY_ALIAS: ${{ secrets.PULSARRM_KEY_ALIAS }}
-      PULSARRM_KEY_PASSWORD: ${{ secrets.PULSARRM_KEY_PASSWORD }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Prepare persistent signing key
-        id: signing
-        shell: bash
-        run: |
-          set -euo pipefail
-          present=0
-          for name in PULSARRM_KEYSTORE_BASE64 PULSARRM_KEYSTORE_PASSWORD PULSARRM_KEY_ALIAS PULSARRM_KEY_PASSWORD; do
-            if [[ -n "${!name:-}" ]]; then present=$((present + 1)); fi
-          done
-          if [[ "$present" -eq 0 ]]; then
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Signing secrets are missing. Compilation and tests will run, but no installable APK can be published."
-            exit 0
-          fi
-          if [[ "$present" -ne 4 ]]; then
-            echo "::error::Signing secrets are incomplete. Configure all four PULSARRM_* secrets."
-            exit 1
-          fi
-          KEYSTORE="$RUNNER_TEMP/pulsarrm-release.jks"
-          printf '%s' "$PULSARRM_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-          test -s "$KEYSTORE"
-          keytool -list -keystore "$KEYSTORE" -storepass "$PULSARRM_KEYSTORE_PASSWORD" -alias "$PULSARRM_KEY_ALIAS" >/dev/null
-          echo "PULSARRM_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
-          echo "configured=true" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -71,51 +41,23 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Run Android unit tests and compile release APK
-        run: gradle testDebugUnitTest assembleRelease --stacktrace
+      - name: Run unit tests and build installable debug APK
+        run: gradle testDebugUnitTest assembleDebug --stacktrace
 
-      - name: Verify release APK
-        id: apk
-        shell: bash
+      - name: Verify debug APK signature
         run: |
           set -euo pipefail
-          SIGNED="app/build/outputs/apk/release/app-release.apk"
-          UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
-          if [[ -s "$SIGNED" ]]; then
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$SIGNED"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          elif [[ -s "$UNSIGNED" ]]; then
-            if [[ "${{ steps.signing.outputs.configured }}" == "true" ]]; then
-              echo "::error::Signing secrets are configured, but Gradle did not produce a signed release APK."
-              exit 1
-            fi
-            echo "::error::The release APK was compiled without a signature. Configure all four PULSARRM_* secrets; this APK cannot be installed." 
-            exit 1
-          else
-            echo "::error::No release APK was generated."
-            exit 1
-          fi
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
 
-      - name: Upload signed release APK
-        if: steps.apk.outputs.signed == 'true'
+      - name: Upload debug test APK
         uses: actions/upload-artifact@v4
         with:
-          name: PulsarRM-Plus-release-signed
-          path: app/build/outputs/apk/release/app-release.apk
+          name: PulsarRM-Plus-0.10.0-debug-test
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-
-      - name: Explain missing signing configuration
-        if: failure() && steps.signing.outputs.configured == 'false' && steps.apk.outcome == 'failure'
-        shell: bash
-        run: |
-          {
-            echo "## No se publicó un APK instalable"
-            echo ""
-            echo "La compilación se ejecutó, pero el APK de Release quedó sin firma."
-            echo "Configura los cuatro secretos PULSARRM_* en Settings → Secrets and variables → Actions y vuelve a ejecutar este workflow."
-            echo "Cuando esté firmado, aparecerá el artefacto PulsarRM-Plus-release-signed."
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Android test reports
         if: always()
@@ -127,3 +69,16 @@ jobs:
             app/build/test-results/testDebugUnitTest/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Build summary
+        if: success()
+        run: |
+          {
+            echo "## APK de prueba generado"
+            echo ""
+            echo "- Artefacto: PulsarRM-Plus-0.10.0-debug-test"
+            echo "- Paquete separado: com.pulsarrm.nativeplayer.test"
+            echo "- Firma de depuración temporal de GitHub Actions."
+            echo "- No requiere configurar secretos de firma."
+            echo "- La app principal instalada y sus datos no se modifican."
+          } >> "$GITHUB_STEP_SUMMARY"

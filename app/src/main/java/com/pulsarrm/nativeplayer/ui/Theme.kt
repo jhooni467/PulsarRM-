@@ -149,7 +149,6 @@ fun PulsarTheme(
         if (experienceScheme != null) null
         else ThemeAmbience(if (dynamicColors) null else themeVisual(accentThemeId), mode, clock)
     }
-    val view = androidx.compose.ui.platform.LocalView.current
     val windowArgb = animatedScheme.background.toArgb()
     androidx.compose.runtime.SideEffect {
         val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect

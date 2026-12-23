@@ -40,7 +40,7 @@ jobs:
           done
           if [[ "$present" -eq 0 ]]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Persistent signing secrets are not configured. This run will compile an unsigned release; do not install it."
+            echo "::warning::Signing secrets are missing. Compilation and tests will run, but no installable APK can be published."
             exit 0
           fi
           if [[ "$present" -ne 4 ]]; then
@@ -89,8 +89,8 @@ jobs:
               echo "::error::Signing secrets are configured, but Gradle did not produce a signed release APK."
               exit 1
             fi
-            echo "::warning::Unsigned APK is for compile verification only."
-            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::error::The release APK was compiled without a signature. Configure all four PULSARRM_* secrets; this APK cannot be installed." 
+            exit 1
           else
             echo "::error::No release APK was generated."
             exit 1
@@ -105,14 +105,17 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload unsigned compile-only APK
-        if: steps.apk.outputs.signed == 'false'
-        uses: actions/upload-artifact@v4
-        with:
-          name: PulsarRM-Plus-release-unsigned-COMPILE-ONLY
-          path: app/build/outputs/apk/release/app-release-unsigned.apk
-          if-no-files-found: error
-          retention-days: 7
+      - name: Explain missing signing configuration
+        if: failure() && steps.signing.outputs.configured == 'false' && steps.apk.outcome == 'failure'
+        shell: bash
+        run: |
+          {
+            echo "## No se publicó un APK instalable"
+            echo ""
+            echo "La compilación se ejecutó, pero el APK de Release quedó sin firma."
+            echo "Configura los cuatro secretos PULSARRM_* en Settings → Secrets and variables → Actions y vuelve a ejecutar este workflow."
+            echo "Cuando esté firmado, aparecerá el artefacto PulsarRM-Plus-release-signed."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Android test reports
         if: always()

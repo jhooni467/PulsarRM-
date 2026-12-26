@@ -175,7 +175,7 @@ jobs:
 
           theme = Path("app/src/main/java/com/pulsarrm/nativeplayer/ui/Theme.kt")
           source = theme.read_text(encoding="utf-8")
-          duplicate = "    val view = androidx.compose.ui.platform.LocalView.current\\n"
+          duplicate = "    val view = androidx.compose.ui.platform.LocalView.current\n"
           if source.count(duplicate) != 1:
               raise SystemExit(f"{theme}: expected exactly one redundant LocalView declaration, found {source.count(duplicate)}")
           theme.write_text(source.replace(duplicate, "", 1), encoding="utf-8")

@@ -100,13 +100,40 @@ jobs:
             ! -name "$ARCHIVE" \
             -exec rm -rf -- {} +
 
-          rsync -a --exclude='.github/workflows/' "$SOURCE_ROOT/." ./
+          rsync -a --exclude='.git/' --exclude='.github/workflows/' "$SOURCE_ROOT/." ./
           rm -f "$ARCHIVE"
 
           test -f settings.gradle.kts
           test -f app/build.gradle.kts
           test -f .github/workflows/android.yml
           echo "Imported PulsarRM+ ${ARCHIVE_VERSION}; ZIP removed from repository."
+
+      - name: Correct Media3 and Compose imports
+        if: steps.unpack.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          playback = Path("app/src/main/java/com/pulsarrm/nativeplayer/PlaybackService.kt")
+          source = playback.read_text(encoding="utf-8")
+          old_import = "import androidx.media3.exoplayer.source.DefaultShuffleOrder"
+          new_import = "import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder"
+          if old_import in source:
+              source = source.replace(old_import, new_import)
+          elif new_import not in source:
+              raise SystemExit(f"Expected DefaultShuffleOrder import was not found in {playback}")
+          playback.write_text(source, encoding="utf-8")
+
+          experiences = Path("app/src/main/java/com/pulsarrm/nativeplayer/ui/ExperiencesSettings.kt")
+          lines = experiences.read_text(encoding="utf-8").splitlines()
+          filtered = [line for line in lines if not (line.startswith("import ") and line.rstrip().endswith(".matchParentSize"))]
+          experiences.write_text("\n".join(filtered) + "\n", encoding="utf-8")
+          if ".matchParentSize()" not in experiences.read_text(encoding="utf-8"):
+              raise SystemExit(f"Expected matchParentSize usage was not found in {experiences}")
+          print("Corrected DefaultShuffleOrder import and removed invalid matchParentSize import.")
+          PY
 
       - name: Set up JDK 17
         if: steps.unpack.outputs.found == 'true'

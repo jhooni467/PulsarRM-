@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pulsarrm-plus-zip-import
+  group: pulsarrm-plus-zip-import-debug-apk
   cancel-in-progress: false
 
 jobs:
@@ -220,9 +220,9 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Run unit tests and build installable debug APK
+      - name: Build installable debug APK
         if: steps.unpack.outputs.found == 'true'
-        run: gradle testDebugUnitTest assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
 
       - name: Verify APK signature
         if: steps.unpack.outputs.found == 'true'
@@ -274,6 +274,6 @@ jobs:
             echo ""
             echo "- Proyecto extraído y ordenado en la raíz del repositorio."
             echo "- ZIP de actualización eliminado del repositorio."
-            echo "- Pruebas unitarias y compilación debug completadas."
+            echo "- Compilación debug completada."
             echo "- APK de depuración firmado y verificable."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -135,6 +135,23 @@ jobs:
           print("Corrected DefaultShuffleOrder import and removed invalid matchParentSize import.")
           PY
 
+      - name: Inspect Kotlin compiler error context
+        if: steps.unpack.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for spec in \
+            "app/src/main/java/com/pulsarrm/nativeplayer/ui/OriginalPlayerScreen.kt:92:138" \
+            "app/src/main/java/com/pulsarrm/nativeplayer/ui/PlayerScreen.kt:95:140" \
+            "app/src/main/java/com/pulsarrm/nativeplayer/ui/Theme.kt:105:168"; do
+            file="${spec%%:*}"
+            range="${spec#*:}"
+            start="${range%%:*}"
+            end="${range##*:}"
+            echo "===== $file:$start-$end ====="
+            sed -n "${start},${end}p" "$file"
+          done
+
       - name: Set up JDK 17
         if: steps.unpack.outputs.found == 'true'
         uses: actions/setup-java@v4

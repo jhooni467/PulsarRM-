@@ -154,24 +154,24 @@ jobs:
           original = "app/src/main/java/com/pulsarrm/nativeplayer/ui/OriginalPlayerScreen.kt"
           replace_exact(original,
               "CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 24.dp)",
-              "CanvasCard(vm, canvasStage, track, canvasFile, this.maxWidth, this.maxHeight, corner = 24.dp)", 1)
+              "CanvasCard(vm, canvasStage, track, canvasFile, this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight, corner = 24.dp)", 1)
           replace_exact(original,
               "OriginalCover(vm, track, minOf(maxWidth, maxHeight))",
-              "OriginalCover(vm, track, minOf(this.maxWidth, this.maxHeight))", 1)
+              "OriginalCover(vm, track, minOf(this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight))", 1)
           replace_exact(original,
               "CanvasCard(vm, canvasStage, track, canvasFile, screenWidth * 0.794f, maxHeight, corner = 24.dp)",
-              "CanvasCard(vm, canvasStage, track, canvasFile, screenWidth * 0.794f, this.maxHeight, corner = 24.dp)", 1)
+              "CanvasCard(vm, canvasStage, track, canvasFile, screenWidth * 0.794f, this@BoxWithConstraints.maxHeight, corner = 24.dp)", 1)
           replace_exact(original,
               "OriginalCover(vm, track, minOf(screenWidth * 0.794f, maxHeight))",
-              "OriginalCover(vm, track, minOf(screenWidth * 0.794f, this.maxHeight))", 1)
+              "OriginalCover(vm, track, minOf(screenWidth * 0.794f, this@BoxWithConstraints.maxHeight))", 1)
 
           player = "app/src/main/java/com/pulsarrm/nativeplayer/ui/PlayerScreen.kt"
           replace_exact(player,
               "CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 36.dp)",
-              "CanvasCard(vm, canvasStage, track, canvasFile, this.maxWidth, this.maxHeight, corner = 36.dp)", 2)
+              "CanvasCard(vm, canvasStage, track, canvasFile, this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight, corner = 36.dp)", 2)
           replace_exact(player,
               "NativeCover(vm, track, minOf(maxWidth, maxHeight), accent)",
-              "NativeCover(vm, track, minOf(this.maxWidth, this.maxHeight), accent)", 2)
+              "NativeCover(vm, track, minOf(this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight), accent)", 2)
 
           theme = Path("app/src/main/java/com/pulsarrm/nativeplayer/ui/Theme.kt")
           source = theme.read_text(encoding="utf-8")

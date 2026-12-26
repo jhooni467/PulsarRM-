@@ -22,12 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -59,18 +53,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.sp
 import com.pulsarrm.nativeplayer.MusicGroups
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.ui.graphics.Brush
 
 data class CollectionContent(
@@ -194,7 +180,7 @@ fun CollectionScreen(
             Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
                 when {
                     selectionMode -> Icon(
-                        if (chosen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                        if (chosen) PulsarIcons.CheckCircle else PulsarIcons.RadioButtonUnchecked,
                         contentDescription = if (chosen) tr("Seleccionada") else tr("No seleccionada"),
                         tint = if (chosen) accentInk else subInk, modifier = Modifier.size(22.dp)
                     )
@@ -229,21 +215,21 @@ fun CollectionScreen(
                 }
             }
             if (vm.isFavorite(track.id)) {
-                Icon(Icons.Rounded.Favorite, contentDescription = tr("Me gusta"), tint = accentInk,
+                Icon(PulsarIcons.Favorite, contentDescription = tr("Me gusta"), tint = accentInk,
                     modifier = Modifier.padding(horizontal = 4.dp).size(15.dp))
             }
             Text(formatDuration(track.duration), color = subInk, style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(start = 6.dp))
             Box {
                 IconButton(onClick = { menuFor = menuId }, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = tr("Más opciones"), tint = subInk, modifier = Modifier.size(20.dp))
+                    Icon(PulsarIcons.MoreVert, contentDescription = tr("Más opciones"), tint = subInk, modifier = Modifier.size(20.dp))
                 }
                 PulsarMenu(expanded = menuFor == menuId, onDismissRequest = { menuFor = null }) {
-                    PulsarMenuItem(tr("Reproducir a continuación"), Icons.AutoMirrored.Rounded.PlaylistPlay, { menuFor = null; vm.playNext(track) })
-                    PulsarMenuItem(tr("Añadir a la cola"), Icons.AutoMirrored.Rounded.QueueMusic, { menuFor = null; vm.addToQueue(track) })
+                    PulsarMenuItem(tr("Reproducir a continuación"), PulsarIcons.PlaylistPlay, { menuFor = null; vm.playNext(track) })
+                    PulsarMenuItem(tr("Añadir a la cola"), PulsarIcons.QueueMusic, { menuFor = null; vm.addToQueue(track) })
                     PulsarMenuItem(
                         if (vm.isFavorite(track.id)) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
-                        if (vm.isFavorite(track.id)) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        if (vm.isFavorite(track.id)) PulsarIcons.Favorite else PulsarIcons.FavoriteBorder,
                         { menuFor = null; vm.toggleFavorite(track.id) },
                         selected = vm.isFavorite(track.id)
                     )
@@ -251,7 +237,7 @@ fun CollectionScreen(
                     if (!primaryArtist.isNullOrBlank() && track.artist != MusicGroups.UNKNOWN_ARTIST &&
                         MusicGroups.artistKey(primaryArtist) != content.key
                     ) {
-                        PulsarMenuItem(tr("Ir al artista"), Icons.Rounded.Person, {
+                        PulsarMenuItem(tr("Ir al artista"), PulsarIcons.Person, {
                             menuFor = null
                             onOpenCollection(KIND_ARTIST, MusicGroups.artistKey(primaryArtist))
                         })
@@ -289,7 +275,7 @@ fun CollectionScreen(
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { if (selectionMode) selected = emptySet() else onBack() }) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
+                            Icon(PulsarIcons.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
                         }
                         Text(
                             if (selectionMode) (if (selected.size == 1) tr("1 seleccionada") else selected.size.toString() + tr(" seleccionadas"))
@@ -334,13 +320,13 @@ fun CollectionScreen(
                             Button(onClick = { vm.playCollection(content.tracks) }, enabled = content.tracks.isNotEmpty(),
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
-                                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                                Icon(PulsarIcons.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(5.dp)); Text(tr("Reproducir"))
                             }
                             Button(onClick = { vm.playCollection(content.tracks, shuffle = true) }, enabled = content.tracks.isNotEmpty(),
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(containerColor = scheme.surfaceContainerHigh, contentColor = scheme.onSurface)) {
-                                Icon(Icons.Rounded.Shuffle, contentDescription = null)
+                                Icon(PulsarIcons.Shuffle, contentDescription = null)
                                 Spacer(Modifier.width(5.dp)); Text(tr("Aleatorio"))
                             }
                         }
@@ -438,19 +424,19 @@ fun CollectionScreen(
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SelectionAction(tr("Reproducir"), Icons.Rounded.PlayArrow, Modifier.weight(1f)) {
+                    SelectionAction(tr("Reproducir"), PulsarIcons.PlayArrow, Modifier.weight(1f)) {
                         vm.playCollection(chosenTracks); selected = emptySet()
                     }
-                    SelectionAction(tr("Siguiente"), Icons.AutoMirrored.Rounded.PlaylistPlay, Modifier.weight(1f)) {
+                    SelectionAction(tr("Siguiente"), PulsarIcons.PlaylistPlay, Modifier.weight(1f)) {
                         chosenTracks.asReversed().forEach(vm::playNext); selected = emptySet()
                     }
-                    SelectionAction(tr("Cola"), Icons.AutoMirrored.Rounded.QueueMusic, Modifier.weight(1f)) {
+                    SelectionAction(tr("Cola"), PulsarIcons.QueueMusic, Modifier.weight(1f)) {
                         chosenTracks.forEach(vm::addToQueue); selected = emptySet()
                     }
                     val allFavorite = chosenTracks.isNotEmpty() && chosenTracks.all { vm.isFavorite(it.id) }
                     SelectionAction(
                         if (allFavorite) tr("Quitar") else tr("Me gusta"),
-                        if (allFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        if (allFavorite) PulsarIcons.Favorite else PulsarIcons.FavoriteBorder,
                         Modifier.weight(1f)
                     ) {
                         chosenTracks.forEach { if (vm.isFavorite(it.id) == allFavorite) vm.toggleFavorite(it.id) }

@@ -24,9 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -162,7 +159,7 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
                             )
                         } else {
                             Icon(
-                                Icons.Rounded.AddPhotoAlternate,
+                                PulsarIcons.AddPhotoAlternate,
                                 contentDescription = tr("Sin portada"),
                                 tint = scheme.onSurfaceVariant,
                                 modifier = Modifier.size(40.dp)
@@ -171,7 +168,7 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
                     }
                     Column(Modifier.padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         TextButton(onClick = { picker.launch("image/*") }, enabled = !saving) {
-                            Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(PulsarIcons.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(8.dp))
                             Text(if (hasCover) tr("Cambiar portada") else tr("Elegir portada"))
                         }
@@ -179,7 +176,7 @@ fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> U
                             onClick = { cover = CoverEdit.Remove },
                             enabled = !saving && hasCover
                         ) {
-                            Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(PulsarIcons.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(8.dp))
                             Text(tr("Quitar portada"))
                         }

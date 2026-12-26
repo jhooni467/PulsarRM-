@@ -1,5 +1,11 @@
 package com.pulsarrm.nativeplayer.ui
 
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.composed
+import androidx.compose.ui.layout.layout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -70,7 +76,16 @@ fun Modifier.lockInput(locked: Boolean): Modifier =
 
 /** Respeta barra de estado, recortes de cámara, navegación y teclado en pantallas completas. */
 @Composable
-fun Modifier.screenInsetsPadding(): Modifier = windowInsetsPadding(WindowInsets.safeDrawing)
+fun Modifier.screenInsetsPadding(): Modifier = composed { stableSystemBarsPadding().imePadding() }
+
+/**
+ * Márgenes de las barras del sistema y el recorte de pantalla contando las barras aunque estén ocultas: entrar o salir de
+ * pantalla completa no mueve ni redimensiona el contenido (el fondo sí llega hasta los bordes).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun Modifier.stableSystemBarsPadding(): Modifier =
+    windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout))
 
 /** Capa de pantalla completa con fondo opaco y captura de los toques restantes. */
 @Composable
@@ -90,4 +105,15 @@ fun OverlayLayer(
             content()
         }
     }
+}
+
+/**
+ * Extiende una fila horizontal hasta los bordes de la pantalla aunque su lista tenga margen [margin]. Sin esto, las tarjetas
+ * se cortan en seco en el margen y dejan un borde vertical visible.
+ */
+fun Modifier.fullBleed(margin: androidx.compose.ui.unit.Dp): Modifier = layout { measurable, constraints ->
+    val extra = margin.roundToPx()
+    val width = constraints.maxWidth + extra * 2
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
 }

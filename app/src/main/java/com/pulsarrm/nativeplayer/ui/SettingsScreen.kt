@@ -40,16 +40,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -114,13 +104,13 @@ private data class SettingsDestination(
 )
 
 private val settingsDestinations get() = listOf(
-    SettingsDestination("personalization", tr("Personalización"), tr("Apariencia y letras"), Icons.Rounded.Palette),
-    SettingsDestination("player", tr("Reproductor"), tr("Elige el diseño del reproductor completo"), Icons.Rounded.GraphicEq),
-    SettingsDestination("reproduction", tr("Reproducción"), tr("Entre canciones y temporizador"), Icons.Rounded.GraphicEq),
-    SettingsDestination("performance", tr("Rendimiento y pantalla"), tr("Transiciones, animaciones y efectos"), Icons.Rounded.Tune),
-    SettingsDestination("audio", tr("Audio"), tr("Ecualizador y sonido"), Icons.Rounded.GraphicEq),
-    SettingsDestination("library", tr("Biblioteca musical"), tr("Tu música y actualización de biblioteca"), Icons.Rounded.LibraryMusic),
-    SettingsDestination("about", tr("Acerca de"), tr("Versión e información de Pulsar RM"), Icons.Rounded.Info)
+    SettingsDestination("personalization", tr("Personalización"), tr("Apariencia y letras"), PulsarIcons.Palette),
+    SettingsDestination("player", tr("Reproductor"), tr("Elige el diseño del reproductor completo"), PulsarIcons.GraphicEq),
+    SettingsDestination("reproduction", tr("Reproducción"), tr("Entre canciones y temporizador"), PulsarIcons.GraphicEq),
+    SettingsDestination("performance", tr("Rendimiento y pantalla"), tr("Transiciones, animaciones y efectos"), PulsarIcons.Tune),
+    SettingsDestination("audio", tr("Audio"), tr("Ecualizador y sonido"), PulsarIcons.GraphicEq),
+    SettingsDestination("library", tr("Biblioteca musical"), tr("Tu música y actualización de biblioteca"), PulsarIcons.LibraryMusic),
+    SettingsDestination("about", tr("Acerca de"), tr("Versión e información de Pulsar RM"), PulsarIcons.Info)
 )
 
 @Composable
@@ -219,7 +209,7 @@ private fun SettingsHome(padding: PaddingValues, onOpen: (String) -> Unit) {
                         Text(destination.title, color = scheme.onBackground, fontWeight = FontWeight.Bold)
                         Text(destination.description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Abrir {0}", destination.title), tint = scheme.onSurfaceVariant)
+                    Icon(PulsarIcons.ChevronRight, contentDescription = tr("Abrir {0}", destination.title), tint = scheme.onSurfaceVariant)
                 }
             }
         }
@@ -239,19 +229,19 @@ private fun PersonalizationSettings(
         PersonalizationDestinationRow(
             title = tr("Apariencia"),
             description = tr("Modo de la app, siete temas de color y estilo del mini reproductor."),
-            icon = Icons.Rounded.Palette,
+            icon = PulsarIcons.Palette,
             onClick = { onOpen("appearance") }
         )
         PersonalizationDestinationRow(
             title = tr("Letras"),
             description = tr("Fuentes, tamaño, sincronización, duetos y visualización."),
-            icon = Icons.Rounded.TextFields,
+            icon = PulsarIcons.TextFields,
             onClick = { onOpen("lyrics") }
         )
         PersonalizationDestinationRow(
             title = tr("Experiencia"),
             description = tr("Transforma por completo la identidad visual de la app. Disponible: Vinyl."),
-            icon = Icons.Rounded.AutoAwesome,
+            icon = PulsarIcons.AutoAwesome,
             onClick = { onOpen("experiences") }
         )
     }
@@ -285,7 +275,7 @@ private fun PersonalizationDestinationRow(
                 Text(title, color = scheme.onBackground, fontWeight = FontWeight.Bold)
                 Text(description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Abrir ") + title, tint = scheme.onSurfaceVariant)
+            Icon(PulsarIcons.ChevronRight, contentDescription = tr("Abrir ") + title, tint = scheme.onSurfaceVariant)
         }
     }
 }
@@ -310,7 +300,7 @@ internal fun SettingsPage(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
+                Icon(PulsarIcons.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
             }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = scheme.onBackground)
@@ -470,10 +460,12 @@ private fun PlayerSettings(vm: PlayerViewModel, padding: PaddingValues, onBack: 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
         SettingsCard(tr("Estilo del reproductor completo"), tr("Se aplica al instante.")) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StyleOption(tr("Native"), tr("Moderno, con controles en mosaico."), vm.playerStyle == "native", Modifier.weight(1f), false) { vm.changePlayerStyle("native") }
-                StyleOption(tr("Original"), tr("El diseño clásico de Pulsar RM."), vm.playerStyle == "original", Modifier.weight(1f), true) { vm.changePlayerStyle("original") }
-            }
+            ChoiceRow(
+                tr("Estilo"),
+                listOf("immersive" to tr("Inmersivo"), "native" to tr("Native"), "original" to tr("Original")),
+                vm.playerStyle,
+                vm::changePlayerStyle
+            )
         }
         PlayerBackgroundCard(vm)
                 }
@@ -525,6 +517,14 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
 
     val context = LocalContext.current
     SettingsPage(tr("Reproducción"), tr("Continuidad entre canciones y apagado automático."), padding, onBack) {
+        SettingsCard(tr("Efectos visuales")) {
+            ToggleRow(
+                tr("Carátula reactiva al audio"),
+                tr("La carátula y el fondo del reproductor grande laten con el bombo y los graves. No usa el micrófono ni cambia el sonido."),
+                vm.audioReactive,
+                vm::changeAudioReactive
+            )
+        }
         SettingsCard(tr("Segundo plano"), tr("La música sigue al cambiar de app o apagar la pantalla. Algunos teléfonos la cierran para ahorrar batería.")) {
             TextButton(onClick = {
                 runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
@@ -673,7 +673,7 @@ private fun AudioSettings(
                 onClick = onOpenEqualizer,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) {
-                Icon(Icons.Rounded.GraphicEq, contentDescription = null)
+                Icon(PulsarIcons.GraphicEq, contentDescription = null)
                 Spacer(Modifier.width(7.dp))
                 Text(tr("Abrir ecualizador"))
             }

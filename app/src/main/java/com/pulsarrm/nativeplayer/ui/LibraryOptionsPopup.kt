@@ -29,15 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.SortByAlpha
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,16 +52,16 @@ import androidx.compose.ui.window.DialogProperties
 private data class LibraryOption(val value: Int, val label: String, val icon: ImageVector)
 
 private val FILTER_OPTIONS get() = listOf(
-    LibraryOption(0, tr("Todas"), Icons.Rounded.LibraryMusic),
-    LibraryOption(1, tr("Favoritas"), Icons.Rounded.Favorite),
-    LibraryOption(2, tr("Escuchadas"), Icons.Rounded.History),
-    LibraryOption(3, tr("Más escuchadas"), Icons.Rounded.TrendingUp)
+    LibraryOption(0, tr("Todas"), PulsarIcons.LibraryMusic),
+    LibraryOption(1, tr("Favoritas"), PulsarIcons.Favorite),
+    LibraryOption(2, tr("Escuchadas"), PulsarIcons.History),
+    LibraryOption(3, tr("Más escuchadas"), PulsarIcons.TrendingUp)
 )
 
 private val SORT_OPTIONS get() = listOf(
-    LibraryOption(0, tr("Título"), Icons.Rounded.SortByAlpha),
-    LibraryOption(1, tr("Artista"), Icons.Rounded.Person),
-    LibraryOption(2, tr("Añadidas"), Icons.Rounded.Schedule)
+    LibraryOption(0, tr("Título"), PulsarIcons.SortByAlpha),
+    LibraryOption(1, tr("Artista"), PulsarIcons.Person),
+    LibraryOption(2, tr("Añadidas"), PulsarIcons.Schedule)
 )
 
 /**
@@ -207,7 +198,7 @@ private fun OptionRow(option: LibraryOption, selected: Boolean, enabled: Boolean
             modifier = Modifier.weight(1f).padding(start = 14.dp)
         )
         if (selected) {
-            Icon(Icons.Rounded.Check, contentDescription = tr("Seleccionado"), tint = scheme.primary, modifier = Modifier.size(19.dp))
+            Icon(PulsarIcons.Check, contentDescription = tr("Seleccionado"), tint = scheme.primary, modifier = Modifier.size(19.dp))
         }
     }
 }

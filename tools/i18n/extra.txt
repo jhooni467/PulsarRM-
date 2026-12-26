@@ -24,3 +24,30 @@ Exportar datos|Export data|Exportar dados|
 Importar datos (reemplaza los actuales)|Import data (replaces current data)|Importar dados (substitui os atuais)|
 Cerrar la app|Close the app|Fechar o app|Fechar a aplicação
 Varios artistas|Various artists|Vários artistas|
+Posición de la canción|Track position|Posição da música|
+Lista|Playlist|Playlist|Lista
+Buscar en la lista|Search this playlist|Buscar na playlist|Pesquisar na lista
+Fondo de la lista|Playlist background|Fundo da playlist|Fundo da lista
+Esta lista todavía no tiene canciones visibles.|There are no songs to show in this playlist yet.|Ainda não há músicas para mostrar nesta playlist.|Ainda não há músicas para apresentar nesta lista.
+Sonando|Now playing|Tocando agora|A reproduzir
+Tocar en seguida|Play next|Tocar em seguida|Reproduzir a seguir
+Seleccionadas: {0}|Selected: §|Selecionadas: §|
+Seleccionar todo|Select all|Selecionar tudo|
+Sin seleccionar|Not selected|Não selecionada|
+Color|Colour|Cor|
+Degradado|Gradient|Degradê|Gradiente
+Copiando…|Copying…|Copiando…|A copiar…
+No se pudo usar ese archivo (máximo 200 MB). Prueba con otro.|That file couldn’t be used (200 MB maximum). Try another one.|Não foi possível usar esse arquivo (máximo de 200 MB). Tente outro.|Não foi possível usar esse ficheiro (máximo de 200 MB). Experimente outro.
+Ampliación|Zoom|Zoom|
+Posición horizontal|Horizontal position|Posição horizontal|
+Posición vertical|Vertical position|Posição vertical|
+Desenfoque|Blur|Desfoque|
+Oscuridad|Darkness|Escurecimento|
+En esta versión de Android el vídeo no se puede desenfocar.|This Android version can’t blur video.|Nesta versão do Android não dá para desfocar o vídeo.|Nesta versão do Android não é possível desfocar o vídeo.
+Inmersivo|Immersive|Imersivo|
+Carátula reactiva al audio|Audio-reactive artwork|Capa reativa ao áudio|
+La carátula y el fondo del reproductor grande laten con el bombo y los graves. No usa el micrófono ni cambia el sonido.|The large player’s artwork and background pulse with the kick and bass. It doesn’t use the microphone or change the sound.|A capa e o fundo do player grande pulsam com o bumbo e os graves. Não usa o microfone nem altera o som.|A capa e o fundo do leitor grande pulsam com o bombo e os graves. Não usa o microfone nem altera o som.
+Cerrar el reproductor|Close player|Fechar o player|Fechar o leitor
+Agregar a una lista|Add to playlist|Adicionar à playlist|Adicionar a uma lista
+Abrir la letra|Open lyrics|Abrir a letra|
+Ya está en la lista|Already in this playlist|Já está na playlist|Já está na lista

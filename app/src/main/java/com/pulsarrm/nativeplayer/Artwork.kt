@@ -26,6 +26,7 @@ class Artwork(val bitmap: Bitmap, val accent: Int?, val seed: CoverSeed?)
 class SeedResult(val seed: CoverSeed?)
 
 object ArtworkLoader {
+    private const val SYSTEM_PX = 720
     private const val TAG = "PulsarArtwork"
     private val cache = object : LruCache<String, Artwork>((Runtime.getRuntime().maxMemory() / 8 / 1024).toInt()) {
         override fun sizeOf(key: String, value: Artwork): Int = value.bitmap.byteCount / 1024
@@ -69,14 +70,24 @@ object ArtworkLoader {
         withContext(Dispatchers.IO) {
             cache.get(key(track.id, size))?.let { return@withContext it }
             if (track.id in missing) return@withContext null
+            var failed = false
             val bitmap = decodeGate.withPermit {
                 cache.get(key(track.id, size))?.let { return@withPermit null }
-                runCatching { decode(context, track, size.px) }
-                    .onFailure { Log.w(TAG, "No se pudo leer la portada de ${track.id}", it) }
-                    .getOrNull()
+                try {
+                    decode(context, track, size.px)
+                } catch (error: Exception) {
+                    failed = true
+                    Log.w(TAG, "No se pudo leer la portada de ${track.id}", error)
+                    null
+                } catch (error: OutOfMemoryError) {
+                    failed = true
+                    Log.w(TAG, "Sin memoria para la portada de ${track.id}", error)
+                    null
+                }
             }
             cache.get(key(track.id, size))?.let { return@withContext it }
             if (bitmap == null) {
+                if (failed) return@withContext null // se volverá a intentar: no es lo mismo que «no tiene portada»
                 missing.add(track.id)
                 if (seedCache.get(track.id) == null) seedCache.put(track.id, SeedResult(null))
                 return@withContext null
@@ -98,25 +109,32 @@ object ArtworkLoader {
             }
         }
         if (TrackMetadataStore.isCoverRemoved(context, track.id)) return null
-        // Para tarjetas y filas pequeñas, prioriza la miniatura reducida/caché que ofrece MediaStore.
-        // Las portadas medianas/grandes conservan la imagen incrustada como primera opción.
-        if (Build.VERSION.SDK_INT >= 29 && targetPx <= ArtSize.MEDIUM.px) {
-            runCatching { context.contentResolver.loadThumbnail(track.uri, Size(targetPx, targetPx), null) }
-                .getOrNull()?.let { return it }
+        // Filas pequeñas: la miniatura de MediaStore basta y es rápida. En tamaños grandes se usa siempre el original,
+        // porque la miniatura del sistema puede tener mucha menos resolución y verse borrosa.
+        if (Build.VERSION.SDK_INT >= 29 && targetPx <= ArtSize.SMALL.px) {
+            thumbnail(context, track.uri, targetPx)?.let { return it }
         }
         embeddedPicture(context, track.uri)?.let { bytes -> decodeSampled(bytes, targetPx)?.let { return it } }
+        runCatching { loadLegacy(context, track, targetPx) }.getOrNull()?.let { return it }
         if (Build.VERSION.SDK_INT >= 29) {
-            runCatching { context.contentResolver.loadThumbnail(track.uri, Size(targetPx, targetPx), null) }
-                .getOrNull()?.let { return it }
+            thumbnail(context, track.uri, targetPx)?.let { return it }
             if (track.albumId > 0L) {
-                val albumUri = ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, track.albumId)
-                runCatching { context.contentResolver.loadThumbnail(albumUri, Size(targetPx, targetPx), null) }
-                    .getOrNull()?.let { return it }
+                thumbnail(context, ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, track.albumId), targetPx)
+                    ?.let { return it }
             }
-            return null
         }
-        return loadLegacy(context, track, targetPx)
+        return null
     }
+
+    private fun thumbnail(context: Context, uri: Uri, targetPx: Int): Bitmap? =
+        if (Build.VERSION.SDK_INT >= 29) {
+            runCatching { context.contentResolver.loadThumbnail(uri, Size(targetPx, targetPx), null) }.getOrNull()
+        } else null
+
+    /** Carga síncrona para la notificación y la pantalla de bloqueo (llamar fuera del hilo principal). */
+    fun loadForSystem(context: Context, track: MusicTrack): Bitmap? =
+        cache.get(key(track.id, ArtSize.LARGE))?.bitmap ?: cache.get(key(track.id, ArtSize.MEDIUM))?.bitmap
+            ?: decode(context, track, SYSTEM_PX)
 
     private fun embeddedPicture(context: Context, uri: Uri): ByteArray? {
         val retriever = MediaMetadataRetriever()

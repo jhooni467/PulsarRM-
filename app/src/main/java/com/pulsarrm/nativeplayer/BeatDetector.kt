@@ -22,7 +22,8 @@ class BeatDetector {
 
     private val times = LongArray(CAPACITY)
     private val levels = FloatArray(CAPACITY)
-    private var size = 0
+    // Sin cerrojos: escribe el hilo de audio y lee la interfaz; como mucho se pierde un pulso de un fotograma.
+    @Volatile private var size = 0
     private var next = 0
 
     fun configure(rate: Int) {
@@ -33,7 +34,6 @@ class BeatDetector {
         clear()
     }
 
-    @Synchronized
     fun clear() {
         low1 = 0.0; low2 = 0.0; sum = 0.0; count = 0; average = 0.0; size = 0; next = 0
     }
@@ -54,7 +54,6 @@ class BeatDetector {
         store(hopStartUs, level)
     }
 
-    @Synchronized
     private fun store(timeUs: Long, level: Float) {
         times[next] = timeUs
         levels[next] = level
@@ -63,7 +62,6 @@ class BeatDetector {
     }
 
     /** Pulso (0–1) alrededor del instante que está sonando. */
-    @Synchronized
     fun levelAt(timeUs: Long): Float {
         var best = 0f
         for (i in 0 until size) if (times[i] in (timeUs - 40_000L)..(timeUs + 10_000L) && levels[i] > best) best = levels[i]

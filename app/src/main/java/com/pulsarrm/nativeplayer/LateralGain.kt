@@ -18,6 +18,10 @@ internal class LateralGain {
     var right = 0.0
         private set
     private var sampleRate = 0
+    private var cachedLeftDb = Float.NaN
+    private var cachedRightDb = Float.NaN
+    private var targetL = 1.0
+    private var targetR = 1.0
     private var gainL = 1.0
     private var gainR = 1.0
     private var low = 0.0
@@ -41,8 +45,17 @@ internal class LateralGain {
 
     /** Calcula en [left] y [right] el lado que corresponde a cada canal. */
     fun process(side: Double, leftDb: Float, rightDb: Float) {
-        gainL += smooth * (10.0.pow(leftDb.coerceIn(0f, MAX_DB) / 20.0) - gainL)
-        gainR += smooth * (10.0.pow(rightDb.coerceIn(0f, MAX_DB) / 20.0) - gainR)
+        // La potencia solo se calcula cuando cambia el ajuste (no 88.000 veces por segundo en el hilo de audio).
+        if (leftDb != cachedLeftDb) {
+            cachedLeftDb = leftDb
+            targetL = 10.0.pow(leftDb.coerceIn(0f, MAX_DB) / 20.0)
+        }
+        if (rightDb != cachedRightDb) {
+            cachedRightDb = rightDb
+            targetR = 10.0.pow(rightDb.coerceIn(0f, MAX_DB) / 20.0)
+        }
+        gainL += smooth * (targetL - gainL)
+        gainR += smooth * (targetR - gainR)
         low += lowCoefficient * (side - low)
         if (abs(low) < 1e-20) low = 0.0
         left = gainL * side - (gainL - 1.0) * low

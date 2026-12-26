@@ -23,10 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -339,8 +335,8 @@ internal fun VinylNavigationBar(
             border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.5f))
         ) {
             Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                VinylNavItem(tr("Inicio"), Icons.Rounded.Home, selectedTab == 0, palette, onHome, Modifier.weight(1f))
-                VinylNavItem(tr("Biblioteca"), Icons.Rounded.LibraryMusic, selectedTab == 1, palette, onLibrary, Modifier.weight(1f))
+                VinylNavItem(tr("Inicio"), PulsarIcons.Home, selectedTab == 0, palette, onHome, Modifier.weight(1f))
+                VinylNavItem(tr("Biblioteca"), PulsarIcons.LibraryMusic, selectedTab == 1, palette, onLibrary, Modifier.weight(1f))
             }
         }
         Box(
@@ -348,7 +344,7 @@ internal fun VinylNavigationBar(
             contentAlignment = Alignment.Center
         ) {
             Canvas(Modifier.fillMaxSize()) { drawVinylBody(palette.toScene()); drawCircle(palette.accent.copy(alpha = 0.9f), size.minDimension * 0.22f, center) }
-            Icon(Icons.Rounded.Search, contentDescription = tr("Buscar"), tint = palette.backgroundTop, modifier = Modifier.size(20.dp))
+            Icon(PulsarIcons.Search, contentDescription = tr("Buscar"), tint = palette.backgroundTop, modifier = Modifier.size(20.dp))
         }
     }
 }

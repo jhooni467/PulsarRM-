@@ -8,13 +8,11 @@ import android.net.Uri
 import android.util.Log
 import java.nio.ByteOrder
 
-class DecodedAudio(val samples: FloatArray, val sampleRate: Int)
-
 /** Decodifica en el dispositivo un fragmento de audio local a PCM mono, sin subir archivos. */
 object AudioDecoder {
     private const val TAG = "PulsarAnalysis"
-    private const val MAX_SECONDS = 45
-    private const val TIMEOUT_US = 10_000L
+    private const val MAX_SECONDS = 30 // suficiente para tempo y energía
+    private const val TIMEOUT_US = 4_000L
     private const val MAX_WALL_MS = 25_000L
 
     fun decodeSegment(context: Context, uri: Uri, durationMs: Long, shouldContinue: () -> Boolean): DecodedAudio? {
@@ -45,18 +43,19 @@ object AudioDecoder {
             var sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             var floatPcm = false
-            val chunks = ArrayList<FloatArray>()
-            var collectedFrames = 0
+            // Se reduce a la frecuencia de análisis mientras se decodifica: no se guarda el audio completo en memoria.
+            var reducer = MonoReducer(sampleRate, MAX_SECONDS)
             val info = MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
             val startedAt = System.currentTimeMillis()
 
-            while (!outputDone && collectedFrames < MAX_SECONDS * sampleRate) {
+            while (!outputDone && !reducer.full) {
                 if (!shouldContinue() || System.currentTimeMillis() - startedAt > MAX_WALL_MS) return null
-                if (!inputDone) {
-                    val inIndex = codec.dequeueInputBuffer(TIMEOUT_US)
-                    if (inIndex >= 0) {
+                while (!inputDone) {
+                    val inIndex = codec.dequeueInputBuffer(0L)
+                    if (inIndex < 0) break
+                    run {
                         val inBuffer = codec.getInputBuffer(inIndex)
                         val size = if (inBuffer != null) extractor.readSampleData(inBuffer, 0) else -1
                         if (size < 0) {
@@ -75,28 +74,22 @@ object AudioDecoder {
                         outBuffer.position(info.offset)
                         outBuffer.limit(info.offset + info.size)
                         outBuffer.order(ByteOrder.LITTLE_ENDIAN)
-                        val mono = toMono(outBuffer, channels, floatPcm)
-                        chunks.add(mono)
-                        collectedFrames += mono.size
+                        reducer.add(outBuffer, channels, floatPcm)
                     }
                     codec.releaseOutputBuffer(outIndex, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
                 } else if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     val out = codec.outputFormat
-                    if (out.containsKey(MediaFormat.KEY_SAMPLE_RATE)) sampleRate = out.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    if (out.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                        val rate = out.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        if (rate != sampleRate) { sampleRate = rate; reducer = MonoReducer(rate, MAX_SECONDS) }
+                    }
                     if (out.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) channels = out.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                     floatPcm = out.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
                         out.getInteger(MediaFormat.KEY_PCM_ENCODING) == android.media.AudioFormat.ENCODING_PCM_FLOAT
                 }
             }
-            if (collectedFrames == 0) return null
-            val all = FloatArray(collectedFrames)
-            var offset = 0
-            for (chunk in chunks) {
-                System.arraycopy(chunk, 0, all, offset, chunk.size)
-                offset += chunk.size
-            }
-            return DecodedAudio(AudioFeatures.decimate(all, sampleRate), minOf(sampleRate, AudioFeatures.TARGET_RATE))
+            return reducer.result()
         } catch (error: Exception) {
             Log.w(TAG, "No se pudo decodificar ${uri}", error)
             return null
@@ -104,27 +97,6 @@ object AudioDecoder {
             runCatching { codec?.stop() }
             runCatching { codec?.release() }
             runCatching { extractor.release() }
-        }
-    }
-
-    private fun toMono(buffer: java.nio.ByteBuffer, channels: Int, floatPcm: Boolean): FloatArray {
-        val ch = if (channels < 1) 1 else channels
-        return if (floatPcm) {
-            val floats = buffer.asFloatBuffer()
-            val frames = floats.remaining() / ch
-            FloatArray(frames) { frame ->
-                var sum = 0f
-                for (channel in 0 until ch) sum += floats.get(frame * ch + channel)
-                sum / ch
-            }
-        } else {
-            val shorts = buffer.asShortBuffer()
-            val frames = shorts.remaining() / ch
-            FloatArray(frames) { frame ->
-                var sum = 0
-                for (channel in 0 until ch) sum += shorts.get(frame * ch + channel).toInt()
-                sum / (ch * 32768f)
-            }
         }
     }
 }

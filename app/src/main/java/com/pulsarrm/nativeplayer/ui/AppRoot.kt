@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
 import com.pulsarrm.nativeplayer.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -30,10 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -156,9 +153,11 @@ fun AppRoot(
     Box(
         Modifier.fillMaxSize().then(
             if (vinylActive) Modifier.background(Brush.verticalGradient(listOf(vinylPalette.backgroundTop, vinylPalette.backgroundBottom)))
-            else Modifier.themedBackground(frozen = baseCovered)
+            else Modifier
         )
     ) {
+        // Capa propia: cuando se anima solo se redibuja el fondo, no las listas que hay encima.
+        if (!vinylActive) Box(Modifier.fillMaxSize().graphicsLayer().themedBackground(animated = !baseCovered))
         CompositionLocalProvider(LocalBaseCovered provides baseCovered) {
         Scaffold(
             modifier = Modifier.lockInput(baseCovered),
@@ -264,9 +263,19 @@ fun AppRoot(
                     AnimationPreference.FULL -> fadeOut(tween(170)) + androidx.compose.animation.scaleOut(tween(170), targetScale = 0.98f)
                 }
             ) {
-                val content = if (routeToShow.isNotEmpty()) rememberCollectionContent(vm, routeToShow) else null
-                Box(Modifier.fillMaxSize().themedBackground()) {
-                    if (content != null) {
+                val userList = routeToShow.startsWith(KIND_USER_LIST)
+                val content = if (routeToShow.isNotEmpty() && !userList) rememberCollectionContent(vm, routeToShow) else null
+                Box(Modifier.fillMaxSize().themedBackground().captureAllTouches()) {
+                    if (userList) {
+                        // Las listas propias son destinos de la misma navegación: conservan mini reproductor, barra y «Atrás».
+                        val id = routeToShow.substringAfter("::")
+                        if (vm.playlists.any { it.id == id }) {
+                            PlaylistRoute(vm, routeToShow.substringBefore("::"), id, padding,
+                                onOpen = { kind, key -> openCollection(kind, key) }, onBack = { closeCollection() })
+                        } else {
+                            LaunchedEffect(routeToShow) { closeCollection() }
+                        }
+                    } else if (content != null) {
                         CollectionScreen(vm, content, padding, onBack = { closeCollection() },
                             onOpenCollection = { kind, key -> openCollection(kind, key) })
                     } else {
@@ -300,6 +309,18 @@ fun AppRoot(
                     onOpenQueue = { showQueue = true },
                     onOpenLyrics = { lyricsFromPlayer = true; showPlayer = false; showLyrics = true },
                     onOpenEqualizer = { showEqualizer = true }
+                )
+            } else if (vm.playerStyle != "native" && vm.playerStyle != "original") {
+                ImmersivePlayer(
+                    vm = vm,
+                    onClose = { showPlayer = false },
+                    onOpenQueue = { showQueue = true },
+                    onOpenLyrics = { lyricsFromPlayer = true; showPlayer = false; showLyrics = true },
+                    onOpenEqualizer = { showEqualizer = true },
+                    onOpenCollection = { kind, key ->
+                        showPlayer = false
+                        openCollection(kind, key)
+                    }
                 )
             } else if (vm.playerStyle == "original") {
                 OriginalPlayerScreen(
@@ -404,8 +425,8 @@ private fun FloatingNavigationBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                FloatingNavigationItem(tr("Inicio"), Icons.Rounded.Home, selectedTab == TAB_HOME, onHome, Modifier.weight(1f))
-                FloatingNavigationItem(tr("Biblioteca"), Icons.Rounded.LibraryMusic, selectedTab == TAB_LIBRARY, onLibrary, Modifier.weight(1f))
+                FloatingNavigationItem(tr("Inicio"), PulsarIcons.Home, selectedTab == TAB_HOME, onHome, Modifier.weight(1f))
+                FloatingNavigationItem(tr("Biblioteca"), PulsarIcons.LibraryMusic, selectedTab == TAB_LIBRARY, onLibrary, Modifier.weight(1f))
             }
         }
 
@@ -417,7 +438,7 @@ private fun FloatingNavigationBar(
             border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.45f))
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Search, contentDescription = tr("Buscar"), tint = scheme.onBackground)
+                Icon(PulsarIcons.Search, contentDescription = tr("Buscar"), tint = scheme.onBackground)
             }
         }
     }

@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -127,7 +124,7 @@ fun CanvasCard(
                 Modifier.size(32.dp).background(Color.Black.copy(alpha = 0.38f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.Fullscreen, contentDescription = tr("Ver Canvas a pantalla completa"), tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(PulsarIcons.Fullscreen, contentDescription = tr("Ver Canvas a pantalla completa"), tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -181,7 +178,7 @@ fun CanvasFullscreen(vm: PlayerViewModel, stage: CanvasStageState, file: File?) 
                     .clickable { close() },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = tr("Cerrar Canvas"), tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(PulsarIcons.Close, contentDescription = tr("Cerrar Canvas"), tint = Color.White, modifier = Modifier.size(24.dp))
             }
         }
     }

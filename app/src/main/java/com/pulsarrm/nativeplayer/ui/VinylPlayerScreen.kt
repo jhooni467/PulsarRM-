@@ -42,22 +42,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.RepeatOne
-import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
@@ -204,17 +188,17 @@ fun VinylPlayerScreen(
             }
             .twistToSwitch { toggleMode() }
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
+        BoxWithConstraints(Modifier.fillMaxSize().stableSystemBarsPadding()) {
             if (maxWidth > maxHeight) LandscapeComposition(ui, maxWidth, maxHeight) else PortraitComposition(ui, maxWidth, maxHeight)
 
             // Dos iconos discretos arriba a la izquierda: cerrar y cambiar de modo.
             Row(Modifier.align(Alignment.TopStart).padding(4.dp)) {
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = tr("Cerrar reproductor"), tint = scene.text.copy(alpha = 0.8f), modifier = Modifier.size(30.dp))
+                    Icon(PulsarIcons.KeyboardArrowDown, contentDescription = tr("Cerrar reproductor"), tint = scene.text.copy(alpha = 0.8f), modifier = Modifier.size(30.dp))
                 }
                 IconButton(onClick = { toggleMode() }) {
                     Icon(
-                        Icons.Rounded.ScreenRotation,
+                        PulsarIcons.ScreenRotation,
                         contentDescription = if (horizontal) tr("Cambiar a modo vertical") else tr("Cambiar a modo horizontal"),
                         tint = scene.text.copy(alpha = 0.6f)
                     )
@@ -429,7 +413,7 @@ private fun VinylInfo(ui: VinylUi) {
         }
         IconButton(onClick = { track?.let { vm.toggleFavorite(it.id) } }) {
             Icon(
-                if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                if (liked) PulsarIcons.Favorite else PulsarIcons.FavoriteBorder,
                 contentDescription = if (liked) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
                 tint = if (liked) scene.accent else scene.muted,
                 modifier = Modifier.size(22.dp)
@@ -471,7 +455,7 @@ private fun VinylControls(ui: VinylUi) {
     val vm = ui.vm
     val scene = ui.scene
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        GhostButton(Icons.Rounded.SkipPrevious, tr("Anterior"), scene, vm::previous)
+        GhostButton(PulsarIcons.SkipPrevious, tr("Anterior"), scene, vm::previous)
         Box(
             Modifier
                 .padding(horizontal = 6.dp)
@@ -483,16 +467,16 @@ private fun VinylControls(ui: VinylUi) {
         ) {
             Crossfade(targetState = vm.isPlaying, animationSpec = tween(180), label = "vinyl-play") { playing ->
                 Icon(
-                    if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    if (playing) PulsarIcons.Pause else PulsarIcons.PlayArrow,
                     contentDescription = if (playing) tr("Pausar") else tr("Reproducir"),
                     tint = scene.text.copy(alpha = 0.92f),
                     modifier = Modifier.size(28.dp)
                 )
             }
         }
-        GhostButton(Icons.Rounded.SkipNext, tr("Siguiente"), scene, vm::next)
+        GhostButton(PulsarIcons.SkipNext, tr("Siguiente"), scene, vm::next)
         Spacer(Modifier.weight(1f))
-        GhostButton(Icons.Rounded.MoreHoriz, tr("Más opciones del tocadiscos"), scene, ui.openPanel)
+        GhostButton(PulsarIcons.MoreHoriz, tr("Más opciones del tocadiscos"), scene, ui.openPanel)
     }
 }
 
@@ -552,17 +536,17 @@ private fun VinylPanel(ui: VinylUi, onLyrics: () -> Unit, onQueue: () -> Unit, o
             fontSize = 11.sp
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            PanelTool(Icons.Rounded.Shuffle, tr("Aleatorio"), vm.shuffle, scene, vm::toggleShuffle)
+            PanelTool(PulsarIcons.Shuffle, tr("Aleatorio"), vm.shuffle, scene, vm::toggleShuffle)
             PanelTool(
-                if (vm.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                if (vm.repeatMode == Player.REPEAT_MODE_ONE) PulsarIcons.RepeatOne else PulsarIcons.Repeat,
                 tr("Repetir"),
                 vm.repeatMode != Player.REPEAT_MODE_OFF,
                 scene,
                 vm::cycleRepeat
             )
-            PanelTool(Icons.Rounded.TextFields, tr("Letra"), false, scene, onLyrics)
-            PanelTool(Icons.AutoMirrored.Rounded.QueueMusic, tr("Cola"), false, scene, onQueue)
-            PanelTool(Icons.Rounded.Tune, tr("Ecualizador"), false, scene, onEqualizer)
+            PanelTool(PulsarIcons.TextFields, tr("Letra"), false, scene, onLyrics)
+            PanelTool(PulsarIcons.QueueMusic, tr("Cola"), false, scene, onQueue)
+            PanelTool(PulsarIcons.Tune, tr("Ecualizador"), false, scene, onEqualizer)
         }
     }
 }

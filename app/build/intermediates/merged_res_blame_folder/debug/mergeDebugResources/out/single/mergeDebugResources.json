@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "com.pulsarrm.nativeplayer.app-debug-52:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.pulsarrm.nativeplayer.app-main-54:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.pulsarrm.nativeplayer.app-debug-52:/drawable-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.pulsarrm.nativeplayer.app-main-54:/drawable-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.pulsarrm.nativeplayer.app-debug-52:/drawable_ic_launcher.xml.flat",
+        "source": "com.pulsarrm.nativeplayer.app-main-54:/drawable/ic_launcher.xml"
+    }
+]

@@ -18,6 +18,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -278,6 +279,7 @@ class PlaybackService : MediaSessionService() {
         mediaSession = MediaSession.Builder(this, mainPlayer)
             .setSessionActivity(pendingIntent)
             .setCallback(sessionCallback)
+            .setBitmapLoader(CacheBitmapLoader(SystemArtwork(this)))
             .build()
 
         handler.post(mixTicker)

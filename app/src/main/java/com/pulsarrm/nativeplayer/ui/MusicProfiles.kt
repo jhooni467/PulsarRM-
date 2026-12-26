@@ -17,11 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -136,7 +131,7 @@ fun ProfileBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .clickable(role = Role.Button, onClickLabel = tr("Volver"), onClick = onBack),
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = Color.White, modifier = Modifier.size(22.dp))
+        Icon(PulsarIcons.ArrowBack, contentDescription = tr("Volver"), tint = Color.White, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -157,7 +152,7 @@ private fun ProfileActions(
                     vm.playCollection(tracks, shuffle = true)
                 },
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Rounded.Shuffle, contentDescription = tr("Aleatorio"), tint = secondaryContent) }
+        ) { Icon(PulsarIcons.Shuffle, contentDescription = tr("Aleatorio"), tint = secondaryContent) }
         Button(
             onClick = { vm.playCollection(tracks) },
             enabled = tracks.isNotEmpty(),
@@ -165,7 +160,7 @@ private fun ProfileActions(
             shape = RoundedCornerShape(26.dp),
             colors = ButtonDefaults.buttonColors(containerColor = playContainer, contentColor = playContent)
         ) {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+            Icon(PulsarIcons.PlayArrow, contentDescription = null)
             Text(tr("Reproducir"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
         }
         Box(
@@ -174,7 +169,7 @@ private fun ProfileActions(
                     tracks.forEach(vm::addToQueue)
                 },
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Rounded.Add, contentDescription = tr("Añadir a la cola"), tint = secondaryContent) }
+        ) { Icon(PulsarIcons.Add, contentDescription = tr("Añadir a la cola"), tint = secondaryContent) }
     }
 }
 

@@ -197,6 +197,14 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             .apply()
     }
 
+    var audioReactive by mutableStateOf(prefs.getBoolean("audio_reactive_artwork", true))
+        private set
+
+    fun changeAudioReactive(enabled: Boolean) {
+        audioReactive = enabled
+        prefs.edit().putBoolean("audio_reactive_artwork", enabled).apply()
+    }
+
     fun changeStereoExpansionAmount(value: Int) {
         stereoExpansionAmount = value.coerceIn(0, 100)
         applyStereoExpansion()
@@ -488,13 +496,17 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
 
     // "native" keeps the current Native design as the default; "original" selects the classic layout.
     var playerStyle by mutableStateOf(
-        prefs.getString(KEY_PLAYER_STYLE, "native")?.takeIf { it in PLAYER_STYLE_IDS } ?: "native"
+        // El estilo «Inmersivo» se estrena como predeterminado una sola vez; después manda la elección de cada persona.
+        if (!prefs.getBoolean("immersive_player_introduced", false)) {
+            prefs.edit().putBoolean("immersive_player_introduced", true).putString("player_style", "immersive").apply()
+            "immersive"
+        } else prefs.getString("player_style", "immersive").orEmpty()
     )
         private set
 
     fun changePlayerStyle(value: String) {
         if (visualsLocked) return
-        val normalized = value.takeIf { it in PLAYER_STYLE_IDS } ?: "native"
+        val normalized = value.takeIf { it in PLAYER_STYLE_IDS } ?: "immersive"
         playerStyle = normalized
         prefs.edit().putString(KEY_PLAYER_STYLE, normalized).apply()
     }
@@ -626,7 +638,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         albumColorExtraction = prefs.getBoolean(KEY_ALBUM_COLOR_EXTRACTION, false)
         coverIntensity = CoverIntensity.fromKey(prefs.getString(KEY_COVER_INTENSITY, null))
         miniPlayerStyle = prefs.getString(KEY_MINI_PLAYER_STYLE, "material")?.takeIf { it in MINI_PLAYER_STYLE_IDS } ?: "material"
-        playerStyle = prefs.getString(KEY_PLAYER_STYLE, "native")?.takeIf { it in PLAYER_STYLE_IDS } ?: "native"
+        playerStyle = prefs.getString(KEY_PLAYER_STYLE, "immersive")?.takeIf { it in PLAYER_STYLE_IDS } ?: "immersive"
         playerBackgroundKind = PlayerBackgroundKind.fromKey(prefs.getString(KEY_PLAYER_BG_KIND, null))
         playerBackgroundUri = prefs.getString(KEY_PLAYER_BG_URI, null)?.takeIf { it.isNotBlank() }
             ?.let { runCatching { Uri.parse(it) }.getOrNull() }
@@ -966,8 +978,21 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun deletePlaylist(id: String) {
-        val cover = playlists.firstOrNull { it.id == id }?.cover
-        if (storePlaylists(playlists.filterNot { it.id == id })) PlaylistStore.deleteCover(getApplication<Application>(), cover)
+        val list = playlists.firstOrNull { it.id == id } ?: return
+        if (storePlaylists(playlists.filterNot { it.id == id })) {
+            PlaylistStore.deleteCover(getApplication<Application>(), list.cover)
+            PlaylistStore.deleteBackground(getApplication<Application>(), list.background.media)
+        }
+    }
+
+    /** Cada lista guarda su propio fondo; los archivos sustituidos se borran solo si el cambio se guardó. */
+    fun setPlaylistBackground(id: String, background: PlaylistBackground) {
+        val old = playlists.firstOrNull { it.id == id }?.background?.media
+        val clean = background.sanitized()
+        updatePlaylist(id) { it.copy(background = clean) }
+        if (old != clean.media && playlists.firstOrNull { it.id == id }?.background == clean) {
+            PlaylistStore.deleteBackground(getApplication<Application>(), old)
+        }
     }
 
     fun recommendations(): List<Pick> {
@@ -1194,29 +1219,48 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     /** Publica lo visible a partir de la caché, sin leer ningún archivo. */
-    private fun publishLibrary() {
-        val context = getApplication<Application>()
-        val ignored = NativeLibrarySources.ignoredTrackIds(context)
-        val folderSources = NativeLibrarySources.folders(context).map { LibraryStore.folderSource(it.uri) }.toSet()
-        val usable = libraryEntries.filter { entry ->
-            when {
-                entry.source == LibraryStore.IMPORT -> true
-                foldersOnly -> entry.source in folderSources
-                else -> entry.source == LibraryStore.MEDIA
+    private var publishJob: kotlinx.coroutines.Job? = null
+
+    /** Filtra, ordena y agrupa fuera del hilo principal (con miles de canciones bloqueaba la interfaz). */
+    private fun publishLibrary(): kotlinx.coroutines.Job {
+        publishJob?.cancel()
+        return viewModelScope.launch {
+            val context = getApplication<Application>()
+            val entries = libraryEntries
+            val onlyFolders = foldersOnly
+            val hideShort = hideShortTracks
+            class Result(
+                val sorted: List<MusicTrack>, val byId: Map<Long, MusicTrack>, val albums: List<AlbumGroup>,
+                val artists: List<ArtistGroup>, val ignored: Int, val folders: List<AuthorizedMusicFolder>
+            )
+            val result = withContext(Dispatchers.Default) {
+                val ignored = NativeLibrarySources.ignoredTrackIds(context)
+                val folders = NativeLibrarySources.folders(context)
+                val folderSources = folders.map { LibraryStore.folderSource(it.uri) }.toSet()
+                val visible = entries.filter { entry ->
+                    when {
+                        entry.source == LibraryStore.IMPORT -> true
+                        onlyFolders -> entry.source in folderSources
+                        else -> entry.source == LibraryStore.MEDIA
+                    }
+                }.map { it.track }
+                    .filterNot { it.id in ignored || (hideShort && LibraryLogic.isShortTrack(it.duration)) }
+                    .map { localized(applyOverride(it)) }
+                Result(
+                    visible.sortedBy { it.title.lowercase() }, visible.associateBy { it.id },
+                    MusicGroups.buildAlbums(visible), MusicGroups.buildArtists(visible), ignored.size, folders
+                )
             }
-        }
-        val visible = usable.map { it.track }
-            .filterNot { it.id in ignored || (hideShortTracks && LibraryLogic.isShortTrack(it.duration)) }
-            .map { localized(applyOverride(it)) }
-        tracks = visible.sortedBy { it.title.lowercase() }
-        tracksById = visible.associateBy { it.id }
-        albumGroups = MusicGroups.buildAlbums(visible)
-        artistGroups = MusicGroups.buildArtists(visible)
-        ignoredTrackCount = ignored.size
-        authorizedFolders = NativeLibrarySources.folders(context)
-        refreshMotionMedia()
-        refreshAnalysisCount()
-        controller?.let { rebuildQueue(it) }
+            tracksById = result.byId
+            tracks = result.sorted
+            albumGroups = result.albums
+            artistGroups = result.artists
+            ignoredTrackCount = result.ignored
+            authorizedFolders = result.folders
+            refreshMotionMedia()
+            refreshAnalysisCount()
+            controller?.let { rebuildQueue(it) }
+        }.also { publishJob = it }
     }
 
     /** La biblioteca guarda los nombres desconocidos en español; aquí se muestran en el idioma elegido. */
@@ -1246,7 +1290,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                     libraryEntries = withContext(Dispatchers.IO) { LibraryStore.load(context) }
                     libraryCacheRead = true
                     if (libraryEntries.isNotEmpty()) {
-                        publishLibrary()
+                        publishLibrary().join()
                         libraryLoaded = true
                     }
                 }
@@ -1284,7 +1328,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                     } else null
 
                     val before = previous.mapTo(HashSet()) { it.track.id }
-                    publishLibrary()
+                    publishLibrary().join()
                     libraryLoaded = true
                     lastLibraryUpdateSummary = buildString {
                         append(tr("{0} nuevas · {1} visibles", refreshed.entries.count { it.track.id !in before }, tracks.size))
@@ -1568,13 +1612,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                 .setTitle(title)
                 .setArtist(artist)
                 .setAlbumTitle(album)
-                .setArtworkUri(
-                    TrackMetadataStore.coverFile(getApplication<Application>(), id)?.let { Uri.fromFile(it) }
-                        ?: ContentUris.withAppendedId(
-                            Uri.parse("content://media/external/audio/albumart"),
-                            albumId
-                        )
-                )
+                .setArtworkUri(SystemArtwork.uriFor(id, albumId, uri))
                 .build()
         )
         .build()
@@ -1628,6 +1666,9 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    /** Posición estimada ahora mismo (cálculo local del MediaController); solo desde el hilo principal. */
+    fun livePosition(): Long = controller?.currentPosition?.coerceAtLeast(0L) ?: positionMs
 
     fun seekTo(ms: Long) {
         controller?.seekTo(ms)
@@ -1748,7 +1789,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             KEY_PLAYER_STYLE, KEY_PLAYER_BG_KIND, KEY_PLAYER_BG_URI, KEY_PLAYER_BG_NAME, KEY_PLAYER_BG_OPACITY,
             KEY_PLAYER_BG_BLUR_ENABLED, KEY_PLAYER_BG_BLUR_LEVEL
         )
-        val PLAYER_STYLE_IDS = setOf("native", "original")
+        val PLAYER_STYLE_IDS = setOf("immersive", "native", "original")
         const val KEY_LYRIC_FONT = "lyric_font"
         const val LEGACY_KEY_LYRIC_ANIMATION = "lyric_animation"
         const val KEY_LYRIC_SIZE = "lyric_size"

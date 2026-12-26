@@ -32,18 +32,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.RepeatOne
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -108,22 +96,20 @@ fun OriginalPlayerScreen(
         CoverBeatLayer(vm, Modifier.fillMaxSize())
         val screenWidth = maxWidth
         if (maxWidth > maxHeight) {
-            Row(Modifier.fillMaxSize().systemBarsPadding()) {
+            Row(Modifier.fillMaxSize().stableSystemBarsPadding()) {
                 BoxWithConstraints(
                     Modifier.weight(0.9f).fillMaxHeight().padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    val availableWidth = maxWidth
-                    val availableHeight = maxHeight
-                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, availableWidth, availableHeight, corner = 24.dp)
-                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(availableWidth, availableHeight)) }
+                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight, corner = 24.dp)
+                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight)) }
                 }
                 Column(Modifier.weight(1.1f).fillMaxHeight()) {
                     OriginalHeader(vm, track, onClose, onOpenCollection)
                     Spacer(Modifier.weight(1f))
                     OriginalInfo(track)
                     Spacer(Modifier.height(16.dp))
-                    OriginalSeek(vm, accent)
+                    FluidProgress(vm, accent)
                     Spacer(Modifier.height(8.dp))
                     OriginalControls(vm, accent, onAccent)
                     Spacer(Modifier.height(16.dp))
@@ -132,20 +118,18 @@ fun OriginalPlayerScreen(
                 }
             }
         } else {
-            Column(Modifier.fillMaxSize().systemBarsPadding()) {
+            Column(Modifier.fillMaxSize().stableSystemBarsPadding()) {
                 OriginalHeader(vm, track, onClose, onOpenCollection)
                 BoxWithConstraints(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = BiasAlignment(0f, -0.14f)
                 ) {
-                    val coverWidth = screenWidth * 0.794f
-                    val coverHeight = maxHeight
-                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, coverWidth, coverHeight, corner = 24.dp)
-                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(coverWidth, coverHeight)) }
+                    if (canvasFile != null) CanvasCard(vm, canvasStage, track, canvasFile, screenWidth * 0.794f, this@BoxWithConstraints.maxHeight, corner = 24.dp)
+                    else Box(Modifier.livingCover(vm)) { OriginalCover(vm, track, minOf(screenWidth * 0.794f, this@BoxWithConstraints.maxHeight)) }
                 }
                 OriginalInfo(track)
                 Spacer(Modifier.height(20.dp))
-                OriginalSeek(vm, accent)
+                FluidProgress(vm, accent)
                 Spacer(Modifier.height(12.dp))
                 OriginalControls(vm, accent, onAccent)
                 Spacer(Modifier.height(21.dp))
@@ -178,34 +162,34 @@ private fun OriginalHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onClose) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = tr("Cerrar reproductor"), tint = scheme.onSurfaceVariant)
+            Icon(PulsarIcons.KeyboardArrowDown, contentDescription = tr("Cerrar reproductor"), tint = scheme.onSurfaceVariant)
         }
         Box {
             IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Rounded.MoreVert, contentDescription = tr("Más opciones"), tint = scheme.onSurfaceVariant)
+                Icon(PulsarIcons.MoreVert, contentDescription = tr("Más opciones"), tint = scheme.onSurfaceVariant)
             }
             PulsarMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 if (track != null) {
                     val favorite = vm.isFavorite(track.id)
                     PulsarMenuItem(
                         if (favorite) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
-                        if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        if (favorite) PulsarIcons.Favorite else PulsarIcons.FavoriteBorder,
                         { menuOpen = false; vm.toggleFavorite(track.id) },
                         selected = favorite
                     )
                     PulsarMenuItem(
                         tr("Editar información, Canvas y portada"),
-                        Icons.Rounded.Edit,
+                        PulsarIcons.Edit,
                         { menuOpen = false; editingTrackId = track.id },
                         maxLines = 2
                     )
                     val albumKey = MusicGroups.albumKey(track)
                     if (vm.albumGroup(albumKey) != null) {
-                        PulsarMenuItem(tr("Ir al álbum"), Icons.Rounded.Album, { menuOpen = false; onOpenCollection(KIND_ALBUM, albumKey) })
+                        PulsarMenuItem(tr("Ir al álbum"), PulsarIcons.Album, { menuOpen = false; onOpenCollection(KIND_ALBUM, albumKey) })
                     }
                     val artistKey = MusicGroups.artistKey(track.artist)
                     if (vm.artistGroup(artistKey) != null) {
-                        PulsarMenuItem(tr("Ir al artista"), Icons.Rounded.Person, { menuOpen = false; onOpenCollection(KIND_ARTIST, artistKey) })
+                        PulsarMenuItem(tr("Ir al artista"), PulsarIcons.Person, { menuOpen = false; onOpenCollection(KIND_ARTIST, artistKey) })
                     }
                 }
             }
@@ -267,33 +251,6 @@ private fun OriginalInfo(track: MusicTrack?) {
 }
 
 @Composable
-private fun OriginalSeek(vm: PlayerViewModel, accent: Color) {
-    val scheme = MaterialTheme.colorScheme
-    val duration = vm.durationMs.coerceAtLeast(0L)
-    val fraction = if (duration > 0) (vm.positionMs.toFloat() / duration).coerceIn(0f, 1f) else 0f
-    var drag by remember { mutableStateOf<Float?>(null) }
-    val shownMs = ((drag ?: fraction) * duration).toLong()
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        SeekBar(
-            fraction = drag ?: fraction,
-            onPreview = { drag = it },
-            onFinished = { target ->
-                vm.seekTo((target * duration).toLong())
-                drag = null
-            },
-            activeColor = accent,
-            trackColor = scheme.onBackground.copy(alpha = 0.14f),
-            barHeight = 10.dp,
-            showThumb = false
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(formatDuration(shownMs), fontSize = 11.sp, color = scheme.onSurfaceVariant)
-            Text(formatDuration(duration), fontSize = 11.sp, color = scheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
 private fun OriginalControls(vm: PlayerViewModel, accent: Color, onAccent: Color) {
     val scheme = MaterialTheme.colorScheme
     Row(
@@ -303,7 +260,7 @@ private fun OriginalControls(vm: PlayerViewModel, accent: Color, onAccent: Color
     ) {
         IconButton(onClick = vm::toggleShuffle) {
             Icon(
-                Icons.Rounded.Shuffle,
+                PulsarIcons.Shuffle,
                 contentDescription = if (vm.shuffle) tr("Aleatorio activado") else tr("Aleatorio desactivado"),
                 tint = if (vm.shuffle) accent else scheme.onSurfaceVariant,
                 modifier = Modifier.size(30.dp)
@@ -321,7 +278,7 @@ private fun OriginalControls(vm: PlayerViewModel, accent: Color, onAccent: Color
             if (vm.isPlaying) {
                 OriginalPauseGlyph(onAccent)
             } else {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = onAccent, modifier = Modifier.size(40.dp))
+                Icon(PulsarIcons.PlayArrow, contentDescription = null, tint = onAccent, modifier = Modifier.size(40.dp))
             }
         }
         IconButton(onClick = vm::next, modifier = Modifier.size(56.dp)) {
@@ -330,7 +287,7 @@ private fun OriginalControls(vm: PlayerViewModel, accent: Color, onAccent: Color
         Box(Modifier.size(48.dp)) {
             IconButton(onClick = vm::cycleRepeat) {
                 Icon(
-                    if (vm.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    if (vm.repeatMode == Player.REPEAT_MODE_ONE) PulsarIcons.RepeatOne else PulsarIcons.Repeat,
                     contentDescription = when (vm.repeatMode) {
                         Player.REPEAT_MODE_ONE -> tr("Repetir canción")
                         Player.REPEAT_MODE_ALL -> tr("Repetir colección")

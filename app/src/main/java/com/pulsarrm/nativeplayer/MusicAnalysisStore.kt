@@ -7,6 +7,7 @@ import java.io.File
 class MusicAnalysisStore(context: Context) {
     private val file = File(context.filesDir, "music_analysis_v${AudioFeatures.VERSION}.tsv")
     private val map = HashMap<Long, TrackAnalysis>()
+    private val sizes = HashMap<Long, Long>()
 
     init {
         runCatching {
@@ -23,9 +24,14 @@ class MusicAnalysisStore(context: Context) {
         return saved.version == AudioFeatures.VERSION && kotlin.math.abs(saved.durationMs - track.duration) <= 1000L
     }
 
+    /** Sin huella guardada (análisis antiguos) o ilegible se da por bueno; si el tamaño cambió, el archivo es otro. */
     @Synchronized
-    fun put(analysis: TrackAnalysis) {
+    fun sameFile(trackId: Long, size: Long): Boolean = sizes[trackId].let { it == null || size < 0 || it == size }
+
+    @Synchronized
+    fun put(analysis: TrackAnalysis, size: Long = -1L) {
         map[analysis.trackId] = analysis
+        if (size >= 0) sizes[analysis.trackId] = size
         runCatching { file.appendText(format(analysis) + "\n") }
             .onFailure { Log.w(TAG, "No se pudo guardar el análisis", it) }
     }
@@ -33,6 +39,7 @@ class MusicAnalysisStore(context: Context) {
     @Synchronized
     fun clear() {
         map.clear()
+        sizes.clear()
         runCatching { file.delete() }
     }
 
@@ -44,11 +51,12 @@ class MusicAnalysisStore(context: Context) {
     private fun format(a: TrackAnalysis): String = listOf(
         a.trackId, a.version, a.durationMs, a.bpm, a.bpmStrength, a.energy, a.rmsDb, a.peakDb,
         a.dynamicRangeDb, a.lowRatio, a.midRatio, a.highRatio, a.centroidHz, a.onsetRate
-    ).joinToString("\t")
+    ).plus(listOfNotNull(sizes[a.trackId])).joinToString("\t")
 
     private fun parse(line: String): TrackAnalysis? {
         val p = line.split("\t")
-        if (p.size != 14) return null
+        if (p.size != 14 && p.size != 15) return null
+        p.getOrNull(14)?.toLongOrNull()?.let { size -> p[0].toLongOrNull()?.let { sizes[it] = size } }
         return try {
             TrackAnalysis(
                 trackId = p[0].toLong(), version = p[1].toInt(), durationMs = p[2].toLong(),

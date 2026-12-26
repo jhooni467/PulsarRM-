@@ -32,7 +32,39 @@ const val MOST_PLAYED_MIN = 4
 fun <T> mostPlayed(counts: Map<Long, Int>, byId: Map<Long, T>): List<T> =
     counts.entries.filter { it.value >= MOST_PLAYED_MIN }.sortedByDescending { it.value }.mapNotNull { byId[it.key] }
 
-data class UserPlaylist(val id: String, val name: String, val trackIds: List<Long> = emptyList(), val cover: String? = null)
+enum class BackgroundKind { DEFAULT, COLOR, GRADIENT, IMAGE, VIDEO }
+
+/**
+ * Fondo propio de una lista. [media] es un archivo copiado dentro de la app; [zoom], [x] e [y] (−1…1) encuadran;
+ * [blur] y [dim] (0…1) y [opacity] controlan la intensidad.
+ */
+data class PlaylistBackground(
+    val kind: BackgroundKind = BackgroundKind.DEFAULT,
+    val color: Long = 0xFF3B2A78,
+    val color2: Long = 0xFF0B0D1C,
+    val media: String? = null,
+    val zoom: Float = 1f,
+    val x: Float = 0f,
+    val y: Float = 0f,
+    val blur: Float = 0f,
+    val dim: Float = 0.35f,
+    val opacity: Float = 1f
+) {
+    /** Valores siempre dentro de rango; imagen o vídeo sin archivo vuelven al fondo predeterminado. */
+    fun sanitized(): PlaylistBackground {
+        fun f(v: Float, low: Float, high: Float, default: Float) = if (v.isFinite()) v.coerceIn(low, high) else default
+        val usable = if ((kind == BackgroundKind.IMAGE || kind == BackgroundKind.VIDEO) && media.isNullOrBlank()) BackgroundKind.DEFAULT else kind
+        return copy(
+            kind = usable, zoom = f(zoom, 1f, 4f, 1f), x = f(x, -1f, 1f, 0f), y = f(y, -1f, 1f, 0f),
+            blur = f(blur, 0f, 1f, 0f), dim = f(dim, 0f, 0.85f, 0.35f), opacity = f(opacity, 0.1f, 1f, 1f)
+        )
+    }
+}
+
+data class UserPlaylist(
+    val id: String, val name: String, val trackIds: List<Long> = emptyList(), val cover: String? = null,
+    val background: PlaylistBackground = PlaylistBackground()
+)
 
 /** Operaciones de las listas propias, sin Android. */
 object Playlists {

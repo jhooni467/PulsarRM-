@@ -15,11 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -133,11 +128,11 @@ fun LibraryScreen(
             onValueChange = { query = it },
             singleLine = true,
             placeholder = { Text(tr("Buscar canciones o artistas…")) },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            leadingIcon = { Icon(PulsarIcons.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { query = "" }) {
-                        Icon(Icons.Rounded.Close, contentDescription = tr("Borrar búsqueda"))
+                        Icon(PulsarIcons.Close, contentDescription = tr("Borrar búsqueda"))
                     }
                 }
             },
@@ -166,11 +161,11 @@ fun LibraryScreen(
             IconButton(onClick = { showOptions = true }) {
                 val customized = libraryFilter != 0 || sort != 0
                 BadgedBox(badge = { if (customized) Badge() }) {
-                    Icon(Icons.Rounded.Tune, contentDescription = tr("Filtros y orden"), tint = scheme.primary)
+                    Icon(PulsarIcons.Tune, contentDescription = tr("Filtros y orden"), tint = scheme.primary)
                 }
             }
             IconButton(onClick = { vm.playShuffled(shown) }, enabled = shown.isNotEmpty()) {
-                Icon(Icons.Rounded.Shuffle, contentDescription = tr("Reproducir aleatorio"), tint = scheme.primary)
+                Icon(PulsarIcons.Shuffle, contentDescription = tr("Reproducir aleatorio"), tint = scheme.primary)
             }
         }
         Spacer(Modifier.height(10.dp))

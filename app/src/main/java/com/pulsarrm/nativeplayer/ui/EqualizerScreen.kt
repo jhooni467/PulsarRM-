@@ -14,10 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -49,7 +45,7 @@ fun EqualizerScreen(onBack: () -> Unit) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
+                    Icon(PulsarIcons.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
                 }
                 Column(Modifier.weight(1f)) {
                     Text(tr("Ecualizador"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.onBackground)
@@ -73,7 +69,7 @@ fun EqualizerScreen(onBack: () -> Unit) {
             ) {
                 Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = scheme.primary)
+                        Icon(PulsarIcons.GraphicEq, contentDescription = null, tint = scheme.primary)
                         Spacer(Modifier.padding(start = 5.dp))
                         Text(tr("Personalización de sonido"), color = scheme.onBackground, fontWeight = FontWeight.Bold)
                     }
@@ -165,7 +161,7 @@ fun EqualizerScreen(onBack: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.surfaceContainerHigh, contentColor = scheme.onBackground),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                 ) {
-                    Icon(Icons.Rounded.RestartAlt, contentDescription = null)
+                    Icon(PulsarIcons.RestartAlt, contentDescription = null)
                     Spacer(Modifier.padding(start = 4.dp))
                     Text(tr("Restablecer"))
                 }

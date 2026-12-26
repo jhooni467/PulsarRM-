@@ -27,9 +27,16 @@ object QueueStore {
                     .put("album", data.albumTitle?.toString() ?: "").put("art", data.artworkUri?.toString() ?: "")
             )
         }
+        val directory = context.filesDir
+        writer.execute { writeItems(directory, array) }
+    }
+
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    private fun writeItems(directory: File, array: JSONArray) {
         runCatching {
-            val target = File(context.filesDir, FILE)
-            val temp = File(context.filesDir, "$FILE.tmp")
+            val target = File(directory, FILE)
+            val temp = File(directory, "$FILE.tmp")
             temp.writeText(array.toString())
             if (!temp.renameTo(target)) { target.writeText(array.toString()); temp.delete() }
         }

@@ -20,11 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -139,9 +134,9 @@ internal fun SeasonDiscoveryDialog(onClose: () -> Unit, onExploreSettings: () ->
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SeasonFeatureRow(Icons.Rounded.Image, tr("Fondo del reproductor"), tr("Una imagen o un vídeo tuyos detrás de la música."))
-                    SeasonFeatureRow(Icons.Rounded.Palette, tr("Colores a tu estilo"), tr("Siete temas de color con Light, Dark y AMOLED."))
-                    SeasonFeatureRow(Icons.Rounded.Tune, tr("Movimiento a tu medida"), tr("Ajusta animaciones y efectos visuales."))
+                    SeasonFeatureRow(PulsarIcons.Image, tr("Fondo del reproductor"), tr("Una imagen o un vídeo tuyos detrás de la música."))
+                    SeasonFeatureRow(PulsarIcons.Palette, tr("Colores a tu estilo"), tr("Siete temas de color con Light, Dark y AMOLED."))
+                    SeasonFeatureRow(PulsarIcons.Tune, tr("Movimiento a tu medida"), tr("Ajusta animaciones y efectos visuales."))
                 }
                 Spacer(Modifier.size(2.dp))
                 Button(
@@ -149,7 +144,7 @@ internal fun SeasonDiscoveryDialog(onClose: () -> Unit, onExploreSettings: () ->
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = AuroraIce, contentColor = NightTop)
                 ) {
-                    Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(PulsarIcons.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(tr("Explorar en Ajustes"), fontWeight = FontWeight.Bold, maxLines = 1)
                 }

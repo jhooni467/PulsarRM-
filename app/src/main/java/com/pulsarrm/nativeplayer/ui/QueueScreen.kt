@@ -14,11 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +49,7 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
+                Icon(PulsarIcons.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
             }
             Column {
                 Text(tr("Cola"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = scheme.onBackground)
@@ -69,7 +64,7 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            PillChip(tr("Aleatorio"), vm.shuffle, vm::toggleShuffle, Icons.Rounded.Shuffle)
+            PillChip(tr("Aleatorio"), vm.shuffle, vm::toggleShuffle, PulsarIcons.Shuffle)
             PillChip(
                 when (vm.repeatMode) {
                     Player.REPEAT_MODE_ONE -> tr("Repetir una")
@@ -78,7 +73,7 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                 },
                 vm.repeatMode != Player.REPEAT_MODE_OFF,
                 vm::cycleRepeat,
-                Icons.Rounded.Repeat
+                PulsarIcons.Repeat
             )
         }
 
@@ -117,7 +112,7 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                         onClick = { vm.playAt(queueIndex) },
                         trailing = {
                             IconButton(onClick = { vm.removeAt(queueIndex) }) {
-                                Icon(Icons.Rounded.Close, contentDescription = tr("Quitar de la cola"), tint = scheme.onSurfaceVariant)
+                                Icon(PulsarIcons.Close, contentDescription = tr("Quitar de la cola"), tint = scheme.onSurfaceVariant)
                             }
                         }
                     )
@@ -133,7 +128,7 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                         onClick = { vm.playAt(queueIndex) },
                         trailing = {
                             IconButton(onClick = { vm.removeAt(queueIndex) }) {
-                                Icon(Icons.Rounded.Close, contentDescription = tr("Quitar de la cola"), tint = scheme.onSurfaceVariant)
+                                Icon(PulsarIcons.Close, contentDescription = tr("Quitar de la cola"), tint = scheme.onSurfaceVariant)
                             }
                         }
                     )

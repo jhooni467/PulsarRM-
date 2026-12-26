@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.media.ExifInterface
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import org.json.JSONArray
 import org.json.JSONObject
@@ -25,7 +26,8 @@ object PlaylistStore {
             val ids = o.optJSONArray("tracks") ?: JSONArray()
             UserPlaylist(
                 o.optString("id"), o.optString("name"), (0 until ids.length()).map { ids.getLong(it) },
-                o.optString("cover").takeIf { it.isNotBlank() }
+                o.optString("cover").takeIf { it.isNotBlank() },
+                readBackground(o.optJSONObject("background"))
             )
         }
     }
@@ -34,13 +36,83 @@ object PlaylistStore {
         val array = JSONArray()
         playlists.forEach { p ->
             array.put(
-                JSONObject().put("id", p.id).put("name", p.name).put("cover", p.cover ?: "")
+                JSONObject().put("id", p.id).put("name", p.name).put("cover", p.cover ?: "").put("background", writeBackground(p.background))
                     .put("tracks", JSONArray().apply { p.trackIds.forEach { put(it) } })
             )
         }
         val temp = File(context.filesDir, "$FILE.tmp")
         temp.writeText(array.toString())
         check(temp.renameTo(File(context.filesDir, FILE))) { tr("No se pudieron guardar las listas") }
+    }
+
+    private fun writeBackground(b: PlaylistBackground): JSONObject = JSONObject()
+        .put("kind", b.kind.name).put("color", b.color).put("color2", b.color2).put("media", b.media ?: "")
+        .put("zoom", b.zoom.toDouble()).put("x", b.x.toDouble()).put("y", b.y.toDouble())
+        .put("blur", b.blur.toDouble()).put("dim", b.dim.toDouble()).put("opacity", b.opacity.toDouble())
+
+    private fun readBackground(o: JSONObject?): PlaylistBackground {
+        if (o == null) return PlaylistBackground()
+        val d = PlaylistBackground()
+        fun value(key: String, default: Float) = o.optDouble(key, default.toDouble()).toFloat()
+        return PlaylistBackground(
+            BackgroundKind.entries.firstOrNull { it.name == o.optString("kind") } ?: BackgroundKind.DEFAULT,
+            o.optLong("color", d.color), o.optLong("color2", d.color2), o.optString("media").takeIf { it.isNotBlank() },
+            value("zoom", d.zoom), value("x", d.x), value("y", d.y), value("blur", d.blur), value("dim", d.dim),
+            value("opacity", d.opacity)
+        ).sanitized()
+    }
+
+    private const val BACKGROUNDS = "playlist_backgrounds"
+    private const val MAX_MEDIA = 200L * 1024 * 1024
+    fun backgroundFile(context: Context, name: String): File = File(File(context.filesDir, BACKGROUNDS), name)
+    fun posterFile(context: Context, name: String): File = backgroundFile(context, "$name.jpg")
+
+    /**
+     * Copia la imagen o el vídeo dentro de la app (así sigue disponible aunque se mueva el original o se pierda el permiso).
+     * De un vídeo se guarda además un fotograma, que se muestra si no se puede reproducir. Devuelve el nombre o null.
+     */
+    fun importBackground(context: Context, uri: Uri, video: Boolean): String? {
+        val name = newId() + if (video) ".vid" else ".img"
+        val target = backgroundFile(context, name)
+        return runCatching {
+            target.parentFile?.mkdirs()
+            val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+                target.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        total += n
+                        check(total <= MAX_MEDIA) { "Archivo demasiado grande" }
+                        output.write(buffer, 0, n)
+                    }
+                    total
+                }
+            } ?: 0L
+            check(copied > 0) { "Archivo vacío" }
+            if (video) {
+                val retriever = MediaMetadataRetriever()
+                try {
+                    retriever.setDataSource(target.path)
+                    val frame = checkNotNull(retriever.getFrameAtTime(0L)) { "Sin pista de vídeo" }
+                    posterFile(context, name).outputStream().use { frame.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+                } finally {
+                    retriever.release()
+                }
+            } else {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(target.path, bounds)
+                check(bounds.outWidth > 0) { "No es una imagen" }
+            }
+            name
+        }.onFailure { deleteBackground(context, name) }.getOrNull()
+    }
+
+    fun deleteBackground(context: Context, name: String?) {
+        if (name == null) return
+        backgroundFile(context, name).delete()
+        posterFile(context, name).delete()
     }
 
     fun newId(): String = UUID.randomUUID().toString()

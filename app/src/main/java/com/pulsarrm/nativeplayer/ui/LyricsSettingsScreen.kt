@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -82,7 +78,7 @@ internal fun LyricsSettingsScreen(vm: PlayerViewModel, padding: PaddingValues, o
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(enabled = track != null, onClick = { saveOffset(offsetMs - 100L) }) {
-                    Icon(Icons.Rounded.Remove, contentDescription = tr("Retrasar la letra"))
+                    Icon(PulsarIcons.Remove, contentDescription = tr("Retrasar la letra"))
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -93,10 +89,10 @@ internal fun LyricsSettingsScreen(vm: PlayerViewModel, padding: PaddingValues, o
                     Text(tr("Desfase de la letra"), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
                 IconButton(enabled = track != null, onClick = { saveOffset(offsetMs + 100L) }) {
-                    Icon(Icons.Rounded.Add, contentDescription = tr("Adelantar la letra"))
+                    Icon(PulsarIcons.Add, contentDescription = tr("Adelantar la letra"))
                 }
                 IconButton(enabled = track != null, onClick = { saveOffset(0L) }) {
-                    Icon(Icons.Rounded.CenterFocusStrong, contentDescription = tr("Restablecer desfase"))
+                    Icon(PulsarIcons.CenterFocusStrong, contentDescription = tr("Restablecer desfase"))
                 }
             }
         }

@@ -1,5 +1,8 @@
 package com.pulsarrm.nativeplayer
 
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.asCoroutineDispatcher
+import android.media.AudioManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -125,33 +128,46 @@ class AnalysisService : Service() {
                     }.associateBy { it.id }
                     allowedIds.mapNotNull { byId[it] }.filter { it.duration >= 3_000L }
                 }
-                val pending = selectedTracks.filter {
-                    it.id !in AnalysisCenter.failed && !store.isCurrent(it)
+                // Ya analizadas y sin cambios en el archivo (mismo tamaño): se reutiliza el resultado guardado.
+                val pending = withContext(Dispatchers.IO) {
+                    selectedTracks.filter {
+                        it.id !in AnalysisCenter.failed && !(store.isCurrent(it) && store.sameFile(it.id, fileSize(context, it)))
+                    }
                 }
                 val total = selectedTracks.size
                 val alreadyDone = total - pending.size
-
-                for ((index, track) in pending.withIndex()) {
-                    if (!isActive) break
-                    if (isPowerSaveOn()) {
-                        AnalysisCenter.stopReason = tr("Análisis pausado por el ahorro de batería.")
-                        break
+                val next = java.util.concurrent.atomic.AtomicInteger(0)
+                val finished = java.util.concurrent.atomic.AtomicInteger(0)
+                // Con música sonando, un solo análisis: la reproducción tiene prioridad.
+                val music = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val workers = if (Runtime.getRuntime().availableProcessors() >= 6) 2 else 1
+                coroutineScope {
+                    repeat(workers) { worker ->
+                        launch(analysisDispatcher) {
+                            while (isActive) {
+                                if (worker > 0 && music.isMusicActive) { delay(2_000); if (next.get() >= pending.size) break; continue }
+                                if (isPowerSaveOn()) {
+                                    AnalysisCenter.stopReason = tr("Análisis pausado por el ahorro de batería.")
+                                    break
+                                }
+                                val track = pending.getOrNull(next.getAndIncrement()) ?: break
+                                updateNotification(alreadyDone + finished.get(), total, track.title)
+                                // Mantiene la CPU despierta con la pantalla apagada; caduca sola si algo falla.
+                                wakeLock?.acquire(WAKE_LOCK_TIMEOUT_MS)
+                                // Un archivo problemático no debe cancelar el análisis de los demás.
+                                val result = try {
+                                    analyzeOne(context, track)
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (error: Throwable) {
+                                    Log.w(TAG, "Falló el análisis de ${track.title}", error)
+                                    null
+                                }
+                                if (result != null) store.put(result, fileSize(context, track)) else AnalysisCenter.failed.add(track.id)
+                                if (finished.incrementAndGet() % 3 == 0) AnalysisCenter.revision += 1
+                            }
+                        }
                     }
-                    updateNotification(alreadyDone + index, total, track.title)
-                    // Mantiene la CPU despierta con la pantalla apagada; caduca sola si algo falla.
-                    wakeLock?.acquire(WAKE_LOCK_TIMEOUT_MS)
-                    // Un archivo problemático no debe cancelar el análisis de los demás.
-                    val result = try {
-                        withContext(Dispatchers.IO) { analyzeOne(context, track) }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (error: Throwable) {
-                        Log.w(TAG, "Falló el análisis de ${track.title}", error)
-                        null
-                    }
-                    if (result != null) store.put(result) else AnalysisCenter.failed.add(track.id)
-                    if ((index + 1) % 5 == 0) AnalysisCenter.revision += 1
-                    delay(120)
                 }
             } finally {
                 runCatching { if (wakeLock?.isHeld == true) wakeLock?.release() }
@@ -168,6 +184,18 @@ class AnalysisService : Service() {
             ?: return null
         return AudioFeatures.analyze(track.id, track.duration, decoded.samples, decoded.sampleRate)
     }
+
+    private fun fileSize(context: Context, track: MusicTrack): Long = runCatching {
+        context.contentResolver.openAssetFileDescriptor(track.uri, "r")?.use { it.length } ?: -1L
+    }.getOrDefault(-1L)
+
+    /** Hilos propios con prioridad de fondo: nunca compiten de igual a igual con el audio ni con la interfaz. */
+    private val analysisDispatcher = java.util.concurrent.Executors.newFixedThreadPool(2) { task ->
+        Thread {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+            task.run()
+        }.apply { name = "pulsar-analysis" }
+    }.asCoroutineDispatcher()
 
     private fun isPowerSaveOn(): Boolean =
         (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
@@ -191,6 +219,7 @@ class AnalysisService : Service() {
         AnalysisCenter.running = false
         runCatching { if (wakeLock?.isHeld == true) wakeLock?.release() }
         scope.cancel()
+        analysisDispatcher.close()
         super.onDestroy()
     }
 

@@ -30,15 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -95,10 +86,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import com.pulsarrm.nativeplayer.MusicGroups
 
 fun formatDuration(ms: Long): String {
@@ -343,30 +330,30 @@ fun TrackRow(
         } else if (onPlayNext != null || onAddToQueue != null || onToggleFavorite != null || onRemoveFromLibrary != null || onOpenArtist != null) {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = tr("Más opciones"), tint = scheme.onSurfaceVariant)
+                    Icon(PulsarIcons.MoreVert, contentDescription = tr("Más opciones"), tint = scheme.onSurfaceVariant)
                 }
                 PulsarMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     if (onPlayNext != null) {
-                        PulsarMenuItem(tr("Reproducir a continuación"), Icons.AutoMirrored.Rounded.PlaylistPlay, { menuOpen = false; onPlayNext() })
+                        PulsarMenuItem(tr("Reproducir a continuación"), PulsarIcons.PlaylistPlay, { menuOpen = false; onPlayNext() })
                     }
                     if (onAddToQueue != null) {
-                        PulsarMenuItem(tr("Añadir a la cola"), Icons.AutoMirrored.Rounded.QueueMusic, { menuOpen = false; onAddToQueue() })
+                        PulsarMenuItem(tr("Añadir a la cola"), PulsarIcons.QueueMusic, { menuOpen = false; onAddToQueue() })
                     }
                     if (onToggleFavorite != null) {
                         PulsarMenuItem(
                             if (isFavorite) tr("Quitar de Me gusta") else tr("Añadir a Me gusta"),
-                            if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            if (isFavorite) PulsarIcons.Favorite else PulsarIcons.FavoriteBorder,
                             { menuOpen = false; onToggleFavorite() },
                             selected = isFavorite
                         )
                     }
                     val primaryArtist = MusicGroups.splitArtists(track.artist).firstOrNull()
                     if (onOpenArtist != null && !primaryArtist.isNullOrBlank() && track.artist != MusicGroups.UNKNOWN_ARTIST) {
-                        PulsarMenuItem(tr("Ir al artista"), Icons.Rounded.Person, { menuOpen = false; onOpenArtist(primaryArtist) })
+                        PulsarMenuItem(tr("Ir al artista"), PulsarIcons.Person, { menuOpen = false; onOpenArtist(primaryArtist) })
                     }
                     if (onRemoveFromLibrary != null) {
                         PulsarMenuDivider()
-                        PulsarMenuItem(tr("Quitar de la biblioteca"), Icons.Rounded.RemoveCircleOutline, { menuOpen = false; onRemoveFromLibrary() }, destructive = true)
+                        PulsarMenuItem(tr("Quitar de la biblioteca"), PulsarIcons.RemoveCircleOutline, { menuOpen = false; onRemoveFromLibrary() }, destructive = true)
                     }
                 }
             }
@@ -503,7 +490,7 @@ fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
                         label = "mini-player-playback-state"
                     ) { playing ->
                         Icon(
-                            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            if (playing) PulsarIcons.Pause else PulsarIcons.PlayArrow,
                             contentDescription = if (playing) tr("Pausar") else tr("Reproducir"),
                             tint = scheme.onBackground,
                             modifier = Modifier.size(25.dp)
@@ -512,7 +499,7 @@ fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
                 }
                 IconButton(onClick = vm::next) {
                     Icon(
-                        Icons.Rounded.SkipNext,
+                        PulsarIcons.SkipNext,
                         contentDescription = tr("Siguiente"),
                         tint = scheme.onBackground,
                         modifier = Modifier.size(24.dp)
@@ -542,7 +529,7 @@ fun PermissionCard(onRequest: () -> Unit, onOpenSystemSettings: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(Icons.Rounded.LockOpen, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(36.dp))
+            Icon(PulsarIcons.LockOpen, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(36.dp))
             Text(
                 tr("Necesito acceso a tu música"),
                 style = MaterialTheme.typography.titleMedium,

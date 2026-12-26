@@ -17,9 +17,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +36,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.pulsarrm.nativeplayer.ArtSize
 import com.pulsarrm.nativeplayer.MusicTrack
 import com.pulsarrm.nativeplayer.Pick
 import com.pulsarrm.nativeplayer.PickKind
@@ -50,8 +48,9 @@ private class PickCard(val pick: Pick, val title: String, val subtitle: String, 
 /** «Selecciones para ti»: hasta 5 tarjetas grandes, calculadas en el teléfono a partir de lo que se escucha. */
 @Composable
 fun RecommendationsRow(vm: PlayerViewModel, onOpenCollection: (String, String) -> Unit) {
-    var openPlaylist by rememberSaveable { mutableStateOf<String?>(null) }
-    val picks = remember(vm.tracks, vm.playCounts, vm.recentlyPlayedIds, vm.favoriteIds, vm.playlists) { vm.recommendations() }
+    val picks by androidx.compose.runtime.produceState(emptyList<Pick>(), vm.tracks, vm.playCounts, vm.recentlyPlayedIds, vm.favoriteIds, vm.playlists, vm.albumGroups) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { vm.recommendations() }
+    }
     val byId = remember(vm.tracks) { vm.tracks.associateBy { it.id } }
     val songQueue = picks.filter { it.kind == PickKind.SONG }.mapNotNull { byId[it.key.toLongOrNull()] }
 
@@ -66,16 +65,15 @@ fun RecommendationsRow(vm: PlayerViewModel, onOpenCollection: (String, String) -
             }
             PickKind.PLAYLIST -> vm.playlists.firstOrNull { it.id == pick.key }?.let { p ->
                 val tracks = vm.playlistTracks(p.id)
-                PickCard(pick, p.name, songCount(tracks.size), tracks.firstOrNull(), p.cover, false) { openPlaylist = p.id }
+                PickCard(pick, p.name, songCount(tracks.size), tracks.firstOrNull(), p.cover, false) { onOpenCollection(KIND_USER_LIST, p.id) }
             }
         }
     }
 
     val width = adaptiveCardWidth(0.78f, 250.dp, 340.dp)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(vertical = 14.dp, horizontal = 2.dp)) {
+    LazyRow(Modifier.fullBleed(20.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(vertical = 14.dp, horizontal = 20.dp)) {
         items(cards, key = { "${it.pick.kind}-${it.pick.key}" }) { card -> RecommendationCard(card, Modifier.width(width).height(width * 1.18f)) }
     }
-    openPlaylist?.let { id -> PlaylistDialog(vm, id) { openPlaylist = null } }
 }
 
 /** Carátula a sangre, con luz superior, sombra del color del tema y sin marcos. */
@@ -99,7 +97,7 @@ private fun RecommendationCard(card: PickCard, modifier: Modifier) {
             .clip(shape).background(deep).clickable(onClick = card.action)
     ) {
         if (card.cover != null) PlaylistCover(card.cover, Modifier.fillMaxSize(), 0.dp)
-        else Cover(card.art, Modifier.fillMaxSize(), 0.dp)
+        else Cover(card.art, Modifier.fillMaxSize(), 0.dp, ArtSize.LARGE)
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
@@ -122,7 +120,7 @@ private fun RecommendationCard(card: PickCard, modifier: Modifier) {
             }
             Box(Modifier.size(52.dp).shadow(8.dp, CircleShape).clip(CircleShape).background(scheme.primary), contentAlignment = Alignment.Center) {
                 Icon(
-                    if (card.play) Icons.Rounded.PlayArrow else Icons.Rounded.ChevronRight,
+                    if (card.play) PulsarIcons.PlayArrow else PulsarIcons.ChevronRight,
                     if (card.play) tr("Reproducir") else tr("Abrir"), Modifier.size(30.dp), tint = scheme.onPrimary
                 )
             }

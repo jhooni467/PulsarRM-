@@ -4,6 +4,10 @@ PulsarRM+ (antes PulsarRM Native) es la reinterpretación nativa de Pulsar RM pa
 
 La aplicación conserva la filosofía del reproductor original: música local, estética oscura, acentos lila, portadas dinámicas, personalización y controles directos. La experiencia está organizada en Inicio, Biblioteca y Ajustes; no hay pestaña de Explorar en la barra inferior.
 
+## Versión 0.11.0 — Listas, reproductor Inmersivo, iconos y rendimiento
+
+Ver `CAMBIOS-0.11.0.md`.
+
 ## Versión 0.10.0 — Idiomas, listas, recomendaciones y firma
 
 Ver `CAMBIOS-0.10.0.md` y **`docs/FIRMA-Y-MIGRACION.md`** antes de instalar.

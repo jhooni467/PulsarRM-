@@ -33,15 +33,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FileOpen
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -107,7 +98,6 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.State
@@ -356,7 +346,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
+                Icon(PulsarIcons.ArrowBack, contentDescription = tr("Volver"), tint = scheme.onBackground)
             }
             Cover(track, Modifier.size(48.dp), 12.dp)
             Spacer(Modifier.width(11.dp))
@@ -390,11 +380,11 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = tr("Más opciones de letras"), tint = scheme.onBackground)
+                    Icon(PulsarIcons.MoreVert, contentDescription = tr("Más opciones de letras"), tint = scheme.onBackground)
                 }
                 PulsarMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    PulsarMenuItem(tr("Importar letras"), Icons.Rounded.FileOpen, { menuOpen = false; picker.launch(arrayOf("*/*")) })
-                    PulsarMenuItem(tr("Configurar letras"), Icons.Rounded.Tune, { menuOpen = false; settingsOpen = true })
+                    PulsarMenuItem(tr("Importar letras"), PulsarIcons.FileOpen, { menuOpen = false; picker.launch(arrayOf("*/*")) })
+                    PulsarMenuItem(tr("Configurar letras"), PulsarIcons.Tune, { menuOpen = false; settingsOpen = true })
                 }
             }
         }
@@ -595,12 +585,12 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
 private fun LyricsEditIcon(tint: Color) {
     val scheme = MaterialTheme.colorScheme
     Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-        Icon(Icons.Rounded.TextFields, contentDescription = tr("Editar letras"), tint = tint, modifier = Modifier.size(24.dp))
+        Icon(PulsarIcons.TextFields, contentDescription = tr("Editar letras"), tint = tint, modifier = Modifier.size(24.dp))
         Box(
             Modifier.align(Alignment.BottomEnd).size(14.dp).clip(CircleShape).background(scheme.primary),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Rounded.Edit, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(9.dp))
+            Icon(PulsarIcons.Edit, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(9.dp))
         }
     }
 }

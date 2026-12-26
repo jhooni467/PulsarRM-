@@ -53,11 +53,10 @@ fun rememberAmbienceClock(animate: Boolean): State<Float> {
 
 /** Fondo de pantalla del tema activo: degradado y, en los temas con nombre, su efecto propio. */
 @Composable
-fun Modifier.themedBackground(frozen: Boolean = false): Modifier {
+fun Modifier.themedBackground(animated: Boolean = false): Modifier {
     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
     val ambience = LocalThemeAmbience.current
     if (ambience == null || !LocalVisualEffects.current) return background(scheme.background)
-    val covered = frozen || LocalBaseCovered.current
     return drawBehind {
         val visual = ambience.visual
         val light = scheme.background.luminance() > 0.5f
@@ -72,7 +71,7 @@ fun Modifier.themedBackground(frozen: Boolean = false): Modifier {
         drawRect(Brush.verticalGradient(colors))
         if (visual != null) {
             // La pantalla tapada no se vuelve a dibujar en cada paso del reloj.
-            val t = if (covered) 0f else ambience.clock.value
+            val t = if (animated) ambience.clock.value else 7f
             drawThemeEffect(visual, t, if (light) 0.55f else if (amoled) 0.6f else 1f)
         }
     }
@@ -212,10 +211,21 @@ fun DrawScope.drawThemeEffect(visual: ThemeVisual, t: Float, k: Float) {
     }
 }
 
+/** Respeta el ajuste, los efectos, «quitar animaciones» de Android y el ahorro de batería. */
+@Composable
+fun reactiveAllowed(vm: PlayerViewModel): Boolean {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val restricted = remember(vm.isPlaying) {
+        android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
+            (context.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager)?.isPowerSaveMode == true
+    }
+    return vm.audioReactive && !restricted && LocalVisualEffects.current && vm.animationPreference == AnimationPreference.FULL
+}
+
 /** Pulso (0–1) de los graves que suenan ahora; quieto en pausa o sin animaciones completas. */
 @Composable
 fun rememberBeat(vm: PlayerViewModel): State<Float> {
-    val animate = vm.isPlaying && vm.animationPreference == AnimationPreference.FULL && LocalVisualEffects.current
+    val animate = vm.isPlaying && reactiveAllowed(vm)
     val level = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(animate) {
         level.floatValue = 0f
@@ -223,7 +233,9 @@ fun rememberBeat(vm: PlayerViewModel): State<Float> {
         while (true) {
             withFrameNanos {
                 BeatBus.request()
-                level.floatValue = max(BeatBus.level(), level.floatValue * 0.88f)
+                // Ataque rápido y caída lenta: sigue el bombo sin temblar ni parpadear.
+                val target = BeatBus.level()
+                level.floatValue += (target - level.floatValue) * (if (target > level.floatValue) 0.45f else 0.09f)
             }
         }
     }
@@ -239,10 +251,10 @@ fun CoverBeatLayer(vm: PlayerViewModel, modifier: Modifier = Modifier) {
     if (vm.experiences.active != null || !LocalVisualEffects.current) return
     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
     val visual = LocalThemeAmbience.current?.visual
-    val clock = rememberAmbienceClock(vm.isPlaying && vm.animationPreference == AnimationPreference.FULL)
+    val clock = rememberAmbienceClock(vm.isPlaying && reactiveAllowed(vm))
     val level = rememberBeat(vm)
     val primary = scheme.primary
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val l = level.value // se lee solo al dibujar: no recompone la pantalla
         if (visual != null) drawThemeEffect(visual, clock.value, 0.55f + 0.35f * l)
         drawRect(Brush.verticalGradient(listOf(primary.copy(alpha = 0.14f + 0.10f * l), Color.Transparent, primary.copy(alpha = 0.06f + 0.14f * l))))
@@ -254,12 +266,12 @@ fun CoverBeatLayer(vm: PlayerViewModel, modifier: Modifier = Modifier) {
 /** Carátula viva: late suavemente con el bombo, flota un poco y tiene un halo del color del tema. Nunca gira. */
 @Composable
 fun Modifier.livingCover(vm: PlayerViewModel): Modifier {
-    if (!LocalVisualEffects.current || vm.animationPreference == AnimationPreference.OFF || vm.experiences.active != null) return this
-    val full = vm.animationPreference == AnimationPreference.FULL
+    if (!vm.audioReactive || !LocalVisualEffects.current || vm.animationPreference == AnimationPreference.OFF || vm.experiences.active != null) return this
+    val full = reactiveAllowed(vm)
     val clock = rememberAmbienceClock(vm.isPlaying && full)
     val level = rememberBeat(vm)
     val primary = androidx.compose.material3.MaterialTheme.colorScheme.primary
-    return drawBehind {
+    return graphicsLayer().drawBehind {
         glow(primary, center, size.maxDimension * (0.72f + 0.14f * level.value), 0.22f + 0.25f * level.value)
     }.graphicsLayer {
         val t = clock.value

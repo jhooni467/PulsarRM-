@@ -18,11 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -54,6 +49,8 @@ import com.pulsarrm.nativeplayer.MusicTrack
 import com.pulsarrm.nativeplayer.PlayerViewModel
 
 /** Cabecera de Inicio: en temporada navideña se muestra el Winter Header; el resto del año, la clásica. */
+private val HOME_MARGIN = 20.dp
+
 @Composable
 fun AppHeader(onOpenSettings: () -> Unit, onRefresh: (() -> Unit)? = null) {
     if (remember { WinterSeason.isActive() }) WinterHeader(onOpenSettings, onRefresh)
@@ -72,11 +69,11 @@ private fun ClassicAppHeader(onOpenSettings: () -> Unit, onRefresh: (() -> Unit)
         Spacer(Modifier.weight(1f))
         if (onRefresh != null) {
             IconButton(onClick = onRefresh) {
-                Icon(Icons.Rounded.Refresh, contentDescription = tr("Actualizar biblioteca"), tint = scheme.onSurfaceVariant)
+                Icon(PulsarIcons.Refresh, contentDescription = tr("Actualizar biblioteca"), tint = scheme.onSurfaceVariant)
             }
         }
         IconButton(onClick = onOpenSettings) {
-            Icon(Icons.Rounded.Settings, contentDescription = tr("Ajustes"), tint = scheme.onBackground)
+            Icon(PulsarIcons.Settings, contentDescription = tr("Ajustes"), tint = scheme.onBackground)
         }
     }
 }
@@ -108,8 +105,8 @@ fun HomeScreen(
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
+            start = HOME_MARGIN,
+            end = HOME_MARGIN,
             top = padding.calculateTopPadding() + 8.dp,
             bottom = padding.calculateBottomPadding() + 28.dp
         )
@@ -131,7 +128,7 @@ fun HomeScreen(
                 ) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(36.dp))
+                        Icon(PulsarIcons.MusicNote, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(36.dp))
                         Text(if (vm.libraryLoading) tr("Buscando tu música…") else tr("Tu música. Tu universo."),
                             fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = scheme.onBackground)
                         Text(tr("Tu biblioteca local aparecerá aquí. No necesitas una cuenta ni conexión a internet."),
@@ -165,7 +162,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(12.dp))
                 RecommendationsRow(vm, onOpenCollection)
                 TextButton(onClick = { vm.playShuffled(vm.tracks) }) {
-                    Icon(Icons.Rounded.Shuffle, contentDescription = null)
+                    Icon(PulsarIcons.Shuffle, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(tr("Toda tu música en aleatorio"))
                 }
@@ -173,7 +170,7 @@ fun HomeScreen(
 
             item {
                 Spacer(Modifier.height(25.dp))
-                PlaylistsSection(vm)
+                PlaylistsSection(vm, onOpenCollection)
                 Spacer(Modifier.height(25.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SectionTitle(tr("Playlists automáticas"))
@@ -184,7 +181,7 @@ fun HomeScreen(
                     color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(11.dp))
                 val playlistWidth = adaptiveCardWidth(0.48f, 170.dp, 230.dp)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(15.dp)) {
+                LazyRow(Modifier.fullBleed(HOME_MARGIN), contentPadding = PaddingValues(horizontal = HOME_MARGIN), horizontalArrangement = Arrangement.spacedBy(15.dp)) {
                     items(autoPlaylists, key = { "auto-" + it.id }) { info ->
                         val count = when (info.id) {
                             "recent" -> recentlyPlayed.size
@@ -206,7 +203,7 @@ fun HomeScreen(
                     Text(tr("Toca un álbum para ver sus canciones."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(12.dp))
                     val albumWidth = adaptiveCardWidth(0.47f, 164.dp, 242.dp)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    LazyRow(Modifier.fullBleed(HOME_MARGIN), contentPadding = PaddingValues(horizontal = HOME_MARGIN), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                         items(albums.take(24), key = { it.key }) { album ->
                             AlbumCard(album, albumWidth) { onOpenCollection(KIND_ALBUM, album.key) }
                         }
@@ -221,7 +218,7 @@ fun HomeScreen(
                     Text(tr("Su música disponible en tu dispositivo."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(12.dp))
                     val artistSize = adaptiveCardWidth(0.36f, 128.dp, 180.dp)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(17.dp)) {
+                    LazyRow(Modifier.fullBleed(HOME_MARGIN), contentPadding = PaddingValues(horizontal = HOME_MARGIN), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
                         items(artists.take(30), key = { it.key }) { artist ->
                             ArtistCard(artist, artistSize) { onOpenCollection(KIND_ARTIST, artist.key) }
                         }
@@ -242,7 +239,7 @@ fun HomeScreen(
                     color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 AnalysisStatusRow(vm)
                 Spacer(Modifier.height(11.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                LazyRow(Modifier.fullBleed(HOME_MARGIN), contentPadding = PaddingValues(horizontal = HOME_MARGIN), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                     items(localMoods, key = { it.id }) { mood ->
                         MoodTile(mood = mood, modifier = Modifier.width(adaptiveCardWidth(0.42f, 150.dp, 190.dp)),
                             selected = selectedMoodId == mood.id,
@@ -262,7 +259,7 @@ fun HomeScreen(
                         }
                         TextButton(onClick = { onOpenCollection(KIND_MOOD, selectedMood.id) }) { Text(tr("Abrir colección")) }
                         IconButton(onClick = { vm.playCollection(moodTracks, shuffle = true) }, enabled = moodTracks.isNotEmpty()) {
-                            Icon(Icons.Rounded.Shuffle, contentDescription = tr("Mezclar mood"), tint = scheme.primary)
+                            Icon(PulsarIcons.Shuffle, contentDescription = tr("Mezclar mood"), tint = scheme.primary)
                         }
                     }
                     if (!moodContent.description.isNullOrBlank()) {
@@ -299,7 +296,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(24.dp))
                 Button(onClick = { vm.playShuffled(vm.tracks) },
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
-                    Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(PulsarIcons.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(tr("Mezclar toda mi música"))
                 }

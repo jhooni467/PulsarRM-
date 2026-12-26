@@ -135,6 +135,53 @@ jobs:
           print("Corrected DefaultShuffleOrder import and removed invalid matchParentSize import.")
           PY
 
+      - name: Patch BoxWithConstraints scopes and duplicate theme view
+        if: steps.unpack.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def replace_exact(path: str, old: str, new: str, expected: int) -> None:
+              file = Path(path)
+              source = file.read_text(encoding="utf-8")
+              count = source.count(old)
+              if count != expected:
+                  raise SystemExit(f"{path}: expected {expected} occurrences, found {count}: {old!r}")
+              file.write_text(source.replace(old, new), encoding="utf-8")
+
+          original = "app/src/main/java/com/pulsarrm/nativeplayer/ui/OriginalPlayerScreen.kt"
+          replace_exact(original,
+              "CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 24.dp)",
+              "CanvasCard(vm, canvasStage, track, canvasFile, this.maxWidth, this.maxHeight, corner = 24.dp)", 1)
+          replace_exact(original,
+              "OriginalCover(vm, track, minOf(maxWidth, maxHeight))",
+              "OriginalCover(vm, track, minOf(this.maxWidth, this.maxHeight))", 1)
+          replace_exact(original,
+              "CanvasCard(vm, canvasStage, track, canvasFile, screenWidth * 0.794f, maxHeight, corner = 24.dp)",
+              "CanvasCard(vm, canvasStage, track, canvasFile, screenWidth * 0.794f, this.maxHeight, corner = 24.dp)", 1)
+          replace_exact(original,
+              "OriginalCover(vm, track, minOf(screenWidth * 0.794f, maxHeight))",
+              "OriginalCover(vm, track, minOf(screenWidth * 0.794f, this.maxHeight))", 1)
+
+          player = "app/src/main/java/com/pulsarrm/nativeplayer/ui/PlayerScreen.kt"
+          replace_exact(player,
+              "CanvasCard(vm, canvasStage, track, canvasFile, maxWidth, maxHeight, corner = 36.dp)",
+              "CanvasCard(vm, canvasStage, track, canvasFile, this.maxWidth, this.maxHeight, corner = 36.dp)", 2)
+          replace_exact(player,
+              "NativeCover(vm, track, minOf(maxWidth, maxHeight), accent)",
+              "NativeCover(vm, track, minOf(this.maxWidth, this.maxHeight), accent)", 2)
+
+          theme = Path("app/src/main/java/com/pulsarrm/nativeplayer/ui/Theme.kt")
+          source = theme.read_text(encoding="utf-8")
+          duplicate = "    val view = androidx.compose.ui.platform.LocalView.current\\n"
+          if source.count(duplicate) != 1:
+              raise SystemExit(f"{theme}: expected exactly one redundant LocalView declaration, found {source.count(duplicate)}")
+          theme.write_text(source.replace(duplicate, "", 1), encoding="utf-8")
+          print("Scoped player dimensions explicitly and removed duplicate LocalView declaration.")
+          PY
+
       - name: Inspect Kotlin compiler error context
         if: steps.unpack.outputs.found == 'true'
         shell: bash

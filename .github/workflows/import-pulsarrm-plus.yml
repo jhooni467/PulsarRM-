@@ -182,6 +182,31 @@ jobs:
           print("Scoped player dimensions explicitly and removed duplicate LocalView declaration.")
           PY
 
+      - name: Remove obsolete duplicate PulsarMenu overload
+        if: steps.unpack.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          ui = Path("app/src/main/java/com/pulsarrm/nativeplayer/ui/PulsarUi.kt")
+          source = ui.read_text(encoding="utf-8")
+          start_marker = "@Composable\\nfun PulsarMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {"
+          end_marker = "@Composable\\nfun PulsarMenuItem("
+          if source.count(start_marker) != 1:
+              raise SystemExit(f"Expected exactly one obsolete PulsarMenu overload in {ui}")
+          start = source.index(start_marker)
+          end = source.find(end_marker, start)
+          if end < 0:
+              raise SystemExit(f"Could not find PulsarMenuItem after the obsolete overload in {ui}")
+          source = source[:start] + source[end:]
+          if source.count("fun PulsarMenu(") != 0:
+              raise SystemExit(f"An obsolete PulsarMenu overload remains in {ui}")
+          ui.write_text(source, encoding="utf-8")
+          print("Removed the duplicate legacy PulsarMenu overload; the animated PulsarMenu.kt implementation remains.")
+          PY
+
       - name: Inspect Kotlin compiler error context
         if: steps.unpack.outputs.found == 'true'
         shell: bash

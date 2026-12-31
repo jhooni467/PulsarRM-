@@ -192,16 +192,17 @@ jobs:
 
           ui = Path("app/src/main/java/com/pulsarrm/nativeplayer/ui/PulsarUi.kt")
           source = ui.read_text(encoding="utf-8")
-          start_marker = "@Composable\\nfun PulsarMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {"
-          end_marker = "@Composable\\nfun PulsarMenuItem("
-          if source.count(start_marker) != 1:
+          signature = "fun PulsarMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {"
+          if source.count(signature) != 1:
               raise SystemExit(f"Expected exactly one obsolete PulsarMenu overload in {ui}")
-          start = source.index(start_marker)
-          end = source.find(end_marker, start)
-          if end < 0:
-              raise SystemExit(f"Could not find PulsarMenuItem after the obsolete overload in {ui}")
+          signature_index = source.index(signature)
+          start = source.rfind("@Composable", 0, signature_index)
+          item_index = source.find("fun PulsarMenuItem(", signature_index)
+          end = source.rfind("@Composable", signature_index, item_index)
+          if start < 0 or item_index < 0 or end < 0:
+              raise SystemExit(f"Could not isolate the obsolete PulsarMenu overload in {ui}")
           source = source[:start] + source[end:]
-          if source.count("fun PulsarMenu(") != 0:
+          if "fun PulsarMenu(" in source:
               raise SystemExit(f"An obsolete PulsarMenu overload remains in {ui}")
           ui.write_text(source, encoding="utf-8")
           print("Removed the duplicate legacy PulsarMenu overload; the animated PulsarMenu.kt implementation remains.")

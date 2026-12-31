@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.ArtistNames
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,8 +91,7 @@ fun ImmersivePlayer(
             }
             CoverBeatLayer(vm, Modifier.fillMaxSize())
             val art: @Composable (Modifier) -> Unit = { modifier ->
-                ArtCard(vm, track, modifier, onClose, onOpenQueue, onOpenEqualizer, onOpenCollection,
-                    onAdd = { adding = it }, onEdit = { editing = it })
+                ArtCard(vm, track, modifier, onClose, onOpenCollection, onEdit = { editing = it })
             }
             val panel: @Composable () -> Unit = {
                 ControlPanel(vm, track, accent, onAccent, short, onAdd = { adding = it })
@@ -129,10 +129,7 @@ private fun ArtCard(
     track: MusicTrack?,
     modifier: Modifier,
     onClose: () -> Unit,
-    onOpenQueue: () -> Unit,
-    onOpenEqualizer: () -> Unit,
     onOpenCollection: (String, String) -> Unit,
-    onAdd: (Long) -> Unit,
     onEdit: (Long) -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -144,18 +141,15 @@ private fun ArtCard(
         OverArt(PulsarIcons.KeyboardArrowDown, tr("Cerrar el reproductor"), Modifier.align(Alignment.TopStart).padding(14.dp), onClose)
         Box(Modifier.align(Alignment.TopEnd).padding(14.dp)) {
             OverArt(PulsarIcons.MoreHoriz, tr("Más opciones")) { menu = true }
-            DropdownMenu(menu, { menu = false }) {
+            PulsarMenu(menu, { menu = false }) {
                 fun close(action: () -> Unit) { menu = false; action() }
-                DropdownMenuItem(text = { Text(tr("Cola")) }, onClick = { close(onOpenQueue) })
-                DropdownMenuItem(text = { Text(tr("Ecualizador")) }, onClick = { close(onOpenEqualizer) })
                 if (track != null) {
-                    DropdownMenuItem(text = { Text(tr("Agregar a una lista")) }, onClick = { close { onAdd(track.id) } })
-                    DropdownMenuItem(text = { Text(tr("Ir al artista")) }, onClick = {
+                    PulsarMenuItem(text = { Text(tr("Ir al artista")) }, onClick = {
                         close { onOpenCollection(KIND_ARTIST, MusicGroups.artistKey(track.artist)) }
                     })
                     val album = vm.albumGroups.firstOrNull { group -> group.tracks.any { it.id == track.id } }
-                    if (album != null) DropdownMenuItem(text = { Text(tr("Ir al álbum")) }, onClick = { close { onOpenCollection(KIND_ALBUM, album.key) } })
-                    DropdownMenuItem(text = { Text(tr("Editar información, Canvas y portada")) }, onClick = { close { onEdit(track.id) } })
+                    if (album != null) PulsarMenuItem(text = { Text(tr("Ir al álbum")) }, onClick = { close { onOpenCollection(KIND_ALBUM, album.key) } })
+                    PulsarMenuItem(text = { Text(tr("Editar información, Canvas y portada")) }, onClick = { close { onEdit(track.id) } })
                 }
             }
         }
@@ -189,7 +183,7 @@ private fun ControlPanel(
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(track?.title.orEmpty(), color = scheme.onSurface, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 Text(
-                    listOfNotNull(track?.artist, track?.album?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                    listOfNotNull(track?.artist?.let { a -> ArtistNames.display(a) }, track?.album?.takeIf { it.isNotBlank() }).joinToString(" • "),
                     color = scheme.onSurfaceVariant, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
                 )
             }
@@ -244,7 +238,6 @@ private fun LyricsStrip(onOpenLyrics: () -> Unit, onOpenQueue: () -> Unit, onOpe
         Text(tr("Letra"), Modifier.weight(1f).padding(start = 10.dp), color = scheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         IconButton(onClick = onOpenQueue) { Icon(PulsarIcons.QueueMusic, tr("Cola"), tint = scheme.onSurface) }
         IconButton(onClick = onOpenEqualizer) { Icon(PulsarIcons.GraphicEq, tr("Ecualizador"), tint = scheme.onSurface) }
-        IconButton(onClick = onOpenLyrics) { Icon(PulsarIcons.Fullscreen, tr("Abrir la letra"), tint = scheme.onSurface) }
     }
 }
 
@@ -258,12 +251,12 @@ internal fun AddToPlaylistDialog(vm: PlayerViewModel, trackId: Long, onDismiss: 
         }
         return
     }
-    AlertDialog(
+    PulsarDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Agregar a una lista")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                TextButton(onClick = { creating = true }) { Text(tr("Nueva lista")) }
+                PulsarTextButton(onClick = { creating = true }) { Text(tr("Nueva lista")) }
                 vm.playlists.forEach { list ->
                     val present = trackId in list.trackIds
                     Row(
@@ -279,6 +272,6 @@ internal fun AddToPlaylistDialog(vm: PlayerViewModel, trackId: Long, onDismiss: 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Cerrar")) } }
+        confirmButton = { PulsarTextButton(onClick = onDismiss) { Text(tr("Cerrar")) } }
     )
 }

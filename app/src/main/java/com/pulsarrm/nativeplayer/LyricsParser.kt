@@ -81,7 +81,7 @@ object LyricsParser {
                     val wordTimed = lrc.any { it.words.isNotEmpty() }
                     val apple = lrc.any { it.agent != null || it.isBackground }
                     val label = when {
-                        apple -> tr("LRC · estilo Apple Music")
+                        apple -> tr("LRC • estilo Apple Music")
                         wordTimed -> tr("LRC enriquecido")
                         else -> "LRC"
                     }

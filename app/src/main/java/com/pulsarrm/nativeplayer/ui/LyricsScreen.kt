@@ -1,5 +1,8 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.letterStarts
+import androidx.compose.ui.graphics.drawscope.translate
+import com.pulsarrm.nativeplayer.ArtistNames
 import com.pulsarrm.nativeplayer.tr
 import android.graphics.Typeface
 import androidx.activity.compose.BackHandler
@@ -242,7 +245,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
     LaunchedEffect(documentResult.exceptionOrNull()) {
         if (documentResult.isFailure) feedback = tr("El archivo de letras contiene datos que no se pudieron interpretar.")
     }
-    val syncActive = vm.lyricsViewMode == "sync" && document.synced
+    val syncActive = vm.lyricsViewMode != "plain" && document.synced
     val clustersResult = remember(document) { runCatching { clusterLyrics(lines) } }
     val clusters = clustersResult.getOrElse { emptyList() }
     LaunchedEffect(clustersResult.exceptionOrNull()) {
@@ -359,7 +362,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    track?.artist.orEmpty(),
+                    track?.artist?.let { a -> ArtistNames.display(a) }.orEmpty(),
                     color = scheme.onSurfaceVariant,
                     maxLines = 1,
                     style = MaterialTheme.typography.bodySmall
@@ -475,6 +478,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             }
             else -> {
                 val screenHeight = LocalConfiguration.current.screenHeightDp
+                androidx.compose.runtime.CompositionLocalProvider(LocalLetterAnimation provides (vm.lyricsViewMode == "letters")) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 22.dp),
@@ -533,18 +537,19 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                         }
                     }
                 }
+                }
             }
         }
     }
     }
 
     if (confirmRestore && track != null) {
-        AlertDialog(
+        PulsarDialog(
             onDismissRequest = { confirmRestore = false },
             title = { Text(tr("Restaurar letras originales")) },
             text = { Text(tr("Se descartarán las letras importadas o editadas de esta canción y volverán las incrustadas en el archivo o el archivo de letras asociado, si existen.")) },
             confirmButton = {
-                TextButton(onClick = {
+                PulsarTextButton(onClick = {
                     confirmRestore = false
                     scope.launch {
                         val cleared = LocalLyricsRepository.clearManual(context, track.id)
@@ -561,7 +566,7 @@ fun LyricsScreen(vm: PlayerViewModel, onBack: () -> Unit) {
                     }
                 }) { Text(tr("Restaurar")) }
             },
-            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text(tr("Cancelar")) } }
+            dismissButton = { PulsarTextButton(onClick = { confirmRestore = false }) { Text(tr("Cancelar")) } }
         )
     }
 
@@ -633,13 +638,13 @@ private fun LyricsEditor(
             )
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = onSave, colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
+            PulsarButton(onClick = onSave, colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
                 Text(tr("Guardar"))
             }
-            OutlinedButton(onClick = onCancel) { Text(tr("Cancelar")) }
+            PulsarTextButton(onClick = onCancel) { Text(tr("Cancelar")) }
         }
         if (canRestore) {
-            TextButton(onClick = onRestore) { Text(tr("Restaurar letras originales")) }
+            PulsarTextButton(onClick = onRestore) { Text(tr("Restaurar letras originales")) }
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -676,6 +681,10 @@ private fun fillEndMs(words: List<SyncedLyricWord>, index: Int, lineEnd: Long?):
 }
 
 private fun smoothStep(value: Float): Float = value * value * (3f - 2f * value)
+
+/** Activa la animación «Letra por letra» en la línea que suena. */
+private val LocalLetterAnimation = androidx.compose.runtime.compositionLocalOf { false }
+private const val LETTER_RISE_MS = 340f
 
 @Composable
 private fun LyricText(
@@ -727,9 +736,34 @@ private fun LyricText(
         label = "lyric-sweep-strength"
     )
 
+    // «Letra por letra»: cada carácter se eleva y se ilumina cuando le llega su momento en la canción.
+    val byLetter = LocalLetterAnimation.current && isActive && !isBackground
     // Recorrido por palabras: solo si la línea trae tiempos reales por palabra.
     val currentLayout = layout
-    val sweepModifier = if (wordSynced && !isBackground && rects != null && currentLayout != null) {
+    val sweepModifier = if (byLetter && currentLayout != null) {
+        val starts = remember(line, built) {
+            val words = line.words.mapIndexed { i, w -> w.startMs to (w.endMs ?: line.words.getOrNull(i + 1)?.startMs ?: line.endMs ?: (w.startMs + 600)) }
+            letterStarts(built.first.length, line.startMs, line.endMs ?: (line.startMs + 4_000), built.second, words)
+        }
+        val dim = scheme.onSurfaceVariant.copy(alpha = 0.45f)
+        Modifier.drawWithContent {
+            val time = clock.value
+            val rise = 7.dp.toPx()
+            val length = minOf(starts.size, currentLayout.layoutInput.text.length)
+            for (i in 0 until length) {
+                if (built.first[i].isWhitespace() || built.first[i].isLowSurrogate()) continue
+                var box = currentLayout.getBoundingBox(i)
+                if (i + 1 < length && built.first[i + 1].isLowSurrogate()) box = Rect(box.left, box.top, maxOf(box.right, currentLayout.getBoundingBox(i + 1).right), box.bottom)
+                val p = smoothStep(((time - starts[i]) / LETTER_RISE_MS).coerceIn(0f, 1f))
+                // Antes de su turno la letra espera un poco más abajo y apagada; sube con suavidad al iluminarse.
+                translate(top = rise * (1f - p)) {
+                    clipRect(box.left, box.top, box.right, box.bottom) {
+                        drawText(currentLayout, color = lerp(dim, accent, p))
+                    }
+                }
+            }
+        }
+    } else if (wordSynced && !isBackground && rects != null && currentLayout != null) {
         val sungColor = lerp(accent, scheme.onBackground, 0.6f)
         Modifier.drawWithContent {
             drawContent()

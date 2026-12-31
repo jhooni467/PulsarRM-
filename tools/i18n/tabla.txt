@@ -6,14 +6,14 @@
 6|songs|músicas|
 7|Preparing…|Preparando…|A preparar…
 8|Pause|Pausar|
-18|PulsarRM+ · unexpected shutdown|PulsarRM+ · encerramento inesperado|PulsarRM+ · fecho inesperado
+18|PulsarRM+ • unexpected shutdown|PulsarRM+ • encerramento inesperado|PulsarRM+ • fecho inesperado
 19|Date: §|Data: §|
 20|Android: § (API §)|Android: § (API §)|
 21|Device: § §|Dispositivo: § §|
 22|Thread: §|Thread: §|
 28|Couldn’t read the lyrics file.|Não foi possível ler o arquivo de letra.|Não foi possível ler o ficheiro de letra.
 29|The lyrics file is larger than the 2 MB limit.|O arquivo de letra passa do limite de 2 MB.|O ficheiro de letra excede o limite de 2 MB.
-31|LRC · Apple Music style|LRC · estilo Apple Music|
+31|LRC • Apple Music style|LRC • estilo Apple Music|
 32|Enhanced LRC|LRC avançado|LRC melhorado
 33|Text|Texto|
 34|Unsynced text|Texto sem sincronia|Texto não sincronizado
@@ -81,9 +81,9 @@
 100|That file isn’t a valid backup.|Esse arquivo não é um backup válido.|Esse ficheiro não é uma cópia de segurança válida.
 101|Permission was lost for: §. Choose the folder again in|Perdemos a permissão de: §. Escolha a pasta de novo em|Perdeu-se a permissão de: §. Volte a escolher a pasta em
 102|Settings › Music library. Your library is kept.|Configurações › Biblioteca de músicas. Sua biblioteca foi mantida.|Definições › Biblioteca de música. A sua biblioteca mantém-se.
-103|§ new · § visible|§ novas · § visíveis|
-104|· § unavailable|· § indisponíveis|
-105|· couldn’t check: §|· não foi possível verificar: §|
+103|§ new • § visible|§ novas • § visíveis|
+104|• § unavailable|• § indisponíveis|
+105|• couldn’t check: §|• não foi possível verificar: §|
 106|Couldn’t update the library. The previous one is kept.|Não foi possível atualizar a biblioteca. A anterior foi mantida.|Não foi possível atualizar a biblioteca. Mantém-se a anterior.
 107|Couldn’t save the playlists|Não foi possível salvar as playlists|Não foi possível guardar as listas de reprodução
 108|Couldn’t open the selected image.|Não foi possível abrir a imagem selecionada.|
@@ -366,7 +366,7 @@
 387|Import a TTF or OTF font. It’s copied to Pulsar RM’s private storage and shows up as “Custom”.|Importe uma fonte TTF ou OTF. Ela é copiada para o armazenamento privado do Pulsar RM e aparece como “Própria”.|Importe um tipo de letra TTF ou OTF. É copiado para o armazenamento privado do Pulsar RM e aparece como “Personalizado”.
 388|No custom font imported.|Nenhuma fonte personalizada importada.|Não há nenhum tipo de letra personalizado importado.
 389|Import font|Importar fonte|Importar tipo de letra
-390|FLAC · lossless|FLAC · sem perdas|
+390|FLAC • lossless|FLAC • sem perdas|
 391|AAC / M4A|AAC / M4A|
 392|Opus|Opus|
 393|Various formats|Vários formatos|
@@ -429,7 +429,7 @@
 453|Add (§)|Adicionar (§)|
 454|Search songs|Buscar músicas|Pesquisar músicas
 455|There are no songs to add.|Não há músicas para adicionar.|
-456|§ songs · § min left|§ músicas · faltam § min|
+456|§ songs • § min left|§ músicas • faltam § min|
 457|Repeat one|Repetir uma|
 458|Repeat queue|Repetir fila|
 459|Don’t repeat|Não repetir|
@@ -473,7 +473,7 @@
 497|Pulsar RM version and information|Versão e informações do Pulsar RM|
 498|Each group has its own options.|Cada grupo tem as próprias opções.|Cada grupo tem as suas opções.
 499|Open §|Abrir §|
-500|PulsarRM+ · your settings are saved on this device.|PulsarRM+ · suas configurações ficam neste aparelho.|PulsarRM+ · as suas definições ficam neste dispositivo.
+500|PulsarRM+ • your settings are saved on this device.|PulsarRM+ • suas configurações ficam neste aparelho.|PulsarRM+ • as suas definições ficam neste dispositivo.
 501|Pulsar RM appearance, lyrics and experiences.|Aparência, letra e experiências do Pulsar RM.|Aspeto, letra e experiências do Pulsar RM.
 502|Appearance|Aparência|Aspeto
 503|App mode, seven colour themes and mini-player style.|Modo do app, sete temas de cor e estilo do mini player.|Modo da aplicação, sete temas de cor e estilo do minileitor.
@@ -530,8 +530,8 @@
 554|Crossfade length|Duração do crossfade|
 555|Sleep timer|Timer|Temporizador
 556|Gently lowers the volume and stops the music.|Abaixa o volume aos poucos e para a música no fim.|Baixa o volume aos poucos e para a música no final.
-557|On · time left:|Ativo · faltam|
-558|On · stops when this song ends.|Ativo · para quando esta música terminar.|
+557|On • time left:|Ativo • faltam|
+558|On • stops when this song ends.|Ativo • para quando esta música terminar.|
 559|No timer running.|Nenhum timer ativo.|Sem temporizador ativo.
 560|Stop after|Parar depois de|Parar após
 561|Custom minutes (1–480)|Minutos personalizados (1–480)|
@@ -571,7 +571,7 @@
 596|Speaker Expansion|Expansão de alto-falante|Expansão de altifalante
 597|More width and space for all your music on your phone’s speakers.|Mais amplitude e espaço em toda a música nos alto-falantes do celular.|Mais amplitude e espaço em toda a música nos altifalantes do telemóvel.
 598|Opens up the whole mix — instruments, percussion, ambience and voices — without boosting vocals.|Abre a mixagem toda — instrumentos, percussão, ambiência e vozes — sem aumentar as vozes.|Abre toda a mistura — instrumentos, percussão, ambiente e vozes — sem realçar as vozes.
-599|Strength · §%|Intensidade · §%|
+599|Strength • §%|Intensidade • §%|
 600|Reset to 60%|Voltar para 60%|Repor 60%
 601|When to apply|Quando aplicar|
 602|Speaker only|Só no alto-falante|Só no altifalante
@@ -585,7 +585,7 @@
 610|Widens your music’s space and sense of ambience.|Amplia o espaço e a sensação de ambiente da sua música.|
 611|Not applied while Mono audio is on.|Não se aplica com o Áudio mono ativado.|
 612|More noticeable with headphones.|Dá para perceber mais com fones de ouvido.|Nota-se mais com auscultadores.
-613|Strength · §%|Intensidade · §%|
+613|Strength • §%|Intensidade • §%|
 614|Reset to 50%|Voltar para 50%|Repor 50%
 615|Side gain|Ganho lateral|
 616|Link channels|Vincular canais|Associar canais
@@ -623,7 +623,7 @@
 654|No permission to read the music on your phone. Folders and files you added are still available.|Sem permissão para ler as músicas do celular. As pastas e arquivos adicionados continuam disponíveis.|Sem permissão para ler a música do telemóvel. As pastas e os ficheiros adicionados continuam disponíveis.
 655|§ songs visible in the library.|§ músicas visíveis na biblioteca.|
 656|Updating…|Atualizando…|A atualizar…
-657|Find Your Mood · on-device analysis|Encontre seu clima · análise local|Encontre o seu ambiente · análise local
+657|Find Your Mood • on-device analysis|Encontre seu clima • análise local|Encontre o seu ambiente • análise local
 658|Pulsar RM analyses your music on your phone to estimate rhythm and mood. Nothing is uploaded and no external services are used.|O Pulsar RM analisa suas músicas no celular para estimar ritmo e clima. Nada é enviado nem usa serviços externos.|O Pulsar RM analisa a sua música no telemóvel para estimar o ritmo e o ambiente. Nada é enviado nem são usados serviços externos.
 659|Analyse automatically|Analisar automaticamente|
 660|Works bit by bit while the app is open; pauses when you leave or in battery saver.|Analisa aos poucos com o app aberto; pausa ao sair ou na economia de bateria.|Analisa aos poucos com a aplicação aberta; fica em pausa ao sair ou na poupança de bateria.
@@ -648,7 +648,7 @@
 679|Import audio files with the Android picker.|Importe arquivos de áudio no seletor do Android.|Importe ficheiros de áudio no seletor do Android.
 680|Removed or unavailable items|Itens removidos ou indisponíveis|Elementos removidos ou indisponíveis
 681|Removing from the library only hides items in Pulsar RM. Original files are never deleted here.|Remover da biblioteca só oculta no Pulsar RM. Os arquivos originais nunca são apagados aqui.|Remover da biblioteca apenas oculta no Pulsar RM. Os ficheiros originais nunca são eliminados aqui.
-682|Removed from library: § · Unavailable since last check: §|Removidas da biblioteca: § · Indisponíveis desde a última revisão: §|
+682|Removed from library: § • Unavailable since last check: §|Removidas da biblioteca: § • Indisponíveis desde a última revisão: §|
 683|References to unavailable files were removed.|As referências a arquivos indisponíveis foram removidas.|As referências a ficheiros indisponíveis foram removidas.
 684|Remove unavailable|Remover indisponíveis|
 685|Hides every current song in Pulsar RM and empties the queue. Nothing is deleted from your device.|Oculta todas as músicas atuais no Pulsar RM e esvazia a fila. Nada é apagado do aparelho.|Oculta todas as músicas atuais no Pulsar RM e esvazia a fila. Nada é eliminado do dispositivo.
@@ -656,7 +656,7 @@
 687|Build information and diagnostic tools.|Informações desta versão e ferramentas de diagnóstico.|Informação desta compilação e ferramentas de diagnóstico.
 688|PulsarRM+|PulsarRM+|
 690|Your music stays on your device. The app icon is unchanged.|Suas músicas ficam no aparelho. O ícone do app continua o mesmo.|A sua música fica no dispositivo. O ícone da aplicação mantém-se.
-691|Device: § § · Android § (API §)|Dispositivo: § § · Android § (API §)|
+691|Device: § § • Android § (API §)|Dispositivo: § § • Android § (API §)|
 692|Check for updates|Buscar atualizações|Procurar atualizações
 693|Looks for new versions. The app never installs anything by itself.|Busca versões novas. O app não instala nada sozinho.|Procura novas versões. A aplicação não instala nada por si.
 694|Checking GitHub…|Consultando o GitHub…|A consultar o GitHub…
@@ -695,7 +695,7 @@
 729|Short looping video instead of the cover.|Vídeo curto em loop no lugar da capa.|Vídeo curto em ciclo em vez da capa.
 730|No video for this song|Sem vídeo para esta música|
 731|Saved, but this device can’t play it|Salvo, mas este aparelho não consegue reproduzir|Guardado, mas este dispositivo não o consegue reproduzir
-732|Saved (§ KB) · hidden on this song|Salvo (§ KB) · oculto nesta música|Guardado (§ KB) · oculto nesta música
+732|Saved (§ KB) • hidden on this song|Salvo (§ KB) • oculto nesta música|Guardado (§ KB) • oculto nesta música
 733|Saved (§ KB)|Salvo (§ KB)|Guardado (§ KB)
 734|Change|Trocar|Alterar
 735|Add|Adicionar|

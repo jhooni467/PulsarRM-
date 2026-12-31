@@ -104,7 +104,7 @@ private fun extensionOf(track: MusicTrack): String? {
 fun audioFormatLabel(tracks: List<MusicTrack>): String? {
     val labels = tracks.mapNotNull { extensionOf(it) }.map {
         when (it) {
-            "flac" -> tr("FLAC · sin pérdida")
+            "flac" -> tr("FLAC • sin pérdida")
             "mp3" -> "MP3"
             "m4a", "aac", "mp4" -> tr("AAC / M4A")
             "ogg", "oga" -> "OGG"
@@ -153,7 +153,7 @@ private fun ProfileActions(
                 },
             contentAlignment = Alignment.Center
         ) { Icon(PulsarIcons.Shuffle, contentDescription = tr("Aleatorio"), tint = secondaryContent) }
-        Button(
+        PulsarButton(
             onClick = { vm.playCollection(tracks) },
             enabled = tracks.isNotEmpty(),
             modifier = Modifier.weight(1f).height(50.dp),
@@ -263,7 +263,7 @@ fun AlbumHero(
             songsLabel(content.tracks.size),
             totalDurationLabel(content.tracks.sumOf { it.duration }),
             audioFormatLabel(content.tracks)
-        ).joinToString(" · ")
+        ).joinToString(" • ")
     }
     Box(Modifier.fillMaxWidth()) {
         if (!style.vivid && effects && coverTrack != null) {

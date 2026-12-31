@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.ArtistNames
 import com.pulsarrm.nativeplayer.tr
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
@@ -121,7 +122,8 @@ fun rememberArtwork(track: MusicTrack?, size: ArtSize = ArtSize.MEDIUM): Artwork
     LaunchedEffect(track?.id, size, artRevision) {
         // En listas pequeñas se espera 45 ms: un desplazamiento rápido puede cancelar la fila antes de decodificar.
         if (track != null && size == ArtSize.SMALL && ArtworkLoader.peek(track.id, size) == null) delay(45)
-        art = if (track != null) ArtworkLoader.load(context, track, size) else null
+        // Si la carga falla se conserva lo que ya se veía (otra resolución) en lugar de dejar el hueco.
+        art = if (track != null) ArtworkLoader.load(context, track, size) ?: ArtworkLoader.peekBest(track.id, size) else null
     }
     return art
 }
@@ -312,16 +314,16 @@ fun TrackRow(
                 overflow = TextOverflow.Ellipsis
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ArtistNames(track.artist, Modifier.weight(1f, fill = false), onOpenArtist)
+                ArtistNames(ArtistNames.display(track.artist), Modifier.weight(1f, fill = false), onOpenArtist)
                 Text(
-                    " · " + formatDuration(track.duration),
+                    " • " + formatDuration(track.duration),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                     maxLines = 1
                 )
             }
         }
-        // Reproduciendo: animado · en pausa: estático · sin canción activa: no se muestra.
+        // Reproduciendo: animado • en pausa: estático • sin canción activa: no se muestra.
         if (isCurrent) {
             NowPlayingIndicator(isPlaying, Modifier.padding(horizontal = 8.dp))
         }
@@ -543,11 +545,11 @@ fun PermissionCard(onRequest: () -> Unit, onOpenSystemSettings: () -> Unit) {
                 color = scheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
-            Button(
+            PulsarButton(
                 onClick = onRequest,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) { Text(tr("Dar permiso"), fontWeight = FontWeight.Bold) }
-            TextButton(onClick = onOpenSystemSettings) {
+            PulsarTextButton(onClick = onOpenSystemSettings) {
                 Text(tr("Abrir ajustes del sistema"), color = scheme.primary, fontSize = 13.sp)
             }
         }

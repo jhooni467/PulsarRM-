@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.ArtistNames
 import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,7 +57,7 @@ fun RecommendationsRow(vm: PlayerViewModel, onOpenCollection: (String, String) -
 
     val cards = picks.mapNotNull { pick ->
         when (pick.kind) {
-            PickKind.SONG -> byId[pick.key.toLongOrNull()]?.let { t -> PickCard(pick, t.title, t.artist, t, null, true) { vm.play(t, songQueue) } }
+            PickKind.SONG -> byId[pick.key.toLongOrNull()]?.let { t -> PickCard(pick, t.title, ArtistNames.display(t.artist), t, null, true) { vm.play(t, songQueue) } }
             PickKind.ALBUM -> vm.albumGroups.firstOrNull { it.key == pick.key }?.let { a ->
                 PickCard(pick, a.title, a.artist, a.tracks.firstOrNull(), null, false) { onOpenCollection(KIND_ALBUM, a.key) }
             }

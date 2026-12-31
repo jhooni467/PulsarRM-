@@ -74,6 +74,7 @@ class PlaybackService : MediaSessionService() {
             updateSleepTimer()
             savePositionPeriodically()
             countListening()
+            watchCalls()
             // Durante el fundido y el traspaso se actualiza más a menudo para que el volumen cambie sin escalones; en
             // pausa y sin temporizador, mucho menos (batería).
             val idle = player?.isPlaying != true && !handoverActive && sleepTimerMode == "none"
@@ -97,6 +98,16 @@ class PlaybackService : MediaSessionService() {
                 .build()
         }
 
+        /** Si Android cerró el servicio, los auriculares o la notificación pueden retomar la cola guardada. */
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val saved = QueueStore.load(this@PlaybackService)
+                ?: return Futures.immediateFailedFuture(UnsupportedOperationException("No hay cola guardada"))
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(saved.items, saved.index, saved.position))
+        }
+
         override fun onCustomCommand(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -105,6 +116,7 @@ class PlaybackService : MediaSessionService() {
         ): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
                 ACTION_UPDATE_PLAYBACK_OPTIONS -> {
+                    applyGameMode()
                     gaplessEnabled = args.getBoolean(ARG_GAPLESS, true)
                     crossfadeEnabled = args.getBoolean(ARG_CROSSFADE, false)
                     crossfadeSeconds = args.getInt(ARG_CROSSFADE_SECONDS, 4).coerceIn(1, 12)
@@ -242,6 +254,12 @@ class PlaybackService : MediaSessionService() {
             // segundo deck del fundido no gestiona el foco de audio, así que se detiene aquí.
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                 qualifier.start(mediaItem?.mediaId) // también al repetir la misma canción: es otra escucha
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && mainPlayer.shuffleModeEnabled) reshuffleFromCurrent()
+            }
+
+            // Al activar el aleatorio o cargar otra lista con él puesto, el ciclo empieza en la canción actual.
+            override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+                if (shuffleModeEnabled) reshuffleFromCurrent()
             }
 
             override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
@@ -249,6 +267,7 @@ class PlaybackService : MediaSessionService() {
             }
         })
         player = mainPlayer
+        applyGameMode()
 
         // A second silent deck is used only during an enabled crossfade. Both decks share
         // the same audio session so Android's equalizer remains attached to the combined output.
@@ -654,6 +673,45 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+
+    private var gameMode = false
+    private var pausedForCall = false
+
+    /**
+     * «Modo juego»: la música no pide ni atiende el foco de audio (un juego que lo pida ya no la pausa; suenan a la vez).
+     * Las llamadas se siguen respetando vigilando el modo de audio del teléfono.
+     */
+    private fun applyGameMode() {
+        val main = player ?: return
+        val prefs = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+        val enabled = prefs.getBoolean("game_mode", false)
+        NativeAudioProcessing.gameGain = if (enabled) prefs.getInt("game_volume", 100).coerceIn(30, 100) / 100f else 1f
+        if (enabled == gameMode) return
+        gameMode = enabled
+        val attributes = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build()
+        main.setAudioAttributes(attributes, !enabled)
+    }
+
+    private fun watchCalls() {
+        val main = player ?: return
+        if (!gameMode) { pausedForCall = false; return }
+        val inCall = (getSystemService(AUDIO_SERVICE) as AudioManager).mode != AudioManager.MODE_NORMAL
+        if (inCall && main.isPlaying) {
+            pausedForCall = true
+            cancelCrossfade()
+            main.pause()
+        } else if (!inCall && pausedForCall) {
+            pausedForCall = false
+            main.play()
+        }
+    }
+
+    private fun reshuffleFromCurrent() {
+        val main = player ?: return
+        val count = main.mediaItemCount
+        if (count < 2) return
+        main.setShuffleOrder(DefaultShuffleOrder(shuffleStartingAt(count, main.currentMediaItemIndex, kotlin.random.Random.Default), System.nanoTime()))
+    }
 
     /** Suma el tiempo que de verdad ha sonado y anota la escucha cuando cumple el umbral. */
     private fun countListening() {

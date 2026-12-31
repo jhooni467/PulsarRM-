@@ -111,7 +111,7 @@ fun PlayerScreen(
                     Spacer(Modifier.weight(1f))
                     NativeInfo(vm, track, accent, onOpenCollection)
                     Spacer(Modifier.height(6.dp))
-                    FluidProgress(vm, accent)
+                    FluidProgress(vm, accent, style = ProgressStyle.SOLID)
                     Spacer(Modifier.height(8.dp))
                     NativeControls(vm, accent, onAccent)
                     Spacer(Modifier.height(10.dp))
@@ -131,7 +131,7 @@ fun PlayerScreen(
                 }
                 NativeInfo(vm, track, accent, onOpenCollection)
                 Spacer(Modifier.height(6.dp))
-                FluidProgress(vm, accent)
+                FluidProgress(vm, accent, style = ProgressStyle.SOLID)
                 Spacer(Modifier.height(10.dp))
                 NativeControls(vm, accent, onAccent)
                 Spacer(Modifier.height(14.dp))

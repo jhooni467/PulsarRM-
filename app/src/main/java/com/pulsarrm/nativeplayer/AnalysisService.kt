@@ -260,7 +260,7 @@ class AnalysisService : Service() {
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentTitle(tr("Analizando tu música"))
             .setContentText(
-                if (total > 0) done.toString() + tr(" de ") + total + tr(" canciones") + (title?.let { " · " + it } ?: "")
+                if (total > 0) done.toString() + tr(" de ") + total + tr(" canciones") + (title?.let { " • " + it } ?: "")
                 else tr("Preparando…")
             )
             .setProgress(total, done.coerceAtMost(total), total == 0)

@@ -54,7 +54,18 @@ object QueueStore {
 
     /** Recupera la cola en pausa y sin prepararla (no pide el foco de audio ni muestra notificación). */
     fun restore(context: Context, player: Player) {
-        val array = runCatching { JSONArray(File(context.filesDir, FILE).readText()) }.getOrNull() ?: return
+        val saved = load(context) ?: return
+        player.setMediaItems(saved.items, saved.index, saved.position)
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        player.shuffleModeEnabled = prefs.getBoolean("shuffle", false)
+        player.repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
+    }
+
+    class Saved(val items: List<MediaItem>, val index: Int, val position: Long)
+
+    /** Cola guardada, o null si no hay ninguna. */
+    fun load(context: Context): Saved? {
+        val array = runCatching { JSONArray(File(context.filesDir, FILE).readText()) }.getOrNull() ?: return null
         val items = buildList {
             for (i in 0 until array.length()) {
                 val o = array.optJSONObject(i) ?: continue
@@ -66,14 +77,12 @@ object QueueStore {
                 add(MediaItem.Builder().setMediaId(o.optString("id")).setUri(Uri.parse(uri)).setMediaMetadata(metadata).build())
             }
         }
-        if (items.isEmpty()) return
+        if (items.isEmpty()) return null
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val savedId = prefs.getString("id", null)
         var index = prefs.getInt("index", 0).coerceIn(0, items.lastIndex)
         if (items[index].mediaId != savedId) index = items.indexOfFirst { it.mediaId == savedId }.coerceAtLeast(0)
         val position = if (items[index].mediaId == savedId) prefs.getLong("position", 0L) else 0L
-        player.setMediaItems(items, index, position)
-        player.shuffleModeEnabled = prefs.getBoolean("shuffle", false)
-        player.repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
+        return Saved(items, index, position)
     }
 }

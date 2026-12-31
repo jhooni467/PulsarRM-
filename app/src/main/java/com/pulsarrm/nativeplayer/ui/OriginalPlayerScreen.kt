@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.ArtistNames
 import com.pulsarrm.nativeplayer.tr
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
@@ -109,7 +110,7 @@ fun OriginalPlayerScreen(
                     Spacer(Modifier.weight(1f))
                     OriginalInfo(track)
                     Spacer(Modifier.height(16.dp))
-                    FluidProgress(vm, accent)
+                    FluidProgress(vm, accent, style = ProgressStyle.KNOB)
                     Spacer(Modifier.height(8.dp))
                     OriginalControls(vm, accent, onAccent)
                     Spacer(Modifier.height(16.dp))
@@ -129,7 +130,7 @@ fun OriginalPlayerScreen(
                 }
                 OriginalInfo(track)
                 Spacer(Modifier.height(20.dp))
-                FluidProgress(vm, accent)
+                FluidProgress(vm, accent, style = ProgressStyle.KNOB)
                 Spacer(Modifier.height(12.dp))
                 OriginalControls(vm, accent, onAccent)
                 Spacer(Modifier.height(21.dp))
@@ -239,7 +240,7 @@ private fun OriginalInfo(track: MusicTrack?) {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            track?.artist ?: "",
+            track?.artist?.let { a -> ArtistNames.display(a) } ?: "",
             fontSize = 15.sp,
             color = scheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

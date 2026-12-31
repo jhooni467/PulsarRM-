@@ -66,7 +66,7 @@ private val SORT_OPTIONS get() = listOf(
 
 /**
  * Ventana de filtros y orden de «Tu biblioteca». Conserva exactamente las mismas opciones que antes
- * (Todas, Favoritas, Escuchadas, Más escuchadas · Título, Artista, Añadidas); solo cambia cómo se presentan.
+ * (Todas, Favoritas, Escuchadas, Más escuchadas • Título, Artista, Añadidas); solo cambia cómo se presentan.
  * El orden solo aplica a «Todas» y «Favoritas», igual que en la versión anterior.
  */
 @Composable
@@ -152,7 +152,7 @@ fun LibraryOptionsPopup(
                             )
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { visibility.targetState = false }) { Text(tr("Listo")) }
+                            PulsarTextButton(onClick = { visibility.targetState = false }) { Text(tr("Listo")) }
                         }
                     }
                 }

@@ -12,7 +12,7 @@ object BackupManager {
         val base = context.dataDir
         val entries = listOf("files", "shared_prefs").flatMap { folder ->
             File(base, folder).walkTopDown()
-                .filter { it.isFile && !it.name.endsWith(".tmp") }
+                .filter { it.isFile && !it.name.endsWith(".tmp") && it.parentFile?.name != "artwork_thumbs" }
                 .map { it.relativeTo(base).invariantSeparatorsPath to it }
                 .toList()
         }

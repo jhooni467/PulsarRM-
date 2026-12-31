@@ -1,5 +1,8 @@
 package com.pulsarrm.nativeplayer.ui
 
+import kotlinx.coroutines.flow.collectLatest
+import com.pulsarrm.nativeplayer.ArtworkLoader
+import com.pulsarrm.nativeplayer.ArtSize
 import com.pulsarrm.nativeplayer.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,8 +72,8 @@ fun LibraryScreen(
         }
     }
     var query by rememberSaveable { mutableStateOf("") }
-    var sort by rememberSaveable { mutableIntStateOf(0) } // 0 título · 1 artista · 2 añadidas
-    var libraryFilter by rememberSaveable { mutableIntStateOf(0) } // todas · favoritas · escuchadas · más escuchadas
+    var sort by rememberSaveable { mutableIntStateOf(0) } // 0 título • 1 artista • 2 añadidas
+    var libraryFilter by rememberSaveable { mutableIntStateOf(0) } // todas • favoritas • escuchadas • más escuchadas
     var showOptions by rememberSaveable { mutableStateOf(false) }
 
     val shown = remember(vm.tracks, query, sort, libraryFilter, vm.favoriteIds, vm.recentlyPlayedIds, vm.playCounts) {
@@ -152,7 +155,7 @@ fun LibraryScreen(
             Column(Modifier.weight(1f)) {
                 SectionTitle(tr("Tu biblioteca"))
                 Text(
-                    tr("{0} canciones · {1}", shown.size, when (libraryFilter) { 1 -> tr("Favoritas"); 2 -> tr("Escuchadas"); 3 -> tr("Más escuchadas"); else -> tr("Todas") }),
+                    tr("{0} canciones • {1}", shown.size, when (libraryFilter) { 1 -> tr("Favoritas"); 2 -> tr("Escuchadas"); 3 -> tr("Más escuchadas"); else -> tr("Todas") }),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant
                 )
@@ -187,11 +190,22 @@ fun LibraryScreen(
                 )
             }
         } else {
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+            val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+            // Prepara las carátulas de las filas que vienen a continuación; se cancela al seguir desplazando.
+            androidx.compose.runtime.LaunchedEffect(shown, listState) {
+                androidx.compose.runtime.snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+                    .collectLatest { last ->
+                        kotlinx.coroutines.delay(80)
+                        shown.drop(last + 1).take(10).forEach { ArtworkLoader.load(appContext, it, ArtSize.SMALL) }
+                    }
+            }
             LazyColumn(
                 Modifier.weight(1f),
+                state = listState,
                 contentPadding = PaddingValues(bottom = 12.dp)
             ) {
-                items(shown, key = { it.id }) { track ->
+                items(shown, key = { it.id }, contentType = { "cancion" }) { track ->
                     TrackRow(
                         track = track,
                         isCurrent = vm.currentTrack?.id == track.id,

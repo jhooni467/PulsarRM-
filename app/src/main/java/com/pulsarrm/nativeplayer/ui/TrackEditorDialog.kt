@@ -1,37 +1,35 @@
 package com.pulsarrm.nativeplayer.ui
 
-import com.pulsarrm.nativeplayer.tr
-import com.pulsarrm.nativeplayer.MotionMediaKind
-import androidx.compose.material3.Switch
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,305 +39,267 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.pulsarrm.nativeplayer.ArtSize
 import com.pulsarrm.nativeplayer.CoverEdit
+import com.pulsarrm.nativeplayer.MotionMediaKind
 import com.pulsarrm.nativeplayer.MusicGroups
 import com.pulsarrm.nativeplayer.MusicTrack
 import com.pulsarrm.nativeplayer.PlayerViewModel
+import com.pulsarrm.nativeplayer.tr
+import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+/** Cambio de vídeo aún sin guardar: un archivo preparado, o null para quitar el actual. */
+private class PendingVideo(val file: File?)
+
 /**
- * Editor de información de la canción en reproducción: portada, nombre, artista y álbum.
- * Los cambios se guardan como metadatos propios de PulsarRM+; el archivo de audio no se modifica.
+ * Editor de la canción: portada, datos, Canvas y portada animada. Nada se aplica hasta pulsar «Guardar»; «Cancelar»
+ * descarta los vídeos preparados. El archivo de audio original nunca se modifica.
  */
 @Composable
 fun TrackEditorDialog(vm: PlayerViewModel, track: MusicTrack, onDismiss: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
+    val oldArtist = if (track.artist == MusicGroups.UNKNOWN_ARTIST) "" else track.artist
+    val oldAlbum = if (track.album == MusicGroups.UNKNOWN_ALBUM) "" else track.album
 
     var title by remember(track.id) { mutableStateOf(track.title) }
-    var artist by remember(track.id) {
-        mutableStateOf(if (track.artist == MusicGroups.UNKNOWN_ARTIST) "" else track.artist)
-    }
-    var album by remember(track.id) {
-        mutableStateOf(if (track.album == MusicGroups.UNKNOWN_ALBUM) "" else track.album)
-    }
+    var artist by remember(track.id) { mutableStateOf(oldArtist) }
+    var album by remember(track.id) { mutableStateOf(oldAlbum) }
     var cover by remember(track.id) { mutableStateOf<CoverEdit>(CoverEdit.Keep) }
+    var videos by remember(track.id) { mutableStateOf(emptyMap<MotionMediaKind, PendingVideo>()) }
+    var hidden by remember(track.id) { mutableStateOf(vm.isCanvasHidden(track.id)) }
     var saving by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var fullscreen by remember { mutableStateOf<File?>(null) }
+    var pickingKind by rememberSaveable { mutableStateOf(MotionMediaKind.CANVAS.prefix) }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) {
-            cover = CoverEdit.Replace(uri)
+    DisposableEffect(track.id) {
+        // Lo preparado y no guardado se borra al cerrar (lo guardado ya se movió a su sitio).
+        onDispose { videos.values.forEach { it.file?.delete() } }
+    }
+
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) { cover = CoverEdit.Replace(uri); error = null }
+    }
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        val kind = MotionMediaKind.values().firstOrNull { it.prefix == pickingKind }
+        if (uri != null && kind != null) {
+            busy = true
             error = null
+            vm.stageMotion(kind, track.id, uri) { file, message ->
+                busy = false
+                if (file != null) videos = videos + (kind to PendingVideo(file)) else error = message
+            }
         }
     }
 
-    // Vista previa: la portada actual, la elegida o ninguna si se quitó.
     val currentArt = rememberArtwork(track, ArtSize.MEDIUM)
-    var picked by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     val pendingCover = cover
+    var picked by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     LaunchedEffect(pendingCover) {
-        picked = if (pendingCover is CoverEdit.Replace) {
-            withContext(Dispatchers.IO) {
-                runCatching {
-                    val options = BitmapFactory.Options().apply { inSampleSize = 4 }
-                    context.contentResolver.openInputStream(pendingCover.uri)?.use {
-                        BitmapFactory.decodeStream(it, null, options)
-                    }?.asImageBitmap()
-                }.getOrNull()
-            }
+        picked = if (pendingCover is CoverEdit.Replace) withContext(Dispatchers.IO) {
+            runCatching {
+                val options = BitmapFactory.Options().apply { inSampleSize = 4 }
+                context.contentResolver.openInputStream(pendingCover.uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+                    ?.asImageBitmap()
+            }.getOrNull()
         } else null
     }
-    val previewImage = when (pendingCover) {
+    val preview = when (pendingCover) {
         is CoverEdit.Replace -> picked
         CoverEdit.Remove -> null
         CoverEdit.Keep -> currentArt?.bitmap?.asImageBitmap()
     }
-    val hasCover = previewImage != null || pendingCover is CoverEdit.Replace
 
-    val changed = title.trim() != track.title ||
-        artist.trim() != (if (track.artist == MusicGroups.UNKNOWN_ARTIST) "" else track.artist) ||
-        album.trim() != (if (track.album == MusicGroups.UNKNOWN_ALBUM) "" else track.album) ||
-        cover !is CoverEdit.Keep
-    val canSave = !saving && changed && title.isNotBlank()
+    val dataChanged = title.trim() != track.title || artist.trim() != oldArtist || album.trim() != oldAlbum || cover !is CoverEdit.Keep
+    val videoChanged = videos.isNotEmpty() || hidden != vm.isCanvasHidden(track.id)
+    val canSave = !saving && !busy && !saved && title.isNotBlank() && (dataChanged || videoChanged)
+
+    fun finish() { saving = false; saved = true }
+    fun save() {
+        saving = true
+        error = null
+        val changes = videos.mapValues { it.value.file }
+        if (changes.isNotEmpty() && !vm.commitMotion(track.id, changes)) {
+            saving = false
+            error = tr("No se pudieron guardar los cambios.")
+            return
+        }
+        vm.setCanvasHidden(track.id, hidden)
+        videos = emptyMap()
+        if (!dataChanged) finish() else vm.saveTrackMetadata(track, title, artist, album, cover) { ok, message ->
+            if (ok) finish() else { saving = false; error = message ?: tr("No se pudieron guardar los cambios.") }
+        }
+    }
+    if (saved) LaunchedEffect(Unit) { delay(800); onDismiss() }
 
     Dialog(
         onDismissRequest = { if (!saving) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 24.dp)
-                .widthIn(max = 460.dp)
-                .heightIn(max = 640.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = scheme.surface,
-            tonalElevation = 6.dp
-        ) {
+        Column(Modifier.fillMaxSize().themedBackground().imePadding()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onDismiss, enabled = !saving, modifier = Modifier.clip(CircleShape).background(scheme.surface)) {
+                    Icon(PulsarIcons.Close, tr("Cancelar"), tint = scheme.onSurface)
+                }
+                Text(tr("Editar canción"), Modifier.weight(1f).padding(horizontal = 12.dp), color = scheme.onBackground, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                PulsarButton(onClick = { save() }, enabled = canSave) {
+                    if (saved) Icon(PulsarIcons.Check, null, Modifier.size(18.dp))
+                    Text(if (saving) tr("Guardando…") else if (saved) tr("Guardado") else tr("Guardar"), fontWeight = FontWeight.Bold)
+                }
+            }
             Column(
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 22.dp, vertical = 20.dp)
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text(
-                    tr("Editar información"),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = scheme.onSurface
-                )
-                Spacer(Modifier.height(16.dp))
+                error?.let { Text(it, color = scheme.error, fontWeight = FontWeight.SemiBold) }
+                if (videoChanged || dataChanged) Text(tr("Hay cambios sin guardar."), color = scheme.primary, fontSize = 13.sp)
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(104.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(scheme.surfaceVariant),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (previewImage != null) {
-                            Image(
-                                bitmap = previewImage,
-                                contentDescription = tr("Portada"),
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(104.dp)
-                            )
-                        } else {
-                            Icon(
-                                PulsarIcons.AddPhotoAlternate,
-                                contentDescription = tr("Sin portada"),
-                                tint = scheme.onSurfaceVariant,
-                                modifier = Modifier.size(40.dp)
-                            )
+                EditorCard(tr("Portada e información")) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Box(Modifier.size(112.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                            if (preview != null) Image(preview, tr("Portada"), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            else Icon(PulsarIcons.Image, tr("Sin portada"), Modifier.size(38.dp), tint = scheme.onSurfaceVariant)
                         }
-                    }
-                    Column(Modifier.padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        TextButton(onClick = { picker.launch("image/*") }, enabled = !saving) {
-                            Icon(PulsarIcons.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.size(8.dp))
-                            Text(if (hasCover) tr("Cambiar portada") else tr("Elegir portada"))
-                        }
-                        TextButton(
-                            onClick = { cover = CoverEdit.Remove },
-                            enabled = !saving && hasCover
-                        ) {
-                            Icon(PulsarIcons.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.size(8.dp))
-                            Text(tr("Quitar portada"))
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(16.dp))
-                EditorField(tr("Nombre de la canción"), title, { title = it; error = null }, !saving, ImeAction.Next)
-                Spacer(Modifier.height(10.dp))
-                EditorField(tr("Artista"), artist, { artist = it }, !saving, ImeAction.Next)
-                Spacer(Modifier.height(10.dp))
-                EditorField(tr("Álbum"), album, { album = it }, !saving, ImeAction.Done)
-
-                Spacer(Modifier.height(18.dp))
-                MotionMediaSection(vm, track)
-
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    tr("Los cambios se guardan en PulsarRM+. El archivo de audio original no se modifica."),
-                    fontSize = 12.sp,
-                    color = scheme.onSurfaceVariant
-                )
-                error?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(it, fontSize = 13.sp, color = scheme.error)
-                }
-
-                Spacer(Modifier.height(16.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss, enabled = !saving) { Text(tr("Cancelar")) }
-                    Spacer(Modifier.size(8.dp))
-                    Button(
-                        enabled = canSave,
-                        onClick = {
-                            saving = true
-                            error = null
-                            vm.saveTrackMetadata(track, title, artist, album, cover) { ok, message ->
-                                saving = false
-                                if (ok) onDismiss() else error = message ?: tr("No se pudieron guardar los cambios.")
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PulsarTextButton(onClick = { coverPicker.launch("image/*") }, enabled = !saving) {
+                                Text(if (preview != null) tr("Cambiar portada") else tr("Elegir portada"))
+                            }
+                            PulsarTextButton(onClick = { cover = CoverEdit.Remove }, enabled = !saving && preview != null) {
+                                Text(tr("Quitar portada"))
                             }
                         }
-                    ) { Text(if (saving) tr("Guardando…") else tr("Guardar")) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EditorField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    enabled: Boolean,
-    imeAction: ImeAction
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        singleLine = true,
-        enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = imeAction),
-        modifier = Modifier.fillMaxWidth()
-    )
-}
-
-/**
- * Canvas y portada animada de la canción: se aplican al elegir el vídeo, sin pasar por «Guardar».
- *
- * La canción y el tipo de vídeo se anotan en el momento de abrir el selector (y se conservan si la actividad se
- * recrea mientras está abierto). Así el archivo nunca acaba en otra canción —por ejemplo si la reproducción pasa a
- * la siguiente— ni se guarda como Canvas cuando se eligió portada animada.
- */
-@Composable
-private fun MotionMediaSection(vm: PlayerViewModel, track: MusicTrack) {
-    val scheme = MaterialTheme.colorScheme
-    var message by remember(track.id) { mutableStateOf<String?>(null) }
-    var busy by remember(track.id) { mutableStateOf(false) }
-    var pendingKindPrefix by rememberSaveable { mutableStateOf(MotionMediaKind.CANVAS.prefix) }
-    var pendingTrackId by rememberSaveable { mutableStateOf(track.id) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        val kind = MotionMediaKind.values().firstOrNull { it.prefix == pendingKindPrefix }
-        if (uri != null && kind != null) {
-            busy = true
-            message = tr("Guardando…")
-            vm.importMotionMedia(kind, pendingTrackId, uri) {
-                busy = false
-                message = it
-            }
-        }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(tr("Canvas y portada animada"), fontWeight = FontWeight.Bold, color = scheme.primary)
-        Text(
-            tr("Vídeos cortos en bucle y sin sonido, guardados solo en tu teléfono. Acepta los formatos habituales ") +
-                tr("(hasta 200 MB). No admite GIF ni WebP animado."),
-            fontSize = 12.sp,
-            color = scheme.onSurfaceVariant
-        )
-        MotionMediaKind.values().forEach { kind ->
-            val existing = vm.motionMediaFor(kind, track.id)
-            val unplayable = existing != null && vm.isMotionMediaUnplayable(existing)
-            // Canvas y portadas animadas siempre están activos; solo el Canvas se puede ocultar canción a canción.
-            val canHide = kind == MotionMediaKind.CANVAS
-            val hidden = canHide && vm.isCanvasHidden(track.id)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).padding(end = 10.dp)) {
-                        Text(kind.label, color = scheme.onSurface, fontWeight = FontWeight.Medium)
-                        Text(
-                            if (kind == MotionMediaKind.CANVAS) tr("Vídeo vertical en lugar de la portada; tócalo para verlo a pantalla completa.")
-                            else tr("Vídeo corto en bucle en lugar de la portada."),
-                            fontSize = 11.sp,
-                            color = scheme.onSurfaceVariant
-                        )
                     }
-                    // Dejar de mostrar el Canvas de ESTA canción sin borrar el vídeo (no es un ajuste global).
-                    if (canHide && existing != null) {
-                        Switch(
-                            checked = !hidden,
-                            onCheckedChange = { show -> vm.setCanvasHidden(track.id, !show) }
-                        )
-                    }
+                    EditorField(tr("Nombre de la canción"), title, { title = it }, !saving, ImeAction.Next)
+                    EditorField(tr("Artista"), artist, { artist = it }, !saving, ImeAction.Next)
+                    EditorField(tr("Álbum"), album, { album = it }, !saving, ImeAction.Done)
                 }
-                Text(
-                    when {
-                        existing == null -> tr("Sin vídeo para esta canción")
-                        unplayable -> tr("Guardado, pero este dispositivo no puede reproducirlo")
-                        hidden -> tr("Guardado ({0} KB) · oculto en esta canción", existing.length() / 1024)
-                        else -> tr("Guardado ({0} KB)", existing.length() / 1024)
-                    },
-                    fontSize = 11.sp,
-                    color = if (unplayable) scheme.error else scheme.onSurfaceVariant
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        enabled = !busy,
-                        onClick = {
-                            pendingKindPrefix = kind.prefix
-                            pendingTrackId = track.id
-                            picker.launch(arrayOf("video/*", "application/octet-stream"))
-                        }
-                    ) { Text(if (existing != null) tr("Cambiar") else tr("Agregar")) }
-                    if (existing != null) {
-                        TextButton(
-                            enabled = !busy,
-                            onClick = {
-                                // Solo se borra el vídeo: la canción y sus metadatos no se tocan.
-                                val removed = vm.removeMotionMedia(kind, track.id)
-                                message = if (removed) {
-                                    if (kind == MotionMediaKind.CANVAS) tr("Canvas quitado. Esta canción vuelve a mostrar su portada.")
-                                    else tr("Portada animada quitada. Se usa la portada estática.")
-                                } else {
-                                    tr("No se pudo borrar el archivo de {0}. Inténtalo de nuevo.", kind.label)
+
+                MotionMediaKind.values().forEach { kind ->
+                    val canvas = kind == MotionMediaKind.CANVAS
+                    val pending = videos[kind]
+                    val existing = vm.motionMediaFor(kind, track.id)
+                    val file = if (pending != null) pending.file else existing
+                    EditorCard(kind.label) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            VideoPreview(file, if (canvas) 126.dp else 140.dp, if (canvas) 9f / 16f else 1f) { fullscreen = file }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    if (canvas) tr("Vídeo vertical en lugar de la portada; tócalo para verlo a pantalla completa.")
+                                    else tr("Vídeo corto en bucle en lugar de la portada."),
+                                    fontSize = 12.sp, color = scheme.onSurfaceVariant
+                                )
+                                Text(
+                                    when {
+                                        pending != null && pending.file == null -> tr("Se quitará al guardar")
+                                        pending != null -> tr("Nuevo vídeo sin guardar • {0}", sizeLabel(file))
+                                        file == null -> tr("Sin vídeo para esta canción")
+                                        vm.isMotionMediaUnplayable(file) -> tr("Guardado, pero este dispositivo no puede reproducirlo")
+                                        else -> tr("Guardado • {0}", sizeLabel(file))
+                                    },
+                                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                    color = if (pending != null) scheme.primary else scheme.onSurface
+                                )
+                                PulsarTextButton(onClick = { pickingKind = kind.prefix; videoPicker.launch(arrayOf("video/*", "application/octet-stream")) }, enabled = !busy && !saving) {
+                                    Text(if (busy && pickingKind == kind.prefix) tr("Copiando…") else if (file != null) tr("Cambiar") else tr("Agregar"))
+                                }
+                                if (file != null) PulsarTextButton(onClick = {
+                                    pending?.file?.delete()
+                                    videos = if (existing != null) videos + (kind to PendingVideo(null)) else videos - kind
+                                }, enabled = !busy && !saving) { Text(tr("Quitar")) }
+                                if (canvas && file != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(tr("Mostrar"), Modifier.weight(1f), color = scheme.onSurface, fontSize = 13.sp)
+                                    PulsarSwitch(!hidden, { hidden = !it })
                                 }
                             }
-                        ) { Text(tr("Quitar")) }
+                        }
                     }
                 }
+                Text(
+                    tr("Los cambios se guardan en PulsarRM+. El archivo de audio original no se modifica."),
+                    fontSize = 12.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 16.dp)
+                )
             }
         }
-        message?.let { Text(it, fontSize = 12.sp, color = scheme.primary) }
+    }
+
+    fullscreen?.let { file ->
+        Dialog(onDismissRequest = { fullscreen = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Box(Modifier.fillMaxSize().background(Color.Black).clickable { fullscreen = null }, contentAlignment = Alignment.Center) {
+                LoopingVideo(uri = Uri.fromFile(file), sourceKey = file.path + file.lastModified(), playing = true, modifier = Modifier.fillMaxSize(), releaseInBackground = true, onError = {})
+                Icon(PulsarIcons.Close, tr("Cerrar"), Modifier.align(Alignment.TopEnd).padding(24.dp), tint = Color.White)
+            }
+        }
+    }
+}
+
+private fun sizeLabel(file: File?): String {
+    val bytes = file?.length() ?: 0L
+    return if (bytes >= 1_048_576L) "%.1f MB".format(bytes / 1_048_576.0) else "${bytes / 1024} KB"
+}
+
+@Composable
+private fun VideoPreview(file: File?, width: Dp, ratio: Float, onOpen: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        Modifier.width(width).aspectRatio(ratio).clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = if (file == null) 0.18f else 1f))
+            .clickable(enabled = file != null, onClick = onOpen),
+        contentAlignment = Alignment.Center
+    ) {
+        if (file == null) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(PulsarIcons.Videocam, null, Modifier.size(34.dp), tint = scheme.onSurfaceVariant)
+            Text(tr("Sin vídeo"), color = scheme.onSurfaceVariant, fontSize = 12.sp)
+        } else {
+            LoopingVideo(uri = Uri.fromFile(file), sourceKey = file.path + file.lastModified(), playing = true, modifier = Modifier.fillMaxSize(), releaseInBackground = true, onError = {})
+            Icon(PulsarIcons.Fullscreen, tr("Ver en pantalla completa"), Modifier.align(Alignment.BottomEnd).padding(8.dp).size(22.dp), tint = Color.White)
+        }
+    }
+}
+
+@Composable
+private fun EditorCard(title: String, content: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(scheme.surface).themedSheen().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(title, color = scheme.primary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        content()
+    }
+}
+
+@Composable
+private fun EditorField(label: String, value: String, onValueChange: (String) -> Unit, enabled: Boolean, imeAction: ImeAction) {
+    val scheme = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.onSurface.copy(alpha = 0.07f)).padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Text(label, color = scheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        BasicTextField(
+            value, onValueChange, Modifier.fillMaxWidth().padding(top = 4.dp).semantics { contentDescription = label },
+            enabled = enabled, singleLine = true,
+            textStyle = TextStyle(color = scheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+            cursorBrush = SolidColor(scheme.primary),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = imeAction)
+        )
     }
 }

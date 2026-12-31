@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.ArtistNames
 import com.pulsarrm.nativeplayer.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -103,11 +104,11 @@ fun rememberCollectionContent(vm: PlayerViewModel, route: String): CollectionCon
         when (kind) {
             KIND_ALBUM -> vm.albumGroup(key)?.let { album ->
                 CollectionContent(KIND_ALBUM, key, album.title, album.artist,
-                    songsLabel(album.tracks.size) + " · " + totalDurationLabel(album.durationMs), album.tracks)
+                    songsLabel(album.tracks.size) + " • " + totalDurationLabel(album.durationMs), album.tracks)
             }
             KIND_ARTIST -> vm.artistGroup(key)?.let { artist ->
                 CollectionContent(KIND_ARTIST, key, artist.name,
-                    songsLabel(artist.tracks.size) + " · " + artist.albums.size + if (artist.albums.size == 1) tr(" álbum") else tr(" álbumes"),
+                    songsLabel(artist.tracks.size) + " • " + artist.albums.size + if (artist.albums.size == 1) tr(" álbum") else tr(" álbumes"),
                     tr("Solo se muestra la música local de este artista. ") + totalDurationLabel(artist.durationMs) + tr(" en total."),
                     artist.tracks, artist.albums)
             }
@@ -204,12 +205,12 @@ fun CollectionScreen(
                         Text(track.album, color = subInk, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     content.kind == KIND_ALBUM && !track.artist.equals(content.subtitle, ignoreCase = true) ->
                         ArtistNames(
-                            track.artist, color = subInk, linkColor = ink,
+                            ArtistNames.display(track.artist), color = subInk, linkColor = ink,
                             onOpenArtist = if (selectionMode) null else { name -> onOpenCollection(KIND_ARTIST, MusicGroups.artistKey(name)) }
                         )
                     content.kind == KIND_ALBUM -> Unit
                     else -> ArtistNames(
-                        track.artist,
+                        ArtistNames.display(track.artist),
                         onOpenArtist = if (selectionMode) null else { name -> onOpenCollection(KIND_ARTIST, MusicGroups.artistKey(name)) }
                     )
                 }
@@ -287,10 +288,10 @@ fun CollectionScreen(
                         Spacer(Modifier.weight(1f))
                         if (selectionMode) {
                             val allSelected = selected.size == content.tracks.size
-                            TextButton(onClick = {
+                            PulsarTextButton(onClick = {
                                 selected = if (allSelected) emptySet() else content.tracks.map { it.id }.toSet()
                             }) { Text(if (allSelected) tr("Ninguna") else tr("Todas")) }
-                            TextButton(onClick = { selected = emptySet() }) { Text(tr("Cancelar")) }
+                            PulsarTextButton(onClick = { selected = emptySet() }) { Text(tr("Cancelar")) }
                         }
                     }
                 }
@@ -317,13 +318,13 @@ fun CollectionScreen(
                         }
                         Spacer(Modifier.height(17.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Button(onClick = { vm.playCollection(content.tracks) }, enabled = content.tracks.isNotEmpty(),
+                            PulsarButton(onClick = { vm.playCollection(content.tracks) }, enabled = content.tracks.isNotEmpty(),
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
                                 Icon(PulsarIcons.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(5.dp)); Text(tr("Reproducir"))
                             }
-                            Button(onClick = { vm.playCollection(content.tracks, shuffle = true) }, enabled = content.tracks.isNotEmpty(),
+                            PulsarButton(onClick = { vm.playCollection(content.tracks, shuffle = true) }, enabled = content.tracks.isNotEmpty(),
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(containerColor = scheme.surfaceContainerHigh, contentColor = scheme.onSurface)) {
                                 Icon(PulsarIcons.Shuffle, contentDescription = null)
@@ -394,10 +395,10 @@ fun CollectionScreen(
                         color = scheme.onSurface, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f)
                     )
                     val allSelected = selected.size == content.tracks.size
-                    TextButton(onClick = {
+                    PulsarTextButton(onClick = {
                         selected = if (allSelected) emptySet() else content.tracks.map { it.id }.toSet()
                     }) { Text(if (allSelected) tr("Ninguna") else tr("Todas")) }
-                    TextButton(onClick = { selected = emptySet() }) { Text(tr("Cancelar")) }
+                    PulsarTextButton(onClick = { selected = emptySet() }) { Text(tr("Cancelar")) }
                 }
             }
         }

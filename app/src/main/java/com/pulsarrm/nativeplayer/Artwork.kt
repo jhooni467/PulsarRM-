@@ -28,11 +28,19 @@ class SeedResult(val seed: CoverSeed?)
 object ArtworkLoader {
     private const val SYSTEM_PX = 720
     private const val TAG = "PulsarArtwork"
-    private val cache = object : LruCache<String, Artwork>((Runtime.getRuntime().maxMemory() / 8 / 1024).toInt()) {
+    private val cache = object : LruCache<String, Artwork>((Runtime.getRuntime().maxMemory() / 6 / 1024).toInt()) {
         override fun sizeOf(key: String, value: Artwork): Int = value.bitmap.byteCount / 1024
     }
     private val seedCache = LruCache<Long, SeedResult>(512)
-    private val missing = java.util.Collections.synchronizedSet(HashSet<Long>())
+    private val missing = RetryMemory()
+    private var disk: ThumbnailDisk? = null
+
+    private fun disk(context: Context): ThumbnailDisk = disk ?: synchronized(this) {
+        disk ?: ThumbnailDisk(java.io.File(context.applicationContext.filesDir, "artwork_thumbs")).also { disk = it }
+    }
+
+    /** Cambia si el archivo se sustituye, para no reutilizar la miniatura de otro contenido. */
+    private fun stamp(track: MusicTrack) = "${track.dateAdded}-${track.albumId}-${track.duration}"
     private val decodeGate = Semaphore(3)
     private fun key(trackId: Long, size: ArtSize) = "${trackId}@${size.px}"
 
@@ -43,7 +51,8 @@ object ArtworkLoader {
     /** Descarta lo guardado en memoria de esta canción (portada editada o quitada). */
     fun invalidate(trackId: Long) {
         for (size in ArtSize.values()) cache.remove(key(trackId, size))
-        missing.remove(trackId)
+        missing.forget(trackId)
+        disk?.remove(trackId)
         seedCache.remove(trackId)
         revision += 1
     }
@@ -69,12 +78,16 @@ object ArtworkLoader {
     suspend fun load(context: Context, track: MusicTrack, size: ArtSize = ArtSize.MEDIUM): Artwork? =
         withContext(Dispatchers.IO) {
             cache.get(key(track.id, size))?.let { return@withContext it }
-            if (track.id in missing) return@withContext null
+            if (missing.isMissing(track.id, System.currentTimeMillis())) return@withContext null
             var failed = false
             val bitmap = decodeGate.withPermit {
                 cache.get(key(track.id, size))?.let { return@withPermit null }
                 try {
-                    decode(context, track, size.px)
+                    // Primero la miniatura guardada en disco: no hay que volver a abrir el archivo de audio.
+                    val stored = if (size != ArtSize.LARGE) disk(context).read(track.id, size.px, stamp(track), size == ArtSize.SMALL) else null
+                    stored ?: decode(context, track, size.px)?.also {
+                        if (size != ArtSize.LARGE) disk(context).write(track.id, size.px, stamp(track), it)
+                    }
                 } catch (error: Exception) {
                     failed = true
                     Log.w(TAG, "No se pudo leer la portada de ${track.id}", error)
@@ -88,13 +101,14 @@ object ArtworkLoader {
             cache.get(key(track.id, size))?.let { return@withContext it }
             if (bitmap == null) {
                 if (failed) return@withContext null // se volverá a intentar: no es lo mismo que «no tiene portada»
-                missing.add(track.id)
+                missing.add(track.id, System.currentTimeMillis())
                 if (seedCache.get(track.id) == null) seedCache.put(track.id, SeedResult(null))
                 return@withContext null
             }
             val seed = seedCache.get(track.id)?.seed ?: extractSeed(bitmap)
             seedCache.put(track.id, SeedResult(seed))
-            val accent = runCatching {
+            // Las filas pequeñas no usan el color de acento: calcular la paleta en cada una frenaba el desplazamiento.
+            val accent = if (size == ArtSize.SMALL) seed?.let { CoverColors.accentArgb(it) } else runCatching {
                 val palette = Palette.from(bitmap).maximumColorCount(16).generate()
                 (palette.vibrantSwatch ?: palette.lightVibrantSwatch ?: palette.dominantSwatch)?.rgb
             }.getOrNull() ?: seed?.let { CoverColors.accentArgb(it) }
@@ -114,7 +128,12 @@ object ArtworkLoader {
         if (Build.VERSION.SDK_INT >= 29 && targetPx <= ArtSize.SMALL.px) {
             thumbnail(context, track.uri, targetPx)?.let { return it }
         }
-        embeddedPicture(context, track.uri)?.let { bytes -> decodeSampled(bytes, targetPx)?.let { return it } }
+        var readError: Exception? = null
+        try {
+            embeddedPicture(context, track.uri)?.let { bytes -> decodeSampled(bytes, targetPx)?.let { return it } }
+        } catch (error: Exception) {
+            readError = error // aún pueden servir las otras fuentes
+        }
         runCatching { loadLegacy(context, track, targetPx) }.getOrNull()?.let { return it }
         if (Build.VERSION.SDK_INT >= 29) {
             thumbnail(context, track.uri, targetPx)?.let { return it }
@@ -123,6 +142,7 @@ object ArtworkLoader {
                     ?.let { return it }
             }
         }
+        readError?.let { throw it }
         return null
     }
 
@@ -136,13 +156,12 @@ object ArtworkLoader {
         cache.get(key(track.id, ArtSize.LARGE))?.bitmap ?: cache.get(key(track.id, ArtSize.MEDIUM))?.bitmap
             ?: decode(context, track, SYSTEM_PX)
 
+    /** Devuelve null si el archivo no tiene imagen; lanza si no se pudo leer (se reintentará). */
     private fun embeddedPicture(context: Context, uri: Uri): ByteArray? {
         val retriever = MediaMetadataRetriever()
         return try {
             retriever.setDataSource(context, uri)
             retriever.embeddedPicture
-        } catch (_: Exception) {
-            null
         } finally {
             runCatching { retriever.release() }
         }

@@ -52,33 +52,6 @@ import com.pulsarrm.nativeplayer.PlayerViewModel
 private val HOME_MARGIN = 20.dp
 
 @Composable
-fun AppHeader(onOpenSettings: () -> Unit, onRefresh: (() -> Unit)? = null) {
-    if (remember { WinterSeason.isActive() }) WinterHeader(onOpenSettings, onRefresh)
-    else ClassicAppHeader(onOpenSettings, onRefresh)
-}
-
-@Composable
-private fun ClassicAppHeader(onOpenSettings: () -> Unit, onRefresh: (() -> Unit)? = null) {
-    val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        PulsarStar(Modifier.size(25.dp))
-        Spacer(Modifier.width(9.dp))
-        Text("PULSAR", letterSpacing = 2.5.sp, color = scheme.onBackground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.width(5.dp))
-        Text("RM", letterSpacing = 2.sp, color = scheme.primary, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.weight(1f))
-        if (onRefresh != null) {
-            IconButton(onClick = onRefresh) {
-                Icon(PulsarIcons.Refresh, contentDescription = tr("Actualizar biblioteca"), tint = scheme.onSurfaceVariant)
-            }
-        }
-        IconButton(onClick = onOpenSettings) {
-            Icon(PulsarIcons.Settings, contentDescription = tr("Ajustes"), tint = scheme.onBackground)
-        }
-    }
-}
-
-@Composable
 fun HomeScreen(
     vm: PlayerViewModel,
     hasPermission: Boolean,
@@ -111,7 +84,7 @@ fun HomeScreen(
             bottom = padding.calculateBottomPadding() + 28.dp
         )
     ) {
-        item { AppHeader(onOpenSettings, onRefresh = vm::loadLibrary) }
+        item { ProfileHeader(vm.tracks.size, onOpenSettings, onRefresh = vm::loadLibrary) }
 
         if (!hasPermission && !vm.foldersOnly && vm.tracks.isEmpty()) {
             item {
@@ -135,9 +108,9 @@ fun HomeScreen(
                             color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
                         vm.libraryProblem?.let { Text(it, color = scheme.primary, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall) }
                         if (vm.ignoredTrackCount > 0) {
-                            Button(onClick = vm::restoreIgnoredTracks) { Text(tr("Restaurar canciones quitadas")) }
+                            PulsarButton(onClick = vm::restoreIgnoredTracks) { Text(tr("Restaurar canciones quitadas")) }
                         }
-                        Button(onClick = vm::loadLibrary,
+                        PulsarButton(onClick = vm::loadLibrary,
                             colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
                             Text(tr("Actualizar biblioteca"), fontWeight = FontWeight.Bold)
                         }
@@ -146,12 +119,7 @@ fun HomeScreen(
             }
         } else {
             item {
-                Spacer(Modifier.height(17.dp))
-                Text(tr("Tu música.\nTu universo."), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold,
-                    color = scheme.onBackground, lineHeight = 38.sp)
-                Spacer(Modifier.height(5.dp))
-                Text(tr("{0} canciones en tu biblioteca", vm.tracks.size), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(23.dp))
+                Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         SectionTitle(tr("Selecciones para ti"))
@@ -161,7 +129,7 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 RecommendationsRow(vm, onOpenCollection)
-                TextButton(onClick = { vm.playShuffled(vm.tracks) }) {
+                PulsarTextButton(onClick = { vm.playShuffled(vm.tracks) }) {
                     Icon(PulsarIcons.Shuffle, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(tr("Toda tu música en aleatorio"))
@@ -257,7 +225,7 @@ fun HomeScreen(
                             Text(moodTracks.size.toString() + tr(" coincidencias por análisis local"),
                                 color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
-                        TextButton(onClick = { onOpenCollection(KIND_MOOD, selectedMood.id) }) { Text(tr("Abrir colección")) }
+                        PulsarTextButton(onClick = { onOpenCollection(KIND_MOOD, selectedMood.id) }) { Text(tr("Abrir colección")) }
                         IconButton(onClick = { vm.playCollection(moodTracks, shuffle = true) }, enabled = moodTracks.isNotEmpty()) {
                             Icon(PulsarIcons.Shuffle, contentDescription = tr("Mezclar mood"), tint = scheme.primary)
                         }
@@ -294,7 +262,7 @@ fun HomeScreen(
             }
             item {
                 Spacer(Modifier.height(24.dp))
-                Button(onClick = { vm.playShuffled(vm.tracks) },
+                PulsarButton(onClick = { vm.playShuffled(vm.tracks) },
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
                     Icon(PulsarIcons.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -316,15 +284,15 @@ private fun AnalysisStatusRow(vm: PlayerViewModel) {
                 vm.analysisRunning -> tr("Analizando en el dispositivo: ") + done + tr(" de ") + total
                 done >= total -> tr("Música analizada: ") + total + tr(" canciones")
                 else -> done.toString() + tr(" de ") + total + tr(" canciones analizadas") +
-                    (if (vm.analysisFailedCount > 0) " · " + vm.analysisFailedCount + tr(" sin poder analizar") else "") +
-                    (vm.analysisNote?.let { " · $it" } ?: "")
+                    (if (vm.analysisFailedCount > 0) " • " + vm.analysisFailedCount + tr(" sin poder analizar") else "") +
+                    (vm.analysisNote?.let { " • $it" } ?: "")
             },
             color = scheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.weight(1f)
         )
-        if (vm.analysisRunning) TextButton(onClick = vm::stopAnalysis) { Text(tr("Pausar")) }
-        else if (done < total) TextButton(onClick = vm::startAnalysis) { Text(tr("Analizar")) }
+        if (vm.analysisRunning) PulsarTextButton(onClick = vm::stopAnalysis) { Text(tr("Pausar")) }
+        else if (done < total) PulsarTextButton(onClick = vm::startAnalysis) { Text(tr("Analizar")) }
     }
 }
 

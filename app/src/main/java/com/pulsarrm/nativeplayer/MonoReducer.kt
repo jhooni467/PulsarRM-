@@ -24,7 +24,7 @@ class MonoReducer(sampleRate: Int, seconds: Int) {
     private fun push(mono: Float) {
         sum += mono
         count++
-        // Mismos cortes de bloque que AudioFeatures.decimate: el bloque i termina en floor((i + 1) · razón).
+        // Mismos cortes de bloque que AudioFeatures.decimate: el bloque i termina en floor((i + 1) • razón).
         if (++frame >= ((size + 1) * ratio).toLong()) {
             if (size < out.size) out[size++] = sum / count
             sum = 0f; count = 0

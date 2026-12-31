@@ -13,7 +13,7 @@ import kotlin.math.sqrt
  *
  * El **centro (M) no se toca nunca**: la voz principal, el bajo y el bombo conservan nivel, posición y claridad, y al sumar L+R
  * (altavoz mono, Bluetooth que convierte a mono) el resultado es exactamente el mismo que sin efecto. Solo se modifica el lado
- * (S = (L−R)/2): `S' = S + a · Σ gᵦ · BPFᵦ(S)`. Con gᵦ = 0 la salida es idéntica a la entrada.
+ * (S = (L−R)/2): `S' = S + a • Σ gᵦ • BPFᵦ(S)`. Con gᵦ = 0 la salida es idéntica a la entrada.
  *
  * Cada una de las 6 bandas (150 Hz–16 kHz en estéreo, 200 Hz–16 kHz en Speaker) decide su propio refuerzo a partir de lo que ocurre en
  * esa banda en esa mezcla:
@@ -26,7 +26,7 @@ import kotlin.math.sqrt
  * 3. **Tope respecto al centro, por banda** ([Profile.capRatio]): el lado de una banda nunca supera esa proporción de la energía
  *    del centro en esa banda; si la banda ya está por encima (mezcla muy ancha) no se refuerza más.
  * 4. **Guardián de anchura global:** si los lados ya dominan, se ensancha menos.
- * 5. **Tope de energía total** ([Profile.growthBase] + [Profile.growthPerAmount]·intensidad): evita que ensanchar se convierta en
+ * 5. **Tope de energía total** ([Profile.growthBase] + [Profile.growthPerAmount]•intensidad): evita que ensanchar se convierta en
  *    subir el volumen; sin bajar el centro y sin tocar la ganancia global.
  * 6. **Ganancias suavizadas** (ataque 250 ms, relajación 120 ms) y actualizadas cada [CONTROL_PERIOD] muestras.
  *
@@ -53,7 +53,7 @@ internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
      * @param diffuseFloor parte del refuerzo que recibe incluso lo muy correlado con el centro (fuentes desplazadas): mayor = también
      *   se separan más los instrumentos ya situados a un lado, no solo el ambiente.
      * @param capRatio el lado procesado de una banda no pasa de esta proporción de la energía del centro en esa banda.
-     * @param growthBase / growthPerAmount tope de crecimiento de la energía total (factor): base + por·intensidad.
+     * @param growthBase / growthPerAmount tope de crecimiento de la energía total (factor): base + por•intensidad.
      */
     class Profile(
         val edges: DoubleArray,
@@ -107,7 +107,7 @@ internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
     private val sZ1 = DoubleArray(MAX_BANDS); private val sZ2 = DoubleArray(MAX_BANDS) // estados del lado
     private val mZ1 = DoubleArray(MAX_BANDS); private val mZ2 = DoubleArray(MAX_BANDS) // estados del centro
 
-    // Estadísticas por banda: E[M²], E[S²], E[M·S]
+    // Estadísticas por banda: E[M²], E[S²], E[M•S]
     private val eM = DoubleArray(MAX_BANDS)
     private val eS = DoubleArray(MAX_BANDS)
     private val eMS = DoubleArray(MAX_BANDS)
@@ -118,7 +118,7 @@ internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
     // Estadísticas globales para el tope de energía
     private var eMid = 0.0
     private var eSide = 0.0
-    private var eSideExtra = 0.0 // E[S·Y]
+    private var eSideExtra = 0.0 // E[S•Y]
     private var eExtra = 0.0     // E[Y²]
     private var globalScale = 1.0
     private var globalScaleTarget = 1.0
@@ -131,8 +131,8 @@ internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
 
     // Lectura para los Ajustes: refuerzo real que se está aplicando a los lados dentro de las bandas procesadas.
     private var readRef = 0.0   // Σ R²   (R = suma de las señales de banda ≈ lado entre 150 Hz y 10 kHz)
-    private var readCross = 0.0 // Σ R·(a·Y)
-    private var readExtra = 0.0 // Σ (a·Y)²
+    private var readCross = 0.0 // Σ R•(a•Y)
+    private var readExtra = 0.0 // Σ (a•Y)²
 
     /** Prepara los filtros para una frecuencia de muestreo; no hace nada si no ha cambiado. */
     fun configure(rate: Int) {
@@ -179,10 +179,10 @@ internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
 
     /**
      * Procesa una muestra estéreo ya separada en centro [mid] y lado [side]. [width] es el ancho actual (1 = sin
-     * cambios; 1 + intensidad · [MAX_EXTRA_WIDTH] al máximo). Devuelve el lado procesado; el centro no cambia.
+     * cambios; 1 + intensidad • [MAX_EXTRA_WIDTH] al máximo). Devuelve el lado procesado; el centro no cambia.
      */
     fun processSide(mid: Double, side: Double, width: Double): Double {
-        var extra = 0.0   // Y = Σ gᵦ · S_b
+        var extra = 0.0   // Y = Σ gᵦ • S_b
         var reference = 0.0 // R = Σ S_b (solo para la lectura)
         for (b in 0 until bands) {
             val b0 = fB0[b]
@@ -252,7 +252,7 @@ internal class StereoExpander(private val profile: Profile = Profile.STEREO) {
             val cap = (sqrt(profile.capRatio * eM[b] / (eS[b] + 1e-18)) - 1.0).coerceAtLeast(0.0)
             target[b] = if (wanted < cap) wanted else cap
         }
-        // Tope de energía total: S' = S + a·Y no puede subir la energía total más de lo permitido.
+        // Tope de energía total: S' = S + a•Y no puede subir la energía total más de lo permitido.
         val allowedGrowth = profile.growthBase + profile.growthPerAmount * amount - 1.0
         globalScaleTarget = 1.0
         if (eExtra > 1e-12) {

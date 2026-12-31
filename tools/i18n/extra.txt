@@ -1,4 +1,4 @@
-{0} canciones · {1}|§ songs · §|§ músicas · §|
+{0} canciones • {1}|§ songs • §|§ músicas • §|
 No se puede abrir «{0}»: se movió, se borró o ya no hay permiso. Mientras tanto se usa el fondo predeterminado. Elige otro archivo o elimina este fondo.|Can’t open “§”: it was moved or deleted, or permission was lost. The default background is used for now. Choose another file or remove this background.|Não é possível abrir “§”: foi movido, apagado ou perdemos a permissão. Por enquanto vale o fundo padrão. Escolha outro arquivo ou remova este fundo.|Não é possível abrir “§”: foi movido, eliminado ou já não há permissão. Entretanto é usado o fundo predefinido. Escolha outro ficheiro ou remova este fundo.
 el archivo|the file|o arquivo|o ficheiro
 {0}: {1}|§: §|§: §|
@@ -51,3 +51,26 @@ Cerrar el reproductor|Close player|Fechar o player|Fechar o leitor
 Agregar a una lista|Add to playlist|Adicionar à playlist|Adicionar a uma lista
 Abrir la letra|Open lyrics|Abrir a letra|
 Ya está en la lista|Already in this playlist|Já está na playlist|Já está na lista
+Expandido|Expanded|Expandido|
+Modo juego|Game mode|Modo jogo|
+Para escuchar música mientras juegas.|For listening to music while you play.|Para ouvir música enquanto você joga.|Para ouvir música enquanto joga.
+Que los juegos no pausen la música|Don’t let games pause the music|Não deixar os jogos pausarem a música|Não deixar que os jogos pausem a música
+La música suena junto al juego aunque este pida el audio. Las llamadas la siguen pausando.|Music plays alongside the game even if it asks for audio. Calls still pause it.|A música toca junto com o jogo mesmo que ele peça o áudio. Ligações continuam pausando.|A música toca com o jogo mesmo que este peça o áudio. As chamadas continuam a pausá-la.
+Volumen de la música: {0}%|Music volume: §%|Volume da música: §%|
+Editar canción|Edit song|Editar música|
+Guardado|Saved|Salvo|Guardado
+Hay cambios sin guardar.|You have unsaved changes.|Há alterações não salvas.|Há alterações por guardar.
+Portada e información|Cover and details|Capa e informações|
+Se quitará al guardar|Will be removed when you save|Será removido ao salvar|Será removido ao guardar
+Nuevo vídeo sin guardar • {0}|New video, not saved • §|Vídeo novo não salvo • §|Vídeo novo por guardar • §
+Guardado • {0}|Saved • §|Salvo • §|Guardado • §
+Mostrar|Show|Mostrar|
+Sin vídeo|No video|Sem vídeo|
+Ver en pantalla completa|View full screen|Ver em tela cheia|Ver em ecrã inteiro
+Editar perfil|Edit profile|Editar perfil|
+Foto de perfil|Profile photo|Foto do perfil|Foto de perfil
+Tu nombre|Your name|Seu nome|O seu nome
+Cambiar foto|Change photo|Trocar foto|Alterar fotografia
+Cambiar fondo|Change banner|Trocar fundo|Alterar fundo
+Feliz Navidad — Equipo de PulsarRM+|Merry Christmas — The PulsarRM+ team|Feliz Natal — Equipe PulsarRM+|Feliz Natal — Equipa PulsarRM+
+Letra por letra|Letter by letter|Letra por letra|

@@ -37,7 +37,7 @@ object CrashDiagnostics {
             runCatching {
                 val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
                 val report = buildString {
-                    appendLine(tr("PulsarRM+ · cierre inesperado"))
+                    appendLine(tr("PulsarRM+ • cierre inesperado"))
                     appendLine(tr("Fecha: {0}", timestamp))
                     appendLine(tr("Android: {0} (API {1})", Build.VERSION.RELEASE, Build.VERSION.SDK_INT))
                     appendLine(tr("Dispositivo: {0} {1}", Build.MANUFACTURER, Build.MODEL))

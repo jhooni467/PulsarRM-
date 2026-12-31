@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
         NativeDisplaySettings.applyRefreshRate(this, viewModel.refreshRateHz)
         // La barra de estado solo se oculta dentro del reproductor grande (ver FullscreenWhileVisible).
         NativeDisplaySettings.applyStatusBarVisibility(this, false)
+        viewModel.resync()
     }
 
     override fun onStop() {

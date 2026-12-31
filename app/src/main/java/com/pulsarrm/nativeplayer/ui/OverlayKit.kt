@@ -1,8 +1,10 @@
 package com.pulsarrm.nativeplayer.ui
 
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.composed
 import androidx.compose.ui.layout.layout
@@ -79,13 +81,16 @@ fun Modifier.lockInput(locked: Boolean): Modifier =
 fun Modifier.screenInsetsPadding(): Modifier = composed { stableSystemBarsPadding().imePadding() }
 
 /**
- * Márgenes de las barras del sistema y el recorte de pantalla contando las barras aunque estén ocultas: entrar o salir de
- * pantalla completa no mueve ni redimensiona el contenido (el fondo sí llega hasta los bordes).
+ * Márgenes de las barras visibles y del recorte de la cámara. Si la barra de estado está oculta no se reserva su hueco.
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun Modifier.stableSystemBarsPadding(): Modifier =
-    windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout))
+    windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+
+/** Alto de la zona superior del sistema, para usarlo como relleno de contenido (así las listas no se cortan ahí). */
+@Composable
+fun topInset(): androidx.compose.ui.unit.Dp =
+    WindowInsets.statusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding()
 
 /** Capa de pantalla completa con fondo opaco y captura de los toques restantes. */
 @Composable

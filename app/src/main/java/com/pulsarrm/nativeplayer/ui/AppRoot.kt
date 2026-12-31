@@ -310,7 +310,7 @@ fun AppRoot(
                     onOpenLyrics = { lyricsFromPlayer = true; showPlayer = false; showLyrics = true },
                     onOpenEqualizer = { showEqualizer = true }
                 )
-            } else if (vm.playerStyle != "native" && vm.playerStyle != "original") {
+            } else if (vm.playerStyle == "immersive") {
                 ImmersivePlayer(
                     vm = vm,
                     onClose = { showPlayer = false },

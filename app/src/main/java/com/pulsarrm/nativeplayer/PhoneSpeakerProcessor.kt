@@ -2,231 +2,137 @@ package com.pulsarrm.nativeplayer
 
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.log10
 import kotlin.math.roundToInt
-import kotlin.math.sin
-
-private const val TINY = 1e-24
-
-/** Filtro de segundo orden (RBJ, forma II transpuesta, Double). */
-private class Biquad {
-    private var b0 = 1.0
-    private var b1 = 0.0
-    private var b2 = 0.0
-    private var a1 = 0.0
-    private var a2 = 0.0
-    private var z1 = 0.0
-    private var z2 = 0.0
-
-    fun process(x: Double): Double {
-        val y = b0 * x + z1
-        z1 = b1 * x - a1 * y + z2
-        z2 = b2 * x - a2 * y
-        return y
-    }
-
-    fun clear() {
-        z1 = 0.0
-        z2 = 0.0
-    }
-
-    /** Evita números subnormales (lentos en algunos ARM) cuando la señal se queda en silencio digital. */
-    fun flushTiny() {
-        if (abs(z1) < TINY) z1 = 0.0
-        if (abs(z2) < TINY) z2 = 0.0
-    }
-
-    fun lowPass(fc: Double, q: Double, sr: Double) {
-        val w = 2.0 * PI * fc / sr
-        val alpha = sin(w) / (2.0 * q)
-        val c = cos(w)
-        val a0 = 1.0 + alpha
-        b0 = (1.0 - c) / 2.0 / a0
-        b1 = (1.0 - c) / a0
-        b2 = b0
-        a1 = -2.0 * c / a0
-        a2 = (1.0 - alpha) / a0
-    }
-
-    fun highPass(fc: Double, q: Double, sr: Double) {
-        val w = 2.0 * PI * fc / sr
-        val alpha = sin(w) / (2.0 * q)
-        val c = cos(w)
-        val a0 = 1.0 + alpha
-        b0 = (1.0 + c) / 2.0 / a0
-        b1 = -(1.0 + c) / a0
-        b2 = b0
-        a1 = -2.0 * c / a0
-        a2 = (1.0 - alpha) / a0
-    }
-}
-
-/** Filtro paso todo de Schroeder (y[n] = −g·x[n] + x[n−D] + g·y[n−D]): cambia la fase, no el nivel de cada frecuencia. */
-private class SchroederAllPass(private val g: Double) {
-    private var delay = 1
-    private var bufX = DoubleArray(1)
-    private var bufY = DoubleArray(1)
-    private var pos = 0
-
-    fun configure(delaySamples: Int) {
-        delay = delaySamples.coerceAtLeast(1)
-        bufX = DoubleArray(delay)
-        bufY = DoubleArray(delay)
-        pos = 0
-    }
-
-    fun process(x: Double): Double {
-        val xd = bufX[pos]
-        val yd = bufY[pos]
-        val y = -g * x + xd + g * yd
-        bufX[pos] = x
-        bufY[pos] = y
-        if (++pos >= delay) pos = 0
-        return y
-    }
-
-    fun clear() {
-        bufX.fill(0.0)
-        bufY.fill(0.0)
-        pos = 0
-    }
-}
 
 /**
- * Expansión Speaker: ensanchado y profundidad de TODA la mezcla pensado para los altavoces pequeños y muy juntos de un teléfono.
+ * Expansión Speaker: «altavoces virtuales» algo separados, cercanos y cómodos, para los altavoces del teléfono.
  *
- * Qué hacía antes (hasta 0.9.4) y por qué se sustituyó: trabajaba solo sobre el centro de la mezcla M = (L+R)/2 y aplicaba lo
- * mismo a L y R (graves virtuales, realce de presencia en 1,5–3,5 kHz, compresión y sonoridad). Eso no abre la imagen
- * (lado = 0 dB de cambio en todas las bandas) y, al subir la presencia y la sonoridad del centro, lo que más se notaba eran las
- * voces. Además cambiaba el centro y la suma mono.
+ * Los dos altavoces de un teléfono están muy juntos y cada oído oye casi lo mismo de ambos, así que la imagen se cierra.
+ * Se compensa esa mezcla con una cancelación de diafonía suave: una copia del lado S = (L−R)/2, retrasada unos 90 µs,
+ * atenuada y filtrada entre 250 Hz y 4,5 kHz, se realimenta sobre sí misma. A eso se suma un refuerzo moderado del lado
+ * entre 300 Hz y 3,5 kHz y un recorte suave por encima de 5,5 kHz.
  *
- * Qué hace ahora: nada sobre el centro (M no se toca nunca: ni nivel, ni filtro, ni fase ⇒ las voces no suben y la suma L+R
- * es idéntica a la original) y todo sobre el lado S = (L−R)/2, en toda la banda de 200 Hz a 16 kHz, no solo donde están las voces:
- *
- * 1. **Anchura multibanda adaptativa** ([StereoExpander] con el perfil [StereoExpander.Profile.SPEAKER]): cada una de las 6 bandas
- *    (200–500, 500–1,2k, 1,2–3k, 3–6k, 6–10k, 10–16k Hz) refuerza su propio lado en función de lo que hay en esa banda (lo
- *    decorrelado del centro —ambiente, dobles, reverberación, sintetizadores anchos— más; lo ya muy correlado menos, aunque también
- *    se empujan hacia fuera los instrumentos situados a un lado). Con dos altavoces tan juntos hace falta bastante más lado que con
- *    auriculares para que la imagen se abra, de ahí que este perfil sea más intenso que el de la Expansión Estéreo.
- * 2. **Profundidad por difusión.** Una copia del lado (600 Hz–9 kHz) pasada por tres filtros paso todo (retardos de 4,3 / 7,1 /
- *    11,3 ms) y sumada con poco nivel (hasta ≈ −8 dB respecto a ese lado con la intensidad al máximo): ensancha la «nube» de lo que
- *    ya es lateral (colas, ambiente, coros abiertos) sin añadir eco audible, y se desactiva sola en grabaciones casi mono (no hay
- *    lado del que difundir). Se suma solo al lado, así que tampoco toca el centro.
- * 3. **Sin cambios de volumen general.** No hay ganancia sobre el centro ni compresión; el crecimiento de energía total lo limita
- *    el propio expansor (hasta ≈ +2 dB con la intensidad al máximo, mucho menos con mezclas ya anchas) y NativeAudioProcessor
- *    reduce solo lo AÑADIDO cuando no cabe bajo el techo digital (nunca la señal original).
- *
- * Activación y desactivación graduales (~150 ms). Latencia cero. Coste: ≈ 14 filtros de segundo orden + 3 paso todo por muestra.
- * Limitación: con UN único altavoz mono (o con la suma mono de un Bluetooth) el lado desaparece al sumar y, por diseño, no se oye
- * ningún cambio (en ese caso el efecto no puede hacer nada).
+ * A propósito: el centro M no se toca (la voz conserva nivel y claridad y la suma mono es idéntica), no se realzan los
+ * agudos (evita el sonido afilado que cansa), no hay reverberación ni filtros de paso total (no aleja el sonido) y no hay
+ * ganancia general ni compresión. Coste: un retardo y cinco filtros de primer orden por muestra.
  */
 internal class PhoneSpeakerProcessor {
-    private val expander = StereoExpander(StereoExpander.Profile.SPEAKER)
-
     private var sampleRate = 0
-    private val depthHigh = Biquad()
-    private val depthLow = Biquad()
-    private val allPass = arrayOf(SchroederAllPass(0.55), SchroederAllPass(0.55), SchroederAllPass(0.55))
+    private var delay = DoubleArray(4)
+    private var position = 0
 
-    // Presencia de lado (promedios lentos) para desactivar la profundidad en grabaciones casi mono.
-    private var eMid = 0.0
-    private var eSide = 0.0
-    private var depthGate = 0.0
-    private var statCoef = 0.0
-    private var gateCoef = 0.0
+    private var highPassCoefficient = 0.0
+    private var lowPassCoefficient = 0.0
+    private var bandLowCoefficient = 0.0
+    private var bandHighCoefficient = 0.0
+    private var airCoefficient = 0.0
+    private var wetCoefficient = 0.0
 
-    private var wet = 0.0 // 0 = desactivado, 1 = activo del todo (activación gradual)
-    private var wetCoef = 0.0
-    private var lastAmount = 0.0
+    private var loopLowState = 0.0
+    private var loopLow2State = 0.0
+    private var loopBassState = 0.0
+    private var bandBass = 0.0
+    private var bandTop = 0.0
+    private var bandTop2 = 0.0
+    private var airState = 0.0
+    private var wet = 0.0 // 0 = desactivado, 1 = activo del todo (entrada gradual)
 
-    /** Prepara los filtros para una frecuencia de muestreo; no hace nada si no ha cambiado. */
+    private var inputEnergy = 0.0
+    private var outputEnergy = 0.0
+    private var midEnergy = 0.0
+
     fun configure(rate: Int) {
         if (rate == sampleRate) return
         sampleRate = rate
         val sr = rate.toDouble()
-        expander.configure(rate)
-        depthHigh.highPass(600.0, 0.707, sr)
-        depthLow.lowPass(minOf(9000.0, sr * 0.40), 0.707, sr)
-        for ((i, ms) in DEPTH_DELAYS_MS.withIndex()) allPass[i].configure((ms * sr / 1000.0).roundToInt())
-        statCoef = coefficient(STAT_TAU_SECONDS, sr)
-        gateCoef = coefficient(GATE_TAU_SECONDS, sr)
-        wetCoef = coefficient(WET_TAU_SECONDS, sr)
+        delay = DoubleArray((DELAY_SECONDS * sr).roundToInt().coerceAtLeast(1))
+        highPassCoefficient = onePole(250.0, sr)
+        lowPassCoefficient = onePole(4_500.0, sr)
+        bandLowCoefficient = onePole(300.0, sr)
+        bandHighCoefficient = onePole(3_500.0, sr)
+        airCoefficient = onePole(5_500.0, sr)
+        wetCoefficient = 1.0 - exp(-1.0 / (0.05 * sr))
         reset()
     }
 
-    /** Olvida que había una frecuencia configurada (tras un flush); la siguiente llamada a [configure] reconstruye todo. */
     fun invalidate() {
         sampleRate = 0
-        expander.invalidate()
     }
 
-    /** Olvida filtros y estadísticas. La activación (wet) se conserva: el efecto no «parpadea» al saltar de posición. */
+    /** Olvida el historial de los filtros; la activación se conserva para no parpadear al saltar de posición. */
     fun reset() {
-        expander.reset()
-        depthHigh.clear(); depthLow.clear()
-        for (a in allPass) a.clear()
-        eMid = 0.0; eSide = 0.0; depthGate = 0.0
+        delay.fill(0.0)
+        position = 0
+        loopLowState = 0.0; loopLow2State = 0.0; loopBassState = 0.0; bandBass = 0.0; bandTop = 0.0; bandTop2 = 0.0; airState = 0.0
+        inputEnergy = 0.0; outputEnergy = 0.0; midEnergy = 0.0
     }
 
-    /** Hay que seguir llamando a [processSide] mientras esté activo o todavía se esté desvaneciendo. */
     fun isBusy(active: Boolean): Boolean = active || wet > WET_IDLE
 
-    /** Al activar el efecto se parte de un estado limpio; la intensidad se lee en cada muestra, así que no hay nada que «alcanzar». */
-    fun snapAmount(value: Double) {
-        lastAmount = value
-    }
+    fun snapAmount(value: Double) = Unit // la intensidad se lee en cada muestra
 
-    /**
-     * Procesa una muestra estéreo ya separada en centro [mid] y lado [side]. [intensity] va de 0 a 1. Devuelve el lado procesado; el
-     * centro no cambia nunca. Con el efecto desactivado (y ya desvanecido) devuelve [side] tal cual.
-     */
+    /** Devuelve el lado procesado para una muestra; el centro [mid] no cambia nunca. [intensity] va de 0 a 1. */
     fun processSide(mid: Double, side: Double, intensity: Double, active: Boolean): Double {
-        wet += wetCoef * ((if (active) 1.0 else 0.0) - wet)
+        wet += wetCoefficient * ((if (active) 1.0 else 0.0) - wet)
         if (!active && wet <= WET_IDLE) {
             wet = 0.0
             return side
         }
         val amount = intensity.coerceIn(0.0, 1.0)
-        lastAmount = amount
 
-        // 1. Anchura multibanda sobre toda la mezcla.
-        val widened = expander.processSide(mid, side, 1.0 + amount * StereoExpander.Profile.SPEAKER.maxExtraWidth)
+        // Cancelación de diafonía: realimentación limitada en banda (estable: ganancia de bucle < 1).
+        val delayed = delay[position]
+        loopLowState += lowPassCoefficient * (delayed - loopLowState)
+        loopLow2State += lowPassCoefficient * (loopLowState - loopLow2State)
+        loopBassState += highPassCoefficient * (loopLow2State - loopBassState)
+        val crossed = side + CROSSFEED_MAX * amount * (loopLow2State - loopBassState)
+        delay[position] = if (abs(crossed) < TINY) 0.0 else crossed
+        if (++position >= delay.size) position = 0
 
-        // 2. Profundidad: lado difuso (solo si hay lado del que partir).
-        eMid += statCoef * (mid * mid - eMid)
-        eSide += statCoef * (side * side - eSide)
-        val sideShare = eSide / (eMid + eSide + 1e-18)
-        val gateTarget = ((sideShare - GATE_LOW) / (GATE_HIGH - GATE_LOW)).coerceIn(0.0, 1.0)
-        depthGate += gateCoef * (gateTarget - depthGate)
-        var diffuse = depthLow.process(depthHigh.process(side))
-        for (a in allPass) diffuse = a.process(diffuse)
-        val depth = DEPTH_MAX * amount * depthGate * diffuse
+        // Cuerpo lateral moderado en los medios y suavizado del aire para que no resulte agresivo.
+        bandBass += bandLowCoefficient * (side - bandBass)
+        bandTop += bandHighCoefficient * ((side - bandBass) - bandTop)
+        bandTop2 += bandHighCoefficient * (bandTop - bandTop2)
+        var out = crossed + BODY_MAX * amount * bandTop2
+        airState += airCoefficient * (out - airState)
+        out -= AIR_CUT_MAX * amount * (out - airState)
 
-        flushTinyValues()
-        return side + wet * (widened - side + depth)
+        inputEnergy += 0.0002 * (side * side - inputEnergy)
+        outputEnergy += 0.0002 * (out * out - outputEnergy)
+        midEnergy += 0.0002 * (mid * mid - midEnergy)
+        // Guardián: si los lados ya se acercan al centro (mezcla muy ancha o Expansión Estéreo activa) se añade menos, para
+        // no subir el volumen ni llegar a la antifase.
+        val guard = (1.0 - (outputEnergy / (midEnergy + 1e-12) - SIDE_LIMIT)).coerceIn(GUARD_FLOOR, 1.0)
+        flush()
+        return side + wet * guard * (out - side)
     }
 
-    /** Lectura (dB) del refuerzo lateral en las bandas procesadas, para los Ajustes. */
-    fun takeReadoutDb(): Float? = expander.takeReadoutDb()
+    /** Refuerzo lateral (dB) de lo último procesado, para los Ajustes; null si no hay lado que medir. */
+    fun takeReadoutDb(): Float? =
+        if (inputEnergy < 1e-9) null else (10.0 * log10(outputEnergy / inputEnergy)).toFloat()
 
-    private fun flushTinyValues() {
-        depthHigh.flushTiny(); depthLow.flushTiny()
-        if (eMid < TINY) eMid = 0.0
-        if (eSide < TINY) eSide = 0.0
-        if (depthGate < TINY) depthGate = 0.0
+    private fun flush() {
+        if (abs(loopLowState) < TINY) loopLowState = 0.0
+        if (abs(loopLow2State) < TINY) loopLow2State = 0.0
+        if (abs(loopBassState) < TINY) loopBassState = 0.0
+        if (abs(bandBass) < TINY) bandBass = 0.0
+        if (abs(bandTop) < TINY) bandTop = 0.0
+        if (abs(bandTop2) < TINY) bandTop2 = 0.0
+        if (abs(airState) < TINY) airState = 0.0
     }
 
-    private fun coefficient(tauSeconds: Double, sr: Double): Double = 1.0 - exp(-1.0 / (tauSeconds * sr))
+    private fun onePole(cutoff: Double, sr: Double): Double = 1.0 - exp(-2.0 * PI * minOf(cutoff, sr * 0.45) / sr)
 
     private companion object {
-        val DEPTH_DELAYS_MS = doubleArrayOf(4.3, 7.1, 11.3)
-        const val DEPTH_MAX = 0.40        // ≈ −8 dB del lado filtrado con la intensidad al máximo
-        const val STAT_TAU_SECONDS = 0.30
-        const val GATE_TAU_SECONDS = 0.20
-        const val WET_TAU_SECONDS = 0.05  // ≈ 150 ms hasta casi 1
+        const val DELAY_SECONDS = 0.00009
+        const val CROSSFEED_MAX = 0.62
+        const val BODY_MAX = 0.95
+        const val AIR_CUT_MAX = 0.36
+        const val SIDE_LIMIT = 0.45
+        const val GUARD_FLOOR = 0.25
         const val WET_IDLE = 1e-4
-        const val GATE_LOW = 0.004        // lado < −24 dB del total: casi mono, sin profundidad
-        const val GATE_HIGH = 0.04        // lado ≥ −14 dB del total: profundidad completa
+        const val TINY = 1e-24
     }
 }

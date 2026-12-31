@@ -192,6 +192,19 @@ fun LoopingVideo(
     var firstFrame by remember(handle) { mutableStateOf(false) }
     // Vista a la que ya está conectado este reproductor (se conecta una sola vez).
     val attachedView = remember(handle) { arrayOfNulls<TextureView>(1) }
+    // Si el vídeo arranca con un tramo sin movimiento, se reproduce en bucle solo la parte animada.
+    androidx.compose.runtime.LaunchedEffect(handle) {
+        val window = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.pulsarrm.nativeplayer.VideoTimingReader.window(context, uri, sourceKey.toString())
+        }
+        if (!window.isWholeFile && !handle.released) {
+            val clipping = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(window.startUs / 1000)
+            window.endUs?.let { clipping.setEndPositionMs(it / 1000) }
+            handle.player.setMediaItem(MediaItem.Builder().setUri(uri).setClippingConfiguration(clipping.build()).build())
+            handle.player.prepare()
+        }
+    }
+
     DisposableEffect(handle) {
         var retries = 0
         val retryHandler = Handler(Looper.getMainLooper())

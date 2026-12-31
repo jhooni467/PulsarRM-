@@ -112,6 +112,9 @@ object NativeAudioProcessing {
         lateralRightDb = rightDb.coerceIn(0f, LateralGain.MAX_DB)
     }
 
+    /** Volumen de la música en «Modo juego» (1 = sin cambios). */
+    @Volatile var gameGain: Float = 1f
+
     fun updateExpansion(enabled: Boolean, amount: Float) {
         expansionEnabled = enabled
         expansionAmount = amount.coerceIn(0f, 1f)
@@ -202,7 +205,7 @@ class NativeAudioProcessor : BaseAudioProcessor() {
         else output.putFloat(value)
     }
 
-    /** Escala (0..1) máxima de [added] que cabe sin que [base] + escala · [added] pase de max(|base|, techo). */
+    /** Escala (0..1) máxima de [added] que cabe sin que [base] + escala • [added] pase de max(|base|, techo). */
     private fun headroomScale(base: Float, added: Float): Float {
         if (added == 0f) return 1f
         val allowed = max(abs(base), EFFECT_CEILING)
@@ -243,8 +246,9 @@ class NativeAudioProcessor : BaseAudioProcessor() {
         val mono = NativeAudioProcessing.monoEnabled
         val limiter = NativeAudioProcessing.limiterEnabled
         val pan = NativeAudioProcessing.balance
-        val leftGain = if (pan > 0f) 1f - pan else 1f
-        val rightGain = if (pan < 0f) 1f + pan else 1f
+        val game = NativeAudioProcessing.gameGain
+        val leftGain = (if (pan > 0f) 1f - pan else 1f) * game
+        val rightGain = (if (pan < 0f) 1f + pan else 1f) * game
         // Mono manda sobre la expansión; y esta solo tiene sentido en audio de dos canales.
         val targetWidth = if (NativeAudioProcessing.expansionEnabled && !mono && channels == 2) {
             1f + NativeAudioProcessing.expansionAmount * MAX_EXTRA_WIDTH
@@ -311,7 +315,9 @@ class NativeAudioProcessor : BaseAudioProcessor() {
                 if (speakerRunning) {
                     // Expansión Speaker: anchura y profundidad de toda la mezcla, solo en el lado (el centro no se toca).
                     val sideIn = side + addSide
-                    val extra = speaker.processSide(mid.toDouble(), sideIn.toDouble(), speakerAmount, speakerWanted).toFloat() - sideIn
+                    // Con la Expansión estéreo (y su ganancia lateral) activa, Speaker aporta la mitad para no acumular.
+                    val share = if (widen) speakerAmount * 0.4 else speakerAmount
+                    val extra = speaker.processSide(mid.toDouble(), sideIn.toDouble(), share, speakerWanted).toFloat() - sideIn
                     if (extra.isFinite()) addSide += extra else speaker.reset()
                 }
                 var outLeft: Float

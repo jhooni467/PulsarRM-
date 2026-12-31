@@ -436,7 +436,7 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            Switch(
+            PulsarSwitch(
                 checked = blurEnabled,
                 onCheckedChange = vm::changePlayerBackgroundBlurEnabled,
                 enabled = hasBackground
@@ -466,7 +466,7 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
             style = MaterialTheme.typography.bodySmall
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
+            PulsarButton(
                 onClick = { imagePicker.launch(PlayerBackgroundStore.IMAGE_MIME_TYPES) },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
@@ -475,7 +475,7 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
                 Spacer(Modifier.size(6.dp))
                 Text(if (kind == PlayerBackgroundKind.IMAGE) tr("Cambiar imagen") else tr("Elegir imagen"), maxLines = 1)
             }
-            Button(
+            PulsarButton(
                 onClick = { videoPicker.launch(PlayerBackgroundStore.VIDEO_MIME_TYPES) },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
@@ -486,10 +486,10 @@ internal fun PlayerBackgroundCard(vm: PlayerViewModel) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { vm.removePlayerBackground(); message = tr("Fondo eliminado.") }, enabled = hasBackground) {
+            PulsarTextButton(onClick = { vm.removePlayerBackground(); message = tr("Fondo eliminado.") }, enabled = hasBackground) {
                 Text(tr("Eliminar fondo"))
             }
-            TextButton(
+            PulsarTextButton(
                 onClick = { vm.restorePlayerBackgroundDefaults(); message = tr("Se restauró el fondo predeterminado.") },
                 enabled = hasBackground || opacity != PlayerBackgroundStore.DEFAULT_OPACITY ||
                     blurEnabled || blurLevel != PlayerBackgroundStore.DEFAULT_BLUR_LEVEL

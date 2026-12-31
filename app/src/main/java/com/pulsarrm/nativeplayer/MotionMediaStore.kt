@@ -48,14 +48,29 @@ object MotionMediaStore {
 
     private fun directory(context: Context): File = File(context.filesDir, DIRECTORY)
 
+    /** Zona temporal: los vídeos elegidos en el editor esperan aquí hasta pulsar «Guardar». */
+    fun stagingDirectory(context: Context): File = File(context.cacheDir, "motion-staging")
+
+    /** Pasa un vídeo de la zona temporal al definitivo, sustituyendo el anterior. */
+    fun commit(context: Context, kind: MotionMediaKind, trackId: Long, staged: File): Boolean {
+        val dir = directory(context)
+        if (!staged.exists() || !(dir.exists() || dir.mkdirs()) || !remove(context, kind, trackId)) return false
+        val target = File(dir, staged.name)
+        if (!staged.renameTo(target)) {
+            runCatching { staged.copyTo(target, overwrite = true) }.onFailure { target.delete(); return false }
+            staged.delete()
+        }
+        return true
+    }
+
     fun file(context: Context, kind: MotionMediaKind, trackId: Long): File? =
         directory(context).listFiles { candidate ->
             candidate.isFile && candidate.name.startsWith("${kind.prefix}-$trackId.")
         }?.firstOrNull()
 
     /** Borra el vídeo de la canción. Devuelve false si algún archivo no se pudo borrar. */
-    fun remove(context: Context, kind: MotionMediaKind, trackId: Long): Boolean {
-        val files = directory(context).listFiles { candidate -> candidate.name.startsWith("${kind.prefix}-$trackId.") }
+    fun remove(context: Context, kind: MotionMediaKind, trackId: Long, folder: File = directory(context)): Boolean {
+        val files = folder.listFiles { candidate -> candidate.name.startsWith("${kind.prefix}-$trackId.") }
             ?: return true
         var allDeleted = true
         files.forEach { if (!it.delete() && it.exists()) allDeleted = false }
@@ -63,7 +78,7 @@ object MotionMediaStore {
     }
 
     /** Copia y valida un vídeo. Lanza IllegalArgumentException/IllegalStateException con un mensaje apto para mostrar. */
-    fun import(context: Context, kind: MotionMediaKind, trackId: Long, uri: Uri): File {
+    fun import(context: Context, kind: MotionMediaKind, trackId: Long, uri: Uri, into: File = directory(context)): File {
         val resolver = context.contentResolver
         val displayName = runCatching {
             resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
@@ -77,7 +92,7 @@ object MotionMediaStore {
             ?: extensionsByMime[mime]
             ?: if (looksLikeVideo) "mp4" else null
 
-        val dir = directory(context)
+        val dir = into
         check(dir.exists() || dir.mkdirs()) { tr("No se pudo crear la carpeta de vídeos.") }
         // El temporal NO puede empezar por «canvas-<id>.» o «cover-<id>.»: remove() lo borraría antes de renombrarlo.
         val partial = File(dir, ".import-${kind.prefix}-$trackId.tmp")
@@ -103,7 +118,7 @@ object MotionMediaStore {
                 throw IllegalArgumentException(tr("El archivo no parece un vídeo. Elige otro archivo."))
             }
             if (verdict == Verdict.TOO_LONG) throw IllegalArgumentException(tr("El vídeo dura más de 5 minutos. Usa un clip corto en bucle."))
-            remove(context, kind, trackId)
+            remove(context, kind, trackId, dir)
             val destination = File(dir, "${kind.prefix}-$trackId.${extension ?: "mp4"}")
             if (!partial.renameTo(destination)) {
                 // Si renombrar falla (p. ej. otro volumen), se copia y se borra el temporal.

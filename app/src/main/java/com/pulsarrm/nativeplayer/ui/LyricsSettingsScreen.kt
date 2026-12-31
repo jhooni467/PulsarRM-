@@ -63,7 +63,7 @@ internal fun LyricsSettingsScreen(vm: PlayerViewModel, padding: PaddingValues, o
             ChoiceRow(tr("Espaciado"), listOf("compact" to tr("Compacto"), "normal" to tr("Normal"), "wide" to tr("Amplio")), vm.lyricSpacing, vm::changeLyricSpacing)
         }
         SettingsCard(tr("Visualización")) {
-            ChoiceRow(tr("Modo"), listOf("sync" to tr("Sincronizada"), "plain" to tr("Texto normal")), vm.lyricsViewMode, vm::changeLyricsViewMode)
+            ChoiceRow(tr("Modo"), listOf("sync" to tr("Sincronizada"), "letters" to tr("Letra por letra"), "plain" to tr("Texto normal")), vm.lyricsViewMode, vm::changeLyricsViewMode)
             ToggleRow(tr("Desplazamiento automático"), tr("La línea que suena se mantiene arriba sin tocar la pantalla."), vm.lyricsAutoScroll, vm::changeLyricsAutoScroll)
             ToggleRow(tr("Atenuar otras líneas"), tr("Baja la opacidad de las líneas que no suenan."), vm.lyricsBlur, vm::changeLyricsBlur)
             ToggleRow(tr("Duetos a dos lados"), tr("Separa las voces: la principal a la izquierda y la invitada a la derecha."), vm.lyricsDuet, vm::changeLyricsDuet)
@@ -103,12 +103,12 @@ internal fun LyricsSettingsScreen(vm: PlayerViewModel, padding: PaddingValues, o
                 style = MaterialTheme.typography.bodySmall
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
+                PulsarButton(
                     onClick = { fontPicker.launch(arrayOf("font/ttf", "font/otf", "application/octet-stream")) },
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
                 ) { Text(tr("Importar fuente")) }
                 if (vm.customLyricsFontPath != null) {
-                    TextButton(onClick = vm::removeCustomLyricsFont) { Text(tr("Quitar")) }
+                    PulsarTextButton(onClick = vm::removeCustomLyricsFont) { Text(tr("Quitar")) }
                 }
             }
             fontMessage?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }

@@ -7,7 +7,7 @@ import kotlin.math.max
 import kotlin.math.pow
 
 /**
- * Ganancia lateral por canal de la Expansión estéreo. Trabaja sobre el lado S ya ensanchado: L = M + S·gI, R = M − S·gD,
+ * Ganancia lateral por canal de la Expansión estéreo. Trabaja sobre el lado S ya ensanchado: L = M + S•gI, R = M − S•gD,
  * por encima de ~120 Hz (los graves quedan centrados). El centro M no se toca. Con los canales vinculados la suma mono no
  * cambia. El margen se gestiona con [headroom]: una sola ganancia para L y R, de modo que no altera el equilibrio ni anula el
  * refuerzo lateral en grabaciones masterizadas muy fuerte.

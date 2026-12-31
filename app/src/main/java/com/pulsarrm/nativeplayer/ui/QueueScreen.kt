@@ -54,7 +54,7 @@ fun QueueScreen(vm: PlayerViewModel, onBack: () -> Unit) {
             Column {
                 Text(tr("Cola"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = scheme.onBackground)
                 Text(
-                    tr("{0} canciones · {1} min restantes", queue.size, remainingMin),
+                    tr("{0} canciones • {1} min restantes", queue.size, remainingMin),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant
                 )

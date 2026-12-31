@@ -86,17 +86,22 @@ class PhoneSpeakerProcessorTest {
         for (i in side.indices) assertEquals(side[i], out[i], 1e-12)
     }
 
+    private fun gainAt(frequency: Double, out: DoubleArray, side: DoubleArray) =
+        db(toneEnergy(out, frequency, 3 * sampleRate)) - db(toneEnergy(side, frequency, 3 * sampleRate))
+
     @Test
-    fun widensTheWholeSpectrumNotOnlyTheVoiceBand() {
+    fun widensTheBodyOfTheMixWithoutSharpeningTheTreble() {
         val p = processor()
         val (mid, side) = mix(6)
         val out = run(p, mid, side, 1.0)
-        val from = 3 * sampleRate
-        // Cada tono lateral (instrumentos, percusión, sintetizadores, aire) debe subir de forma clara.
-        for (f in SIDE_TONES) {
-            val gain = db(toneEnergy(out, f, from)) - db(toneEnergy(side, f, from))
-            assertTrue("el lado a $f Hz solo cambia ${"%.1f".format(gain)} dB", gain > 1.5)
+        for (f in doubleArrayOf(800.0, 2_000.0)) {
+            val gain = gainAt(f, out, side)
+            assertTrue("a $f Hz solo ${"%.1f".format(gain)} dB", gain > 2.0)
+            assertTrue("a $f Hz demasiado: ${"%.1f".format(gain)} dB", gain < 8.5)
         }
+        // Los agudos no se realzan: nada de sonido afilado.
+        assertTrue("8 kHz: ${gainAt(8_000.0, out, side)}", gainAt(8_000.0, out, side) < 0.5)
+        assertTrue(gainAt(4_500.0, out, side) < gainAt(800.0, out, side))
     }
 
     @Test
@@ -109,7 +114,7 @@ class PhoneSpeakerProcessorTest {
         val before = energy(mid) + energy(side)
         val after = energy(mid) + energy(out)
         val growthDb = db(after) - db(before)
-        assertTrue("energía total +${"%.2f".format(growthDb)} dB", growthDb < 3.0)
+        assertTrue("energía total +${"%.2f".format(growthDb)} dB", growthDb < 2.0)
     }
 
     @Test

@@ -214,7 +214,7 @@ private fun SettingsHome(padding: PaddingValues, onOpen: (String) -> Unit) {
             }
         }
         item {
-            Text(tr("PulsarRM+ · tus ajustes se guardan en este dispositivo."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 7.dp))
+            Text(tr("PulsarRM+ • tus ajustes se guardan en este dispositivo."), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 7.dp))
         }
     }
 }
@@ -384,7 +384,7 @@ internal fun ToggleRow(title: String, description: String, checked: Boolean, onC
             Text(title, color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
             Text(description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        PulsarSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -462,7 +462,7 @@ private fun PlayerSettings(vm: PlayerViewModel, padding: PaddingValues, onBack: 
         SettingsCard(tr("Estilo del reproductor completo"), tr("Se aplica al instante.")) {
             ChoiceRow(
                 tr("Estilo"),
-                listOf("immersive" to tr("Inmersivo"), "native" to tr("Native"), "original" to tr("Original")),
+                listOf("native" to tr("Native"), "original" to tr("Original"), "immersive" to tr("Expandido")),
                 vm.playerStyle,
                 vm::changePlayerStyle
             )
@@ -525,8 +525,20 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
                 vm::changeAudioReactive
             )
         }
+        SettingsCard(tr("Modo juego"), tr("Para escuchar música mientras juegas.")) {
+            ToggleRow(
+                tr("Que los juegos no pausen la música"),
+                tr("La música suena junto al juego aunque este pida el audio. Las llamadas la siguen pausando."),
+                vm.gameMode,
+                vm::changeGameMode
+            )
+            if (vm.gameMode) {
+                Text(tr("Volumen de la música: {0}%", vm.gameVolume), color = MaterialTheme.colorScheme.onBackground)
+                Slider(vm.gameVolume.toFloat(), { vm.changeGameVolume(it.toInt()) }, valueRange = 30f..100f, steps = 13)
+            }
+        }
         SettingsCard(tr("Segundo plano"), tr("La música sigue al cambiar de app o apagar la pantalla. Algunos teléfonos la cierran para ahorrar batería.")) {
-            TextButton(onClick = {
+            PulsarTextButton(onClick = {
                 runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
             }) { Text(tr("Abrir ajustes de optimización de batería")) }
             Text(
@@ -549,12 +561,12 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
         SettingsCard(tr("Temporizador"), tr("Baja el volumen poco a poco y detiene la música al terminar.")) {
             when (vm.sleepTimerMode) {
                 "time" -> Text(
-                    tr("Activo · quedan ") + formatDuration(remaining),
+                    tr("Activo • quedan ") + formatDuration(remaining),
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
                 "track" -> Text(
-                    tr("Activo · se detendrá al terminar esta canción."),
+                    tr("Activo • se detendrá al terminar esta canción."),
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
@@ -574,7 +586,7 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
                 label = { Text(tr("Minutos personalizados (1–480)")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
-            Button(
+            PulsarButton(
                 onClick = { customMinutes?.let(vm::startSleepTimer) },
                 enabled = customMinutes != null && customMinutes in 1..480,
                 colors = ButtonDefaults.buttonColors(
@@ -583,15 +595,15 @@ private fun ReproductionSettings(vm: PlayerViewModel, padding: PaddingValues, on
                 )
             ) { Text(tr("Iniciar temporizador")) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = vm::startSleepTimerAtTrackEnd) {
+                PulsarTextButton(onClick = vm::startSleepTimerAtTrackEnd) {
                     Text(tr("Al terminar la canción"))
                 }
-                TextButton(onClick = { vm.addSleepTimerMinutes(5) }) {
+                PulsarTextButton(onClick = { vm.addSleepTimerMinutes(5) }) {
                     Text(if (vm.sleepTimerMode == "time") tr("+5 minutos") else tr("5 minutos"))
                 }
             }
             if (vm.sleepTimerMode != "none") {
-                TextButton(onClick = vm::cancelSleepTimer) { Text(tr("Cancelar temporizador")) }
+                PulsarTextButton(onClick = vm::cancelSleepTimer) { Text(tr("Cancelar temporizador")) }
             }
         }
     }
@@ -625,7 +637,7 @@ private fun PerformanceSettings(vm: PlayerViewModel, padding: PaddingValues, onB
                 if (supportedRates.isEmpty()) {
                     tr("Tu pantalla no ofrece otras frecuencias. Se usa el modo automático.")
                 } else {
-                    tr("Disponibles: {0}.", supportedRates.joinToString(" · ") { tr("{0} Hz", it) })
+                    tr("Disponibles: {0}.", supportedRates.joinToString(" • ") { tr("{0} Hz", it) })
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
@@ -669,7 +681,7 @@ private fun AudioSettings(
     val scheme = MaterialTheme.colorScheme
     SettingsPage(tr("Audio"), tr("Ecualizador, expansión y ajustes de sonido."), padding, onBack) {
         SettingsCard(tr("Ecualizador"), tr("Ajusta graves, medios y agudos a tu gusto.")) {
-            Button(
+            PulsarButton(
                 onClick = onOpenEqualizer,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) {
@@ -706,7 +718,7 @@ private fun AudioSettings(
                         delay(800)
                     }
                 }
-                Text(tr("Intensidad · {0}%", vm.speakerExpansionAmount), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
+                Text(tr("Intensidad • {0}%", vm.speakerExpansionAmount), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
                 Slider(
                     value = vm.speakerExpansionAmount.toFloat(),
                     onValueChange = { vm.changeSpeakerExpansionAmount(it.toInt()) },
@@ -718,7 +730,7 @@ private fun AudioSettings(
                     )
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(
+                    PulsarTextButton(
                         onClick = { vm.changeSpeakerExpansionAmount(60) },
                         enabled = vm.speakerExpansionAmount != 60
                     ) { Text(tr("Restablecer 60 %")) }
@@ -757,7 +769,7 @@ private fun AudioSettings(
                 vm::changeStereoExpansion
             )
             if (vm.stereoExpansion) {
-                Text(tr("Intensidad · {0}%", vm.stereoExpansionAmount), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
+                Text(tr("Intensidad • {0}%", vm.stereoExpansionAmount), color = scheme.onBackground, fontWeight = FontWeight.SemiBold)
                 Slider(
                     value = vm.stereoExpansionAmount.toFloat(),
                     onValueChange = { vm.changeStereoExpansionAmount(it.toInt()) },
@@ -771,15 +783,15 @@ private fun AudioSettings(
                 )
                 // Ajuste fino: pasos de 1 % (el deslizador no permite tanta precisión con el dedo).
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
+                    PulsarTextButton(
                         onClick = { vm.changeStereoExpansionAmount(vm.stereoExpansionAmount - 1) },
                         enabled = !vm.monoAudio && vm.stereoExpansionAmount > 0
                     ) { Text("−1 %") }
-                    TextButton(
+                    PulsarTextButton(
                         onClick = { vm.changeStereoExpansionAmount(50) },
                         enabled = !vm.monoAudio && vm.stereoExpansionAmount != 50
                     ) { Text(tr("Restablecer 50 %")) }
-                    TextButton(
+                    PulsarTextButton(
                         onClick = { vm.changeStereoExpansionAmount(vm.stereoExpansionAmount + 1) },
                         enabled = !vm.monoAudio && vm.stereoExpansionAmount < 100
                     ) { Text("+1 %") }
@@ -794,7 +806,7 @@ private fun AudioSettings(
                 listOf(true, false).forEach { leftChannel ->
                     val db = if (leftChannel) vm.lateralLeftDb else vm.lateralRightDb
                     val name = if (leftChannel) tr("Canal izquierdo") else tr("Canal derecho")
-                    Text("$name · +${"%.1f".format(db)} dB", color = scheme.onBackground)
+                    Text("$name • +${"%.1f".format(db)} dB", color = scheme.onBackground)
                     Slider(
                         value = db,
                         onValueChange = { vm.changeLateralGain(leftChannel, it) },
@@ -808,7 +820,7 @@ private fun AudioSettings(
                         )
                     )
                 }
-                TextButton(onClick = vm::resetLateralGain, enabled = !vm.monoAudio) { Text(tr("Restablecer valores")) }
+                PulsarTextButton(onClick = vm::resetLateralGain, enabled = !vm.monoAudio) { Text(tr("Restablecer valores")) }
                 Text(
                     tr("Con un altavoz mono no se aprecia: el efecto actúa sobre la diferencia entre izquierda y derecha."),
                     color = scheme.onSurfaceVariant,
@@ -867,7 +879,7 @@ private fun AudioSettings(
                     tr("Expansión estéreo: {0}", if (vm.stereoExpansion && !vm.monoAudio) "${vm.stereoExpansionAmount}%" else tr("no")),
                     tr("Expansión Speaker: {0}", if (vm.speakerExpansion) "${vm.speakerExpansionAmount}%" else tr("no")),
                     tr("Balance: {0}%", vm.audioBalance)
-                ).joinToString(" · "),
+                ).joinToString(" • "),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -906,21 +918,21 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
     }
 
     if (confirmClear) {
-        AlertDialog(
+        PulsarDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(tr("Borrar biblioteca")) },
             text = {
                 Text(tr("Se ocultarán {0} canciones de Pulsar RM y se vaciará la cola. No se eliminarán los archivos originales del teléfono.", vm.tracks.size))
             },
             confirmButton = {
-                TextButton(onClick = {
+                PulsarTextButton(onClick = {
                     vm.clearLibrary()
                     confirmClear = false
                     libraryMessage = tr("Biblioteca vaciada. Los archivos originales siguen en el dispositivo.")
                 }) { Text(tr("Borrar biblioteca")) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text(tr("Cancelar")) }
+                PulsarTextButton(onClick = { confirmClear = false }) { Text(tr("Cancelar")) }
             }
         )
     }
@@ -935,7 +947,7 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
                 },
                 color = scheme.onSurfaceVariant
             )
-            Button(
+            PulsarButton(
                 onClick = vm::updateLibrary,
                 enabled = !vm.libraryLoading,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
@@ -947,7 +959,7 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
             }
         }
 
-        SettingsCard(tr("Find Your Mood · análisis local"),
+        SettingsCard(tr("Find Your Mood • análisis local"),
             tr("Pulsar RM analiza tu música en el teléfono para estimar el ritmo y el ambiente. No sube nada ni usa servicios externos.")) {
             ToggleRow(
                 tr("Analizar automáticamente"),
@@ -958,19 +970,19 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
             Text(
                 if (vm.analysisRunning) tr("Analizando: ") + vm.analysisAnalyzed + tr(" de ") + vm.tracks.size
                 else vm.analysisAnalyzed.toString() + tr(" de ") + vm.tracks.size + tr(" canciones analizadas") +
-                    (if (vm.analysisFailedCount > 0) " · " + vm.analysisFailedCount + tr(" no se pudieron analizar (archivo dañado o sin acceso)") else "") +
-                    (vm.analysisNote?.let { " · $it" } ?: ""),
+                    (if (vm.analysisFailedCount > 0) " • " + vm.analysisFailedCount + tr(" no se pudieron analizar (archivo dañado o sin acceso)") else "") +
+                    (vm.analysisNote?.let { " • $it" } ?: ""),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
+                PulsarButton(
                     onClick = vm::startAnalysis,
                     enabled = !vm.analysisRunning && (vm.analysisAnalyzed < vm.tracks.size || vm.analysisFailedCount > 0),
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
                 ) { Text(tr("Analizar ahora")) }
-                TextButton(onClick = vm::stopAnalysis, enabled = vm.analysisRunning) { Text(tr("Pausar")) }
-                TextButton(onClick = vm::refreshAnalysis, enabled = !vm.analysisRunning) { Text(tr("Reanalizar")) }
+                PulsarTextButton(onClick = vm::stopAnalysis, enabled = vm.analysisRunning) { Text(tr("Pausar")) }
+                PulsarTextButton(onClick = vm::refreshAnalysis, enabled = !vm.analysisRunning) { Text(tr("Reanalizar")) }
             }
             Text(
                 tr("Los BPM son estimados. Los moods solo incluyen canciones que los cumplen."),
@@ -998,7 +1010,7 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
 
         SettingsCard(tr("Carpetas autorizadas"), tr("Elige carpetas con el selector de Android. Se recuerdan al volver a abrir la app.")) {
             vm.libraryProblem?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }
-            Button(
+            PulsarButton(
                 onClick = { folderPicker.launch(null) },
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) { Text(tr("Añadir carpeta")) }
@@ -1014,7 +1026,7 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
                             Text(folder.name, color = scheme.onBackground, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             Text(tr("Carpeta local autorizada"), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
-                        TextButton(onClick = {
+                        PulsarTextButton(onClick = {
                             vm.removeAuthorizedFolder(folder.uri)
                             libraryMessage = tr("Carpeta retirada. No se borraron sus archivos.")
                             vm.updateLibrary()
@@ -1025,7 +1037,7 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
         }
 
         SettingsCard(tr("Importar archivos"), tr("Importa archivos de audio con el selector de Android.")) {
-            Button(
+            PulsarButton(
                 onClick = { filePicker.launch(arrayOf("audio/*")) },
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)
             ) { Text(tr("Importar archivos")) }
@@ -1033,16 +1045,16 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
 
         SettingsCard(tr("Elementos quitados o no disponibles"), tr("Quitar de la biblioteca solo los oculta en Pulsar RM. Los archivos originales nunca se eliminan desde esta pantalla.")) {
             Text(
-                tr("Quitados de la biblioteca: {0} · No disponibles desde la última revisión: {1}", vm.ignoredTrackCount, vm.missingTracks.size),
+                tr("Quitados de la biblioteca: {0} • No disponibles desde la última revisión: {1}", vm.ignoredTrackCount, vm.missingTracks.size),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                TextButton(
+                PulsarTextButton(
                     onClick = vm::restoreIgnoredTracks,
                     enabled = vm.ignoredTrackCount > 0 && !vm.libraryLoading
                 ) { Text(tr("Restaurar")) }
-                TextButton(
+                PulsarTextButton(
                     onClick = {
                         vm.pruneMissingTracks()
                         libraryMessage = tr("Se retiraron las referencias a archivos no disponibles.")
@@ -1053,7 +1065,7 @@ private fun LibrarySettings(vm: PlayerViewModel, hasPermission: Boolean, padding
         }
 
         SettingsCard(tr("Borrar biblioteca"), tr("Oculta todas las canciones actuales de Pulsar RM y vacía la cola. No desinstala ni elimina música del dispositivo.")) {
-            Button(
+            PulsarButton(
                 onClick = { confirmClear = true },
                 enabled = vm.tracks.isNotEmpty(),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError)
@@ -1081,7 +1093,7 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
             Text(tr("Versión {0}", version.ifBlank { tr("desconocida") }), color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
             Text(tr("Tu música permanece en tu dispositivo. El icono de la aplicación se mantiene sin cambios."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             Text(
-                tr("Dispositivo: {0} {1} · Android {2} (API {3})", android.os.Build.MANUFACTURER, android.os.Build.MODEL, android.os.Build.VERSION.RELEASE, android.os.Build.VERSION.SDK_INT),
+                tr("Dispositivo: {0} {1} • Android {2} (API {3})", android.os.Build.MANUFACTURER, android.os.Build.MODEL, android.os.Build.VERSION.RELEASE, android.os.Build.VERSION.SDK_INT),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -1089,7 +1101,7 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
         SettingsCard(tr("Buscar actualizaciones"), tr("Busca versiones nuevas. La app no instala nada por su cuenta.")) {
             Text(updateMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             if (releaseNotes != null) Text(releaseNotes.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            Button(
+            PulsarButton(
                 onClick = {
                     checkingUpdate = true
                     updateMessage = tr("Consultando GitHub…")
@@ -1119,7 +1131,7 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
                 )
             ) { Text(if (checkingUpdate) tr("Buscando…") else tr("Buscar actualizaciones")) }
             if (releaseUrl != null) {
-                TextButton(onClick = {
+                PulsarTextButton(onClick = {
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(releaseUrl)))
                     }.onFailure { Toast.makeText(context, tr("No se pudo abrir el enlace."), Toast.LENGTH_SHORT).show() }
@@ -1137,7 +1149,7 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
+                PulsarButton(
                     onClick = {
                         if (crashReport.isNotBlank()) {
                             val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -1151,7 +1163,7 @@ private fun AboutSettings(version: String, padding: PaddingValues, onBack: () ->
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) { Text(tr("Copiar")) }
-                TextButton(
+                PulsarTextButton(
                     onClick = {
                         CrashDiagnostics.clearLastCrash(context)
                         crashReport = ""
@@ -1196,11 +1208,11 @@ private fun BackupCard(vm: PlayerViewModel) {
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) vm.importBackup(uri) }
     SettingsCard(tr("Copia de seguridad"), tr("Ajustes, listas, favoritos y estadísticas. No incluye los archivos de música.")) {
-        TextButton(onClick = { export.launch("PulsarRM-copia.tar") }) { Text(tr("Exportar datos")) }
-        TextButton(onClick = { import.launch(arrayOf("*/*")) }) { Text(tr("Importar datos (reemplaza los actuales)")) }
+        PulsarTextButton(onClick = { export.launch("PulsarRM-copia.tar") }) { Text(tr("Exportar datos")) }
+        PulsarTextButton(onClick = { import.launch(arrayOf("*/*")) }) { Text(tr("Importar datos (reemplaza los actuales)")) }
         vm.backupMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         if (vm.restartNeeded) {
-            TextButton(onClick = { android.os.Process.killProcess(android.os.Process.myPid()) }) { Text(tr("Cerrar la app")) }
+            PulsarTextButton(onClick = { android.os.Process.killProcess(android.os.Process.myPid()) }) { Text(tr("Cerrar la app")) }
         }
     }
 }

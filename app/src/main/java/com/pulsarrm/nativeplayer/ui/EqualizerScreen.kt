@@ -57,7 +57,7 @@ fun EqualizerScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Switch(checked = eq.enabled, onCheckedChange = eq::setEffectEnabled, enabled = eq.available)
+                PulsarSwitch(checked = eq.enabled, onCheckedChange = eq::setEffectEnabled, enabled = eq.available)
             }
         }
 
@@ -87,7 +87,7 @@ fun EqualizerScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium
                         )
-                        Button(
+                        PulsarButton(
                             onClick = eq::retry,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = scheme.surfaceContainerHigh,
@@ -102,7 +102,7 @@ fun EqualizerScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium
                         )
-                        Button(
+                        PulsarButton(
                             onClick = eq::retry,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = scheme.surfaceContainerHigh,
@@ -156,7 +156,7 @@ fun EqualizerScreen(onBack: () -> Unit) {
             }
 
             item {
-                Button(
+                PulsarButton(
                     onClick = eq::reset,
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.surfaceContainerHigh, contentColor = scheme.onBackground),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)

@@ -106,7 +106,7 @@ internal fun ExperiencesSettings(
             if (selected == null) {
                 Text(tr("Elige una experiencia para poder activarla."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            Button(
+            PulsarButton(
                 onClick = { confirmActivate = selected },
                 enabled = selected != null && selected != activeId,
                 modifier = Modifier.fillMaxWidth()
@@ -176,7 +176,7 @@ private fun ExperienceCard(
             Text(definition.tagline, color = scheme.primary, fontWeight = FontWeight.SemiBold)
             Text(definition.description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             if (active) {
-                OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) { Text(tr("Ajustes de {0}", definition.name)) }
+                PulsarTextButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) { Text(tr("Ajustes de {0}", definition.name)) }
             }
         }
     }
@@ -224,7 +224,7 @@ internal fun VinylSettingsPage(vm: PlayerViewModel, padding: PaddingValues, onBa
             ) { vinyl.setHorizontal(it == VinylExperience.MODE_HORIZONTAL) }
             ChoiceRow(
                 tr("Velocidad del disco"),
-                VinylSpeed.values().map { it.id to (if (it == VinylSpeed.CUSTOM) it.label else "${it.label} · ${it.caption}") },
+                VinylSpeed.values().map { it.id to (if (it == VinylSpeed.CUSTOM) it.label else "${it.label} • ${it.caption}") },
                 vinyl.speed.id
             ) { vinyl.setSpeed(VinylSpeed.fromStored(it)) }
             if (vinyl.speed == VinylSpeed.CUSTOM) {
@@ -248,7 +248,7 @@ internal fun VinylSettingsPage(vm: PlayerViewModel, padding: PaddingValues, onBa
             ) { vinyl.setLabelShowsCover(it == VinylExperience.LABEL_COVER) }
             ToggleRow(tr("Brazo del tocadiscos"), tr("Sigue la canción mientras suena y vuelve a su sitio al pausar."), vinyl.tonearm) { vinyl.setTonearm(it) }
         }
-        OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("Restablecer configuración")) }
+        PulsarTextButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("Restablecer configuración")) }
     }
 
     if (confirmDeactivate) {
@@ -270,17 +270,17 @@ internal fun VinylSettingsPage(vm: PlayerViewModel, padding: PaddingValues, onBa
         )
     }
     if (confirmReset) {
-        AlertDialog(
+        PulsarDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(tr("¿Restablecer configuración?")) },
             text = { Text(tr("Los ajustes de Vinyl volverán a sus valores originales. El resto de Pulsar RM no cambia.")) },
             confirmButton = {
-                TextButton(onClick = {
+                PulsarTextButton(onClick = {
                     confirmReset = false
                     manager.resetSettings(VinylExperience.ID)
                 }) { Text(tr("Restablecer")) }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(tr("Cancelar")) } }
+            dismissButton = { PulsarTextButton(onClick = { confirmReset = false }) { Text(tr("Cancelar")) } }
         )
     }
 }
@@ -291,7 +291,7 @@ internal fun VinylSettingsPage(vm: PlayerViewModel, padding: PaddingValues, onBa
 
 @Composable
 private fun ActivateExperienceDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
+    PulsarDialog(
         onDismissRequest = onCancel,
         title = { Text(tr("¿Activar esta experiencia?")) },
         text = {
@@ -301,14 +301,14 @@ private fun ActivateExperienceDialog(onCancel: () -> Unit, onConfirm: () -> Unit
                 Text(tr("Se conservan y volverán cuando regreses al estilo principal."))
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(tr("Activar experiencia")) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text(tr("Cancelar")) } }
+        confirmButton = { PulsarTextButton(onClick = onConfirm) { Text(tr("Activar experiencia")) } },
+        dismissButton = { PulsarTextButton(onClick = onCancel) { Text(tr("Cancelar")) } }
     )
 }
 
 @Composable
 private fun DeactivateExperienceDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
+    PulsarDialog(
         onDismissRequest = onCancel,
         title = { Text(tr("¿Estás seguro?")) },
         text = {
@@ -317,8 +317,8 @@ private fun DeactivateExperienceDialog(onCancel: () -> Unit, onConfirm: () -> Un
                 Text(tr("Tus ajustes se guardan en el teléfono."))
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(tr("Desactivar")) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text(tr("Cancelar")) } }
+        confirmButton = { PulsarTextButton(onClick = onConfirm) { Text(tr("Desactivar")) } },
+        dismissButton = { PulsarTextButton(onClick = onCancel) { Text(tr("Cancelar")) } }
     )
 }
 

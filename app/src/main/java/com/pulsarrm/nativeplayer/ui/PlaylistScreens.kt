@@ -1,5 +1,6 @@
 package com.pulsarrm.nativeplayer.ui
 
+import com.pulsarrm.nativeplayer.ArtistNames
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -306,14 +307,14 @@ private fun PlaylistScreen(
     }
     val state = rememberLazyListState()
     val meta = listOf(tr("Lista"), songsLabel(tracks.size), totalDurationLabel(tracks.sumOf { it.duration }))
-        .filterIndexed { i, _ -> i < 2 || tracks.isNotEmpty() }.joinToString(" · ")
+        .filterIndexed { i, _ -> i < 2 || tracks.isNotEmpty() }.joinToString(" • ")
 
     @Composable
     fun TopBar() {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundAction(PulsarIcons.ArrowBack, tr("Volver"), content, onClick = onBack)
             Spacer(Modifier.weight(1f))
-            if (organizing) TextButton(onClick = { organizing = false }) { Text(tr("Listo"), color = content, fontWeight = FontWeight.Bold) }
+            if (organizing) PulsarTextButton(onClick = { organizing = false }) { Text(tr("Listo"), color = content, fontWeight = FontWeight.Bold) }
             else RoundAction(if (searching) PulsarIcons.Close else PulsarIcons.Search, tr("Buscar en la lista"), content) {
                 searching = !searching
                 if (!searching) query = ""
@@ -333,16 +334,16 @@ private fun PlaylistScreen(
             }
             Box {
                 RoundAction(PulsarIcons.MoreHoriz, tr("Más opciones"), content) { menu = true }
-                DropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem(text = { Text(tr("Cambiar el nombre")) }, onClick = { menu = false; renaming = true })
-                    DropdownMenuItem(text = { Text(tr("Cambiar la portada")) }, onClick = {
+                PulsarMenu(menu, { menu = false }) {
+                    PulsarMenuItem(text = { Text(tr("Cambiar el nombre")) }, onClick = { menu = false; renaming = true })
+                    PulsarMenuItem(text = { Text(tr("Cambiar la portada")) }, onClick = {
                         menu = false
                         picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     })
-                    if (list.cover != null) DropdownMenuItem(text = { Text(tr("Usar la portada predeterminada")) }, onClick = {
+                    if (list.cover != null) PulsarMenuItem(text = { Text(tr("Usar la portada predeterminada")) }, onClick = {
                         menu = false; vm.setPlaylistCover(list.id, null)
                     })
-                    DropdownMenuItem(text = { Text(tr("Eliminar la lista")) }, onClick = { menu = false; deleting = true })
+                    PulsarMenuItem(text = { Text(tr("Eliminar la lista")) }, onClick = { menu = false; deleting = true })
                 }
             }
         }
@@ -373,8 +374,9 @@ private fun PlaylistScreen(
                 SongList(vm, list, shown, state, content, organizing, onOpen, Modifier.weight(0.55f).fillMaxHeight(), padding)
             }
         } else {
+            // El margen superior es relleno del contenido: al desplazar, la portada pasa bajo la barra en vez de cortarse.
             SongList(vm, list, shown, state, content, organizing, onOpen,
-                Modifier.fillMaxSize().stableSystemBarsPadding().padding(horizontal = 20.dp), padding) {
+                Modifier.fillMaxSize().padding(horizontal = 20.dp), padding, top = topInset()) {
                 TopBar()
                 Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 20.dp), contentAlignment = Alignment.Center) {
                     HeroCover(list, tracks, Modifier.size(coverSide))
@@ -384,21 +386,25 @@ private fun PlaylistScreen(
         }
     }
 
+    // Velo suave tras la hora y la batería cuando hay contenido desplazado debajo.
+    if (state.canScrollBackward) Box(
+        Modifier.fillMaxWidth().height(topInset()).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
+    )
     if (renaming) NameDialog(tr("Cambiar el nombre"), list.name, onDismiss = { renaming = false }) { name ->
         renaming = false
         vm.updatePlaylist(list.id) { it.copy(name = name.trim()) }
     }
-    if (deleting) AlertDialog(
+    if (deleting) PulsarDialog(
         onDismissRequest = { deleting = false },
         title = { Text(tr("¿Eliminar la lista?")) },
         text = { Text(tr("Las canciones y sus archivos no se borran.")) },
-        confirmButton = { TextButton(onClick = { deleting = false; onBack(); vm.deletePlaylist(list.id) }) { Text(tr("Eliminar")) } },
-        dismissButton = { TextButton(onClick = { deleting = false }) { Text(tr("Cancelar")) } }
+        confirmButton = { PulsarTextButton(onClick = { deleting = false; onBack(); vm.deletePlaylist(list.id) }) { Text(tr("Eliminar")) } },
+        dismissButton = { PulsarTextButton(onClick = { deleting = false }) { Text(tr("Cancelar")) } }
     )
-    if (coverError) AlertDialog(
+    if (coverError) PulsarDialog(
         onDismissRequest = { coverError = false },
         text = { Text(tr("No se pudo abrir esa imagen. Elige otra.")) },
-        confirmButton = { TextButton(onClick = { coverError = false }) { Text(tr("Cerrar")) } }
+        confirmButton = { PulsarTextButton(onClick = { coverError = false }) { Text(tr("Cerrar")) } }
     )
     coverSource?.let { source ->
         CoverEditor(source, onDismiss = { coverSource = null }) { zoom, x, y ->
@@ -423,6 +429,7 @@ private fun SongList(
     onOpen: (String, String) -> Unit,
     modifier: Modifier,
     padding: PaddingValues,
+    top: Dp = 0.dp,
     header: (@Composable () -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
@@ -433,7 +440,7 @@ private fun SongList(
     val current by rememberUpdatedState(tracks)
     val playing = vm.currentTrack?.id
 
-    LazyColumn(modifier, state = state, contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 20.dp)) {
+    LazyColumn(modifier, state = state, contentPadding = PaddingValues(top = top, bottom = padding.calculateBottomPadding() + 20.dp)) {
         if (header != null) item(key = "header") { Column { header() } }
         if (tracks.isEmpty()) item(key = "empty") {
             Text(tr("Esta lista todavía no tiene canciones visibles."), color = content.copy(alpha = 0.7f), modifier = Modifier.padding(vertical = 24.dp))
@@ -456,7 +463,7 @@ private fun SongList(
                 Cover(track, Modifier.size(48.dp), 13.dp, ArtSize.SMALL)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(track.title, color = content, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(track.artist + " · " + formatDuration(track.duration), color = content.copy(alpha = 0.65f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(ArtistNames.display(track.artist) + " • " + formatDuration(track.duration), color = content.copy(alpha = 0.65f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (organizing) {
                     IconButton(onClick = { vm.updatePlaylist(list.id) { Playlists.remove(it, track.id) } }) {
@@ -496,11 +503,11 @@ private fun SongList(
                     )
                 } else Box {
                     IconButton(onClick = { menuFor = track.id }) { Icon(PulsarIcons.MoreHoriz, tr("Más opciones"), tint = content.copy(alpha = 0.7f)) }
-                    DropdownMenu(menuFor == track.id, { menuFor = null }) {
-                        DropdownMenuItem(text = { Text(tr("Tocar en seguida")) }, onClick = { menuFor = null; vm.playNext(track) })
-                        DropdownMenuItem(text = { Text(tr("Añadir a la cola")) }, onClick = { menuFor = null; vm.addToQueue(track) })
-                        DropdownMenuItem(text = { Text(tr("Ir al artista")) }, onClick = { menuFor = null; onOpen(KIND_ARTIST, MusicGroups.artistKey(track.artist)) })
-                        DropdownMenuItem(text = { Text(tr("Quitar de la lista")) }, onClick = {
+                    PulsarMenu(menuFor == track.id, { menuFor = null }) {
+                        PulsarMenuItem(text = { Text(tr("Tocar en seguida")) }, onClick = { menuFor = null; vm.playNext(track) })
+                        PulsarMenuItem(text = { Text(tr("Añadir a la cola")) }, onClick = { menuFor = null; vm.addToQueue(track) })
+                        PulsarMenuItem(text = { Text(tr("Ir al artista")) }, onClick = { menuFor = null; onOpen(KIND_ARTIST, MusicGroups.artistKey(track.artist)) })
+                        PulsarMenuItem(text = { Text(tr("Quitar de la lista")) }, onClick = {
                             menuFor = null; vm.updatePlaylist(list.id) { Playlists.remove(it, track.id) }
                         })
                     }
@@ -535,8 +542,8 @@ private fun AddSongsScreen(vm: PlayerViewModel, list: UserPlaylist, padding: Pad
             )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Seleccionadas: {0}", selected.size), color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                TextButton(onClick = { selected = selected + choices.map { it.id } }, enabled = choices.isNotEmpty()) { Text(tr("Seleccionar todo")) }
-                TextButton(onClick = { selected = emptySet() }, enabled = selected.isNotEmpty()) { Text(tr("Limpiar")) }
+                PulsarTextButton(onClick = { selected = selected + choices.map { it.id } }, enabled = choices.isNotEmpty()) { Text(tr("Seleccionar todo")) }
+                PulsarTextButton(onClick = { selected = emptySet() }, enabled = selected.isNotEmpty()) { Text(tr("Limpiar")) }
             }
             if (choices.isEmpty()) Text(tr("No hay canciones para agregar."), color = scheme.onSurfaceVariant)
             LazyColumn(Modifier.weight(1f)) {
@@ -552,7 +559,7 @@ private fun AddSongsScreen(vm: PlayerViewModel, list: UserPlaylist, padding: Pad
                         Cover(track, Modifier.size(48.dp), 13.dp, ArtSize.SMALL)
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(track.title, color = scheme.onBackground, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(track.artist + " · " + formatDuration(track.duration), color = scheme.onSurfaceVariant, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(ArtistNames.display(track.artist) + " • " + formatDuration(track.duration), color = scheme.onSurfaceVariant, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Icon(
                             if (checked) PulsarIcons.CheckCircle else PulsarIcons.RadioButtonUnchecked,
@@ -646,7 +653,7 @@ private fun BackgroundScreen(vm: PlayerViewModel, list: UserPlaylist, padding: P
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundAction(PulsarIcons.ArrowBack, tr("Volver"), scheme.onBackground, onClick = onBack)
                 Text(tr("Fondo de la lista"), Modifier.weight(1f).padding(horizontal = 14.dp), color = scheme.onBackground, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                TextButton(onClick = {
+                PulsarTextButton(onClick = {
                     vm.setPlaylistBackground(list.id, draft)
                     onBack()
                 }, enabled = !importing) { Text(tr("Guardar"), fontWeight = FontWeight.Bold) }

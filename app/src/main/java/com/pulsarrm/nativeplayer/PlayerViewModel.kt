@@ -197,6 +197,28 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             .apply()
     }
 
+    var gameMode by mutableStateOf(prefs.getBoolean("game_mode", false))
+        private set
+    var gameVolume by mutableIntStateOf(prefs.getInt("game_volume", 100))
+        private set
+
+    fun changeGameMode(enabled: Boolean) {
+        gameMode = enabled
+        prefs.edit().putBoolean("game_mode", enabled).apply()
+        sendPlaybackOptions()
+    }
+
+    fun changeGameVolume(value: Int) {
+        gameVolume = value.coerceIn(30, 100)
+        prefs.edit().putInt("game_volume", gameVolume).apply()
+        sendPlaybackOptions()
+    }
+
+    /** Vuelve a leer el estado real del reproductor (al regresar a la app). */
+    fun resync() {
+        controller?.let { syncState(it) }
+    }
+
     var audioReactive by mutableStateOf(prefs.getBoolean("audio_reactive_artwork", true))
         private set
 
@@ -495,18 +517,40 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // "native" keeps the current Native design as the default; "original" selects the classic layout.
-    var playerStyle by mutableStateOf(
-        // El estilo «Inmersivo» se estrena como predeterminado una sola vez; después manda la elección de cada persona.
-        if (!prefs.getBoolean("immersive_player_introduced", false)) {
-            prefs.edit().putBoolean("immersive_player_introduced", true).putString("player_style", "immersive").apply()
-            "immersive"
-        } else prefs.getString("player_style", "immersive").orEmpty()
-    )
+    private fun loadPlayerStyle(): String {
+        val style = initialPlayerStyle(
+            prefs.getString("player_style", null),
+            chosenByUser = prefs.getBoolean("player_style_chosen", false),
+            alreadyRestored = prefs.getBoolean("native_default_restored", false)
+        )
+        prefs.edit().putBoolean("native_default_restored", true).putString("player_style", style).apply()
+        return style
+    }
+
+    var playerStyle by mutableStateOf(loadPlayerStyle())
         private set
+
+    private fun useLyricProfile(from: String, to: String) {
+        val editor = prefs.edit()
+        swapLyricProfile(prefs.all, from, to).forEach { (key, value) ->
+            if (value is Boolean) editor.putBoolean(key, value) else editor.putString(key, value.toString())
+        }
+        editor.apply()
+        lyricsBackgroundMode = prefs.getString(KEY_LYRICS_BACKGROUND, "theme") ?: "theme"
+        lyricFont = prefs.getString(KEY_LYRIC_FONT, "pulsar") ?: "pulsar"
+        lyricSize = prefs.getString(KEY_LYRIC_SIZE, "medium") ?: "medium"
+        lyricsDuet = prefs.getBoolean(KEY_LYRICS_DUET, true)
+        lyricsBlur = prefs.getBoolean(KEY_LYRICS_BLUR, true)
+        lyricsAutoScroll = prefs.getBoolean(KEY_LYRICS_AUTO_SCROLL, true)
+        lyricsViewMode = prefs.getString(KEY_LYRICS_VIEW, "sync") ?: "sync"
+        lyricSpacing = prefs.getString(KEY_LYRICS_SPACING, "normal") ?: "normal"
+    }
 
     fun changePlayerStyle(value: String) {
         if (visualsLocked) return
-        val normalized = value.takeIf { it in PLAYER_STYLE_IDS } ?: "immersive"
+        val normalized = value.takeIf { it in PLAYER_STYLE_IDS } ?: "native"
+        prefs.edit().putBoolean("player_style_chosen", true).apply()
+        if (normalized != playerStyle) useLyricProfile(playerStyle, normalized)
         playerStyle = normalized
         prefs.edit().putString(KEY_PLAYER_STYLE, normalized).apply()
     }
@@ -638,7 +682,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         albumColorExtraction = prefs.getBoolean(KEY_ALBUM_COLOR_EXTRACTION, false)
         coverIntensity = CoverIntensity.fromKey(prefs.getString(KEY_COVER_INTENSITY, null))
         miniPlayerStyle = prefs.getString(KEY_MINI_PLAYER_STYLE, "material")?.takeIf { it in MINI_PLAYER_STYLE_IDS } ?: "material"
-        playerStyle = prefs.getString(KEY_PLAYER_STYLE, "immersive")?.takeIf { it in PLAYER_STYLE_IDS } ?: "immersive"
+        playerStyle = prefs.getString(KEY_PLAYER_STYLE, "native")?.takeIf { it in PLAYER_STYLE_IDS } ?: "native"
         playerBackgroundKind = PlayerBackgroundKind.fromKey(prefs.getString(KEY_PLAYER_BG_KIND, null))
         playerBackgroundUri = prefs.getString(KEY_PLAYER_BG_URI, null)?.takeIf { it.isNotBlank() }
             ?.let { runCatching { Uri.parse(it) }.getOrNull() }
@@ -759,6 +803,39 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
      * Borra el vídeo de la canción (solo el archivo de Canvas o de portada animada: nunca el audio ni los metadatos)
      * y lo devuelve a la presentación normal con la portada estática. Devuelve false si el archivo no se pudo borrar.
      */
+    /** Copia y valida un vídeo en la zona temporal; nada cambia hasta [commitMotion]. */
+    fun stageMotion(kind: MotionMediaKind, trackId: Long, uri: Uri, onResult: (java.io.File?, String?) -> Unit) {
+        val context = getApplication<Application>()
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { MotionMediaStore.import(context, kind, trackId, uri, MotionMediaStore.stagingDirectory(context)) }
+            }
+            result.onSuccess { onResult(it, null) }.onFailure { error ->
+                Log.w(TAG, "No se pudo preparar ${kind.label}", error)
+                onResult(
+                    null,
+                    if (error is IllegalArgumentException || error is IllegalStateException) error.message
+                    else tr("No se pudo importar el vídeo.")
+                )
+            }
+        }
+    }
+
+    /** Aplica los vídeos pendientes del editor: un archivo nuevo, o null para quitarlo. */
+    fun commitMotion(trackId: Long, changes: Map<MotionMediaKind, java.io.File?>): Boolean {
+        val context = getApplication<Application>()
+        var ok = true
+        changes.forEach { (kind, file) ->
+            val done = if (file == null) MotionMediaStore.remove(context, kind, trackId)
+            else MotionMediaStore.commit(context, kind, trackId, file)
+            if (done && kind == MotionMediaKind.CANVAS) setCanvasHidden(trackId, false)
+            ok = ok && done
+        }
+        retryMotionMedia()
+        motionMediaRevision += 1
+        return ok
+    }
+
     fun removeMotionMedia(kind: MotionMediaKind, trackId: Long): Boolean {
         val removed = MotionMediaStore.remove(getApplication<Application>(), kind, trackId)
         if (kind == MotionMediaKind.CANVAS) setCanvasHidden(trackId, false)
@@ -794,7 +871,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         ) { lyricFont = it }
     }
     fun changeLyricSize(value: String) = updateStringSetting(KEY_LYRIC_SIZE, value, setOf("small", "medium", "large")) { lyricSize = it }
-    fun changeLyricsViewMode(value: String) = updateStringSetting(KEY_LYRICS_VIEW, value, setOf("sync", "plain")) { lyricsViewMode = it }
+    fun changeLyricsViewMode(value: String) = updateStringSetting(KEY_LYRICS_VIEW, value, setOf("sync", "letters", "plain")) { lyricsViewMode = it }
     fun changeLyricSpacing(value: String) = updateStringSetting(KEY_LYRICS_SPACING, value, setOf("compact", "normal", "wide")) { lyricSpacing = it }
 
     fun changeLyricsDuet(enabled: Boolean) {
@@ -1148,7 +1225,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     fun playCollection(list: List<MusicTrack>, shuffle: Boolean = false) {
         val c = controller ?: return
         if (list.isEmpty()) return
-        c.repeatMode = Player.REPEAT_MODE_OFF
+        // «Repetir» se respeta; solo «repetir una» se quita para no quedarse en la primera canción de la colección.
+        if (c.repeatMode == Player.REPEAT_MODE_ONE) c.repeatMode = Player.REPEAT_MODE_OFF
         c.shuffleModeEnabled = shuffle
         val startIndex = if (shuffle) list.indices.random() else 0
         c.setMediaItems(list.map { it.toMediaItem() }, startIndex, 0L)
@@ -1251,6 +1329,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                     MusicGroups.buildAlbums(visible), MusicGroups.buildArtists(visible), ignored.size, folders
                 )
             }
+            ArtistNames.learn(result.sorted.map { it.artist })
             tracksById = result.byId
             tracks = result.sorted
             albumGroups = result.albums
@@ -1331,9 +1410,9 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                     publishLibrary().join()
                     libraryLoaded = true
                     lastLibraryUpdateSummary = buildString {
-                        append(tr("{0} nuevas · {1} visibles", refreshed.entries.count { it.track.id !in before }, tracks.size))
-                        if (missingTracks.isNotEmpty()) append(tr(" · {0} no disponibles", missingTracks.size))
-                        if (refreshed.failed.isNotEmpty()) append(tr(" · no se pudo revisar: {0}", refreshed.failed.joinToString()))
+                        append(tr("{0} nuevas • {1} visibles", refreshed.entries.count { it.track.id !in before }, tracks.size))
+                        if (missingTracks.isNotEmpty()) append(tr(" • {0} no disponibles", missingTracks.size))
+                        if (refreshed.failed.isNotEmpty()) append(tr(" • no se pudo revisar: {0}", refreshed.failed.joinToString()))
                     }
                     maybeAutoStartAnalysis()
                 } while (refreshAgain)

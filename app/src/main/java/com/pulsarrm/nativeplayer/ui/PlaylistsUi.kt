@@ -134,12 +134,12 @@ fun songCount(count: Int): String = if (count == 1) tr("1 canción") else tr("{0
 @Composable
 internal fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onDone: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial) }
-    AlertDialog(
+    PulsarDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { OutlinedTextField(name, { name = it.take(60) }, label = { Text(tr("Nombre de la lista")) }, singleLine = true) },
-        confirmButton = { TextButton(onClick = { onDone(name) }, enabled = name.isNotBlank()) { Text(tr("Guardar")) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar")) } }
+        confirmButton = { PulsarTextButton(onClick = { onDone(name) }, enabled = name.isNotBlank()) { Text(tr("Guardar")) } },
+        dismissButton = { PulsarTextButton(onClick = onDismiss) { Text(tr("Cancelar")) } }
     )
 }
 
@@ -151,7 +151,7 @@ internal fun CoverEditor(source: Bitmap, onDismiss: () -> Unit, onSave: (Float, 
     var y by remember { mutableFloatStateOf(0f) }
     var side by remember { mutableFloatStateOf(1f) }
     val image = remember(source) { source.asImageBitmap() }
-    AlertDialog(
+    PulsarDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Encuadrar portada")) },
         text = {
@@ -183,7 +183,7 @@ internal fun CoverEditor(source: Bitmap, onDismiss: () -> Unit, onSave: (Float, 
                 Text(tr("Pellizca para ampliar y arrastra para colocar."), style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(zoom, x, y) }) { Text(tr("Guardar")) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar")) } }
+        confirmButton = { PulsarTextButton(onClick = { onSave(zoom, x, y) }) { Text(tr("Guardar")) } },
+        dismissButton = { PulsarTextButton(onClick = onDismiss) { Text(tr("Cancelar")) } }
     )
 }

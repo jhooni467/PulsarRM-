@@ -13,8 +13,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: pulsarrm-plus-android-test-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: pulsarrm-plus-android-test-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   build:

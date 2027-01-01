@@ -46,6 +46,8 @@ android {
     buildTypes {
         // Con la clave permanente disponible, debug y release comparten identidad y pueden actualizarse entre sí.
         getByName("debug") {
+            // APK de prueba independiente: no sustituye la instalación principal.
+            applicationIdSuffix = ".test"
             if (releaseSigningConfigured) {
                 signingConfig = signingConfigs.getByName("release")
             }

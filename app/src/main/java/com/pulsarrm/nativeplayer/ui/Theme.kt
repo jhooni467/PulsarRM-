@@ -36,7 +36,10 @@ val accentThemeOptions get() = listOf(
     AccentThemeOption("forest", tr("Bosque"), Color(0xFF4ADE80), Color(0xFF168040), Color(0xFF091811), Color(0xFF11271C)),
     AccentThemeOption("rose", tr("Rosa"), Color(0xFFFF6FB5), Color(0xFFD12C7C), Color(0xFF180911), Color(0xFF27111C)),
     AccentThemeOption("crimson", tr("Carmesí"), Color(0xFFFF4D5E), Color(0xFFCC2638), Color(0xFF18090A), Color(0xFF271113)),
-    AccentThemeOption("gold", tr("Dorado"), Color(0xFFF5C542), Color(0xFF9A7000), Color(0xFF181409), Color(0xFF272111))
+    AccentThemeOption("gold", tr("Dorado"), Color(0xFFF5C542), Color(0xFF9A7000), Color(0xFF181409), Color(0xFF272111)),
+    AccentThemeOption("gray", tr("Escala de grises"), Color(0xFFB8B8BE), Color(0xFF55555C), Color(0xFF141416), Color(0xFF242428)),
+    AccentThemeOption("mono", tr("Sin Color"), Color(0xFFEDEDED), Color(0xFF1C1C1C), Color(0xFF0E0E0E), Color(0xFF191919)),
+    AccentThemeOption("chroma", tr("Chromático"), Color(0xFFB38CFF), Color(0xFF7042D9), Color(0xFF0E0C18), Color(0xFF1A1628))
 )
 
 internal val BaseDarkScheme = darkColorScheme(
@@ -76,22 +79,46 @@ internal val BaseAmoledScheme = darkColorScheme(
 private val BaseLightScheme = lightColorScheme(
     primary = Color(0xFF6D4AE0),
     onPrimary = Color.White,
-    background = Color.White,
+    background = Color(0xFFECEBF1),
     onBackground = Color(0xFF111114),
-    surface = Color(0xFFF4F3F8),
+    surface = Color(0xFFFAF9FC),
     onSurface = Color(0xFF111114),
-    surfaceVariant = Color(0xFFE9E7F1),
+    surfaceVariant = Color(0xFFE3E1EB),
     onSurfaceVariant = Color(0xFF66666F),
-    outline = Color(0xFFC9C7D3),
+    outline = Color(0xFFBDBAC9),
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFAF9FD),
-    surfaceContainer = Color(0xFFF4F3F8),
-    surfaceContainerHigh = Color(0xFFEEEDF4),
-    surfaceContainerHighest = Color(0xFFE8E6F0)
+    surfaceContainerLow = Color(0xFFF4F3F7),
+    surfaceContainer = Color(0xFFFAF9FC),
+    surfaceContainerHigh = Color(0xFFE8E6EF),
+    surfaceContainerHighest = Color(0xFFDFDDE8)
 )
 
 fun schemeFor(mode: ThemeMode, accentThemeId: String = "pulsar"): ColorScheme {
     val palette = accentThemeOptions.firstOrNull { it.id == accentThemeId } ?: accentThemeOptions.first()
+    if (accentThemeId == "gray" || accentThemeId == "mono") {
+        val base = when (mode) { ThemeMode.LIGHT -> BaseLightScheme; ThemeMode.DARK -> BaseDarkScheme; else -> BaseAmoledScheme }
+        fun g(c: Color) = (c.red * 0.3f + c.green * 0.59f + c.blue * 0.11f).let { Color(it, it, it) }
+        val accent = if (mode == ThemeMode.LIGHT) palette.lightAccent else palette.accent
+        val on = if (mode == ThemeMode.LIGHT) Color.White else Color(0xFF111111)
+        return base.copy(
+            primary = accent, onPrimary = on, secondary = accent, onSecondary = on, tertiary = accent, onTertiary = on,
+            primaryContainer = g(base.surfaceContainerHighest), onPrimaryContainer = base.onSurface,
+            secondaryContainer = g(base.surfaceContainerHigh), onSecondaryContainer = base.onSurface,
+            background = g(base.background), surface = g(base.surface), surfaceVariant = g(base.surfaceVariant),
+            onSurfaceVariant = g(base.onSurfaceVariant), outline = g(base.outline),
+            surfaceContainerLow = g(base.surfaceContainerLow), surfaceContainer = g(base.surfaceContainer),
+            surfaceContainerHigh = g(base.surfaceContainerHigh), surfaceContainerHighest = g(base.surfaceContainerHighest)
+        )
+    }
+    if (accentThemeId == "chroma") {
+        val light = mode == ThemeMode.LIGHT
+        val base = when (mode) { ThemeMode.LIGHT -> BaseLightScheme; ThemeMode.DARK -> BaseDarkScheme; else -> BaseAmoledScheme }
+        return base.copy(
+            primary = if (light) palette.lightAccent else palette.accent, onPrimary = if (light) Color.White else Color(0xFF160B33),
+            secondary = if (light) Color(0xFF007C89) else Color(0xFF55D6DF),
+            tertiary = if (light) Color(0xFFC23A6B) else Color(0xFFFF8FB3)
+        )
+    }
     return when (mode) {
         ThemeMode.LIGHT -> BaseLightScheme.copy(primary = palette.lightAccent, onPrimary = Color.White)
         ThemeMode.DARK -> BaseDarkScheme.copy(
@@ -119,13 +146,29 @@ fun PulsarTheme(
     coverIntensity: CoverIntensity = CoverIntensity.MEDIUM,
     experienceScheme: ColorScheme? = null,
     experienceLightBars: Boolean = false,
+    pure: Boolean = false,
+    glassy: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val view = LocalView.current
     // Con una experiencia activa su esquema sustituye por completo a los temas originales y a los colores dinámicos.
-    val target = remember(mode, accentThemeId, dynamicColors, coverSeed, coverIntensity, experienceScheme) {
-        experienceScheme
-            ?: if (dynamicColors) coverColorScheme(mode, coverSeed, coverIntensity) else schemeFor(mode, accentThemeId)
+    val target = remember(mode, accentThemeId, dynamicColors, coverSeed, coverIntensity, experienceScheme, pure, glassy) {
+        experienceScheme ?: run {
+            val base = if (dynamicColors) coverColorScheme(mode, coverSeed, coverIntensity) else schemeFor(mode, accentThemeId)
+            if (pure && mode == ThemeMode.LIGHT) base.copy(background = Color.White, surfaceContainerLowest = Color.White) else base
+        }.let { s ->
+            // Glassy: superficies translúcidas y bordes finos; sin desenfoque real, así rinde en cualquier equipo.
+            if (!glassy || experienceScheme != null) s else s.copy(
+                surface = s.surface.copy(alpha = 0.84f),
+                surfaceVariant = s.surfaceVariant.copy(alpha = 0.68f),
+                surfaceContainerLow = s.surfaceContainerLow.copy(alpha = 0.78f),
+                surfaceContainer = s.surfaceContainer.copy(alpha = 0.80f),
+                surfaceContainerHigh = s.surfaceContainerHigh.copy(alpha = 0.88f),
+                surfaceContainerHighest = s.surfaceContainerHighest.copy(alpha = 0.76f),
+                outline = s.onSurface.copy(alpha = 0.30f),
+                outlineVariant = s.onSurface.copy(alpha = 0.16f)
+            )
+        }
     }
     val lightBars = if (experienceScheme != null) experienceLightBars else mode == ThemeMode.LIGHT
     val duration = when (animationPreference) {
@@ -145,10 +188,11 @@ fun PulsarTheme(
     }
     // Degradados y efectos del tema; con una experiencia activa no se aplican.
     val clock = rememberAmbienceClock(animationPreference == AnimationPreference.FULL && experienceScheme == null && !dynamicColors)
-    val ambience = remember(accentThemeId, mode, dynamicColors, experienceScheme, clock) {
-        if (experienceScheme != null) null
+    val ambience = remember(accentThemeId, mode, dynamicColors, experienceScheme, clock, pure) {
+        if (experienceScheme != null || pure) null
         else ThemeAmbience(if (dynamicColors) null else themeVisual(accentThemeId), mode, clock)
     }
+    val view = androidx.compose.ui.platform.LocalView.current
     val windowArgb = animatedScheme.background.toArgb()
     androidx.compose.runtime.SideEffect {
         val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect

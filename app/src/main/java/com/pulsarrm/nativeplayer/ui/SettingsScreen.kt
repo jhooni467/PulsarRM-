@@ -228,7 +228,7 @@ private fun PersonalizationSettings(
     SettingsPage(tr("Personalización"), tr("Apariencia, letras y experiencias de Pulsar RM."), padding, onBack) {
         PersonalizationDestinationRow(
             title = tr("Apariencia"),
-            description = tr("Modo de la app, siete temas de color y estilo del mini reproductor."),
+            description = tr("Modo de la app, temas de color y Glassy."),
             icon = PulsarIcons.Palette,
             onClick = { onOpen("appearance") }
         )
@@ -414,18 +414,16 @@ private fun AppearanceSettings(vm: PlayerViewModel, padding: PaddingValues, onBa
         VisualSettingsLock(vm) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-        SettingsCard(tr("Modo de la app"), tr("Elige entre claro, oscuro y AMOLED.")) {
+        SettingsCard(tr("Modo de la app"), tr("Elige entre claro y oscuro.")) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 ModeOption(tr("Claro"), Color.White, vm.themeMode == ThemeMode.LIGHT, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.LIGHT) }
-                ModeOption(tr("Oscuro"), Color(0xFF0F0F12), vm.themeMode == ThemeMode.DARK, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.DARK) }
-                ModeOption("AMOLED", Color.Black, vm.themeMode == ThemeMode.AMOLED, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.AMOLED) }
+                ModeOption(tr("Oscuro"), Color(0xFF0F0F12), vm.themeMode != ThemeMode.LIGHT, Modifier.weight(1f)) { vm.changeThemeMode(ThemeMode.DARK) }
             }
+            ToggleRow(tr("Puro"), tr("Blanco puro en Claro y negro puro en Oscuro."), vm.pureBase, vm::changePureBase)
+            ToggleRow(tr("Glassy"), tr("Transparencias y bordes suaves en toda la app."), vm.glassy, vm::changeGlassy)
         }
         SettingsCard(tr("Tema de color"), tr("Toca una vista previa para aplicarla.")) {
             ThemeSelector(vm)
-        }
-        SettingsCard(tr("Mini reproductor"), tr("Material You es sobrio; Glassy es translúcido.")) {
-            ChoiceRow(tr("Estilo"), listOf("material" to tr("Material You"), "glassy" to tr("Glassy")), vm.miniPlayerStyle, vm::changeMiniPlayerStyle)
         }
         SettingsCard(tr("Colores de portada"), tr("Usa los colores de la portada de la canción que suena.")) {
             ToggleRow(
@@ -441,7 +439,7 @@ private fun AppearanceSettings(vm: PlayerViewModel, padding: PaddingValues, onBa
                 vm::changeCoverIntensity
             )
             Text(
-                tr("Cuanto más alta, más presencia tiene el color. AMOLED mantiene el fondo negro. En el reproductor grande, el fondo late con los graves (sin usar el micrófono) si las animaciones están completas."),
+                tr("Cuanto más alta, más presencia tiene el color. Oscuro con Puro mantiene el fondo negro. En el reproductor grande, el fondo late con los graves (sin usar el micrófono) si las animaciones están completas."),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )

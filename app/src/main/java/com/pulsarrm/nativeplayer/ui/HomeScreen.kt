@@ -48,7 +48,7 @@ import com.pulsarrm.nativeplayer.MusicGroups
 import com.pulsarrm.nativeplayer.MusicTrack
 import com.pulsarrm.nativeplayer.PlayerViewModel
 
-/** Cabecera de Inicio: en temporada navideña se muestra el Winter Header; el resto del año, la clásica. */
+/** Cabecera de Inicio. */
 private val HOME_MARGIN = 20.dp
 
 @Composable

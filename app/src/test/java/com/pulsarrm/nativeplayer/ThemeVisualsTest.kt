@@ -19,7 +19,7 @@ class ThemeVisualsTest {
     }
 
     @Test fun everySelectableThemeHasItsOwnLook() {
-        assertTrue(themeVisuals.map { it.id } == listOf("pulsar", "ocean", "sunset", "forest", "rose", "crimson", "gold"))
+        assertTrue(themeVisuals.map { it.id } == listOf("pulsar", "ocean", "sunset", "forest", "rose", "crimson", "gold", "gray", "mono", "chroma"))
         assertTrue(themeVisuals.map { it.dark }.distinct().size == themeVisuals.size)
     }
 

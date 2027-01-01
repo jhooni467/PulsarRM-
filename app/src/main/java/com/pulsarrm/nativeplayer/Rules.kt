@@ -25,9 +25,6 @@ fun shuffleStartingAt(count: Int, current: Int, random: Random): IntArray {
     return IntArray(count) { if (it == 0) first else rest[it - 1] }
 }
 
-/** El saludo navideño se muestra del 1 de diciembre al 6 de enero. */
-fun isChristmasSeason(month: Int, day: Int): Boolean = month == 12 || (month == 1 && day <= 6)
-
 /**
  * «Letra por letra»: instante en que empieza a elevarse cada carácter. Con tiempos por palabra, las letras de cada palabra
  * se reparten dentro de su tramo; con tiempo solo por línea se reparten a lo largo de la línea (sin fingir precisión).

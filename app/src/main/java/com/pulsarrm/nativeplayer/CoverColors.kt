@@ -71,11 +71,13 @@ object CoverColors {
 
         var best = 0
         for (i in 1 until BINS) {
-            if (binW[i] > binW[best]) best = i
+            // Los tonos vecinos suman: un color repartido entre dos franjas no pierde contra otro menor.
+            fun score(k: Int) = binW[k] + 0.5f * (binW[(k + 1) % BINS] + binW[(k + BINS - 1) % BINS])
+            if (binN[i] > 0 && (binN[best] == 0 || score(i) > score(best))) best = i
         }
         if (binN[best] > 0 && binN[best] >= total * 0.04f) {
             val hsl = rgbToHsl(binR[best] / binW[best], binG[best] / binW[best], binB[best] / binW[best])
-            return CoverSeed(hsl[0], hsl[1].coerceIn(0.5f, 0.9f), hsl[2])
+            return CoverSeed(hsl[0], hsl[1].coerceIn(0.55f, 0.85f), hsl[2].coerceIn(0.35f, 0.70f))
         }
         if (nn > 0) {
             val hsl = rgbToHsl(nr / nn, ng / nn, nb / nn)

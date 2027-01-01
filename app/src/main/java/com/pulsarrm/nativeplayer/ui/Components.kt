@@ -375,7 +375,7 @@ fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
     }
     val accentTarget = if (LocalDynamicColors.current) scheme.primary
         else if (vm.albumColorExtraction && !vm.visualsLocked) art?.accent?.let { Color(it) } ?: scheme.primary else scheme.primary
-    val isGlassy = vm.miniPlayerStyle == "glassy" && !vm.visualsLocked
+    val isGlassy = vm.glassy && !vm.visualsLocked
     val accent by animateColorAsState(
         targetValue = accentTarget,
         animationSpec = tween(motionDuration),
@@ -393,7 +393,7 @@ fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
     Surface(
         color = if (isGlassy) Color.Transparent else scheme.surface,
         shape = RoundedCornerShape(28.dp),
-        shadowElevation = if (isGlassy) 12.dp else 2.dp,
+        shadowElevation = if (isGlassy) 0.dp else 2.dp,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp)

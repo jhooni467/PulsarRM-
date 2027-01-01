@@ -23,11 +23,6 @@ class RulesTest {
         assertTrue(shuffleStartingAt(1, 5, Random(1)).toList() == listOf(0))
     }
 
-    @Test fun christmasSeason() {
-        assertTrue(isChristmasSeason(12, 1) && isChristmasSeason(12, 31) && isChristmasSeason(1, 6))
-        assertTrue(!isChristmasSeason(11, 30) && !isChristmasSeason(1, 7))
-    }
-
     @Test fun collaborationsAreSplitWithoutBreakingRealNames() {
         val solo = setOf("doja cat", "sza", "bad bunny")
         fun show(raw: String) = ArtistNames.display(raw, solo)

@@ -284,6 +284,8 @@ fun PulsarThemeHost(vm: PlayerViewModel, content: @Composable () -> Unit) {
 
     PulsarTheme(
         mode = vm.themeMode,
+        pure = vm.pureBase,
+        glassy = vm.glassy,
         accentThemeId = vm.accentThemeId,
         animationPreference = vm.animationPreference,
         dynamicColors = dynamic && shown != null,

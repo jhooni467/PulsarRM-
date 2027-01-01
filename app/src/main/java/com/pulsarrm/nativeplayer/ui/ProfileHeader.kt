@@ -48,10 +48,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pulsarrm.nativeplayer.PlaylistStore
-import com.pulsarrm.nativeplayer.isChristmasSeason
 import com.pulsarrm.nativeplayer.tr
 import java.io.File
-import java.util.Calendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,12 +61,11 @@ private object ProfileStore {
     fun file(context: Context, name: String): File = File(File(context.filesDir, "profile"), name)
 
     /** Copia reducida de la imagen elegida; devuelve el nombre del archivo o null. */
-    fun saveImage(context: Context, uri: Uri, prefix: String): String? = runCatching {
-        val bitmap = PlaylistStore.decode(context, uri) ?: return null
+    fun saveImage(context: Context, bitmap: Bitmap, prefix: String): String? = runCatching {
         val name = "${prefix}_${System.currentTimeMillis()}.jpg"
         val target = file(context, name)
         target.parentFile?.mkdirs()
-        target.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
+        target.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it)) }
         name
     }.getOrNull()
 }
@@ -94,15 +91,20 @@ fun ProfileHeader(songCount: Int, onOpenSettings: () -> Unit, onRefresh: () -> U
     var editing by rememberSaveable { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val christmas = remember {
-        val now = Calendar.getInstance()
-        isChristmasSeason(now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH))
-    }
 
-    fun replace(key: String, uri: Uri?) {
+    var pending by remember { mutableStateOf<Pair<String, Bitmap>?>(null) }
+    val bannerAspect = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 28) / 206f
+    fun pick(key: String, uri: Uri?) {
         if (uri == null) return
         scope.launch {
-            val saved = withContext(Dispatchers.IO) { ProfileStore.saveImage(context, uri, key) }
+            val bitmap = withContext(Dispatchers.IO) { PlaylistStore.decode(context, uri) }
+            failed = bitmap == null
+            if (bitmap != null) pending = key to bitmap
+        }
+    }
+    fun replace(key: String, image: Bitmap) {
+        scope.launch {
+            val saved = withContext(Dispatchers.IO) { ProfileStore.saveImage(context, image, key) }
             failed = saved == null
             if (saved != null) {
                 val old = prefs.getString(key, null)
@@ -117,8 +119,8 @@ fun ProfileHeader(songCount: Int, onOpenSettings: () -> Unit, onRefresh: () -> U
         prefs.edit().remove(key).apply()
         if (key == "avatar") avatar = null else banner = null
     }
-    val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { replace("avatar", it) }
-    val pickBanner = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { replace("banner", it) }
+    val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { pick("avatar", it) }
+    val pickBanner = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { pick("banner", it) }
     val images = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
 
     val bannerImage = rememberProfileImage(banner)
@@ -128,16 +130,16 @@ fun ProfileHeader(songCount: Int, onOpenSettings: () -> Unit, onRefresh: () -> U
     Box(Modifier.fillMaxWidth().height(206.dp).clip(RoundedCornerShape(30.dp))) {
         if (bannerImage != null) Image(bannerImage.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(scheme.primary.copy(alpha = 0.85f), scheme.primary.copy(alpha = 0.35f), scheme.surface))))
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.22f), 0.35f to Color.Transparent, 1f to scheme.background.copy(alpha = 0.96f))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.42f), 0.35f to Color.Transparent, 1f to scheme.background.copy(alpha = 0.96f))))
 
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             // Marca discreta y de un solo color.
             PulsarStar(Modifier.size(14.dp), color = Color.White.copy(alpha = 0.9f))
             Text("PulsarRM+", Modifier.weight(1f).padding(start = 6.dp), color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            val round = Modifier.padding(start = 6.dp).size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.32f))
-            IconButton(onClick = onRefresh, modifier = round) { Icon(PulsarIcons.Refresh, tr("Actualizar biblioteca"), Modifier.size(20.dp), tint = Color.White) }
-            IconButton(onClick = { editing = true }, modifier = round) { Icon(PulsarIcons.Edit, tr("Editar perfil"), Modifier.size(20.dp), tint = Color.White) }
-            IconButton(onClick = onOpenSettings, modifier = round) { Icon(PulsarIcons.Settings, tr("Ajustes"), Modifier.size(20.dp), tint = Color.White) }
+            val round = Modifier.padding(start = 8.dp).size(48.dp)
+            IconButton(onClick = onRefresh, modifier = round) { Icon(PulsarIcons.RefreshBold, tr("Actualizar biblioteca"), Modifier.size(21.dp), tint = Color.White) }
+            IconButton(onClick = { editing = true }, modifier = round) { Icon(PulsarIcons.EditBold, tr("Editar perfil"), Modifier.size(21.dp), tint = Color.White) }
+            IconButton(onClick = onOpenSettings, modifier = round) { Icon(PulsarIcons.SettingsBold, tr("Ajustes"), Modifier.size(21.dp), tint = Color.White) }
         }
 
         Column(Modifier.align(Alignment.BottomStart).padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) {
@@ -152,9 +154,13 @@ fun ProfileHeader(songCount: Int, onOpenSettings: () -> Unit, onRefresh: () -> U
             Text(name.ifBlank { tr("Tu nombre") }, color = scheme.onBackground, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row {
                 Text(tr("{0} canciones en tu biblioteca", songCount), Modifier.weight(1f), color = scheme.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (christmas) Text(tr("Feliz Navidad — Equipo de PulsarRM+"), color = scheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
+    }
+
+    pending?.let { (key, bitmap) ->
+        val round = key == "avatar"
+        ImageEditor(bitmap, round, if (round) 1f else bannerAspect, { pending = null }) { pending = null; replace(key, it) }
     }
 
     if (editing) {

@@ -67,7 +67,33 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     var themeMode by mutableStateOf(readThemeMode())
         private set
 
-    fun changeThemeMode(mode: ThemeMode) {
+    // Puro modifica el modo: Oscuro + Puro se guarda como AMOLED (así migra solo el ajuste antiguo).
+    var pureBase by mutableStateOf(readPureBase())
+
+    fun changePureBase(on: Boolean) {
+        pureBase = on
+        prefs.edit().putBoolean("pure_base", on).apply()
+        changeThemeMode(themeMode)
+    }
+
+    private fun readPureBase(): Boolean =
+        readThemeMode() == ThemeMode.AMOLED || prefs.getBoolean("pure_base", false)
+
+    var glassy by mutableStateOf(readGlassy())
+
+    fun changeGlassy(on: Boolean) {
+        glassy = on
+        prefs.edit().putBoolean("glassy", on).apply()
+    }
+
+    private fun readGlassy(): Boolean = prefs.getBoolean("glassy", prefs.getString("mini_player_style", null) == "glassy")
+
+    fun changeThemeMode(selected: ThemeMode) {
+        val mode = when {
+            selected == ThemeMode.LIGHT -> ThemeMode.LIGHT
+            pureBase -> ThemeMode.AMOLED
+            else -> ThemeMode.DARK
+        }
         if (visualsLocked) return
         themeMode = mode
         prefs.edit().putString(KEY_THEME, mode.name).apply()
@@ -678,6 +704,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun reloadVisualPrefs() {
         themeMode = readThemeMode()
+        pureBase = readPureBase()
+        glassy = readGlassy()
         accentThemeId = prefs.getString(KEY_ACCENT_THEME, "pulsar") ?: "pulsar"
         albumColorExtraction = prefs.getBoolean(KEY_ALBUM_COLOR_EXTRACTION, false)
         coverIntensity = CoverIntensity.fromKey(prefs.getString(KEY_COVER_INTENSITY, null))
